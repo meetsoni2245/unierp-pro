@@ -898,49 +898,45 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     exportToCSV(courseAnalytics, columns, `Academic_Insights_Report_${new Date().toISOString().slice(0, 10)}`);
     showNotify("Academic insights report exported successfully!");
   };
-
-  // Multi-tab effect triggers
-  useEffect(() => {
-    if (activeTab === "timetable") {
-      setTimetableLoading(true);
-      if (user.role === "student") {
-        api.get("/me/student").then(res => {
-          setStudentDetails(res.data);
-          const bid = res.data.batchId;
-          setSelectedTimetableBatchId(String(bid));
-          return api.get(`/timetable/batch/${bid}`);
-        }).then(res => {
-          if (res) setTimetableSlots(res.data);
-        }).catch(err => {
-          console.error(err);
-          showNotify("Failed to fetch student timetable.", "error");
-        }).finally(() => {
-          setTimetableLoading(false);
-        });
-      } else {
-        Promise.all([
-          api.get("/batches"),
-          api.get("/courses?limit=100")
-        ]).then(([batchesRes, coursesRes]) => {
-          setBatchesList(batchesRes.data || []);
-          setCoursesList(coursesRes.data.results || []);
-          if (batchesRes.data && batchesRes.data.length > 0) {
-            const firstBatchId = batchesRes.data[0].id;
-            setSelectedTimetableBatchId(String(firstBatchId));
-            return api.get(`/timetable/batch/${firstBatchId}`);
-          }
-        }).then(res => {
-          if (res) setTimetableSlots(res.data);
-        }).catch(err => {
-          console.error(err);
-          showNotify("Failed to load scheduler resources.", "error");
-        }).finally(() => {
-          setTimetableLoading(false);
-        });
-      }
+  const loadTimetableData = async () => {
+    setTimetableLoading(true);
+    if (user.role === "student") {
+      api.get("/me/student").then(res => {
+        setStudentDetails(res.data);
+        const bid = res.data.batchId;
+        setSelectedTimetableBatchId(String(bid));
+        return api.get(`/timetable/batch/${bid}`);
+      }).then(res => {
+        if (res) setTimetableSlots(res.data);
+      }).catch(err => {
+        console.error(err);
+        showNotify("Failed to fetch student timetable.", "error");
+      }).finally(() => {
+        setTimetableLoading(false);
+      });
+    } else {
+      Promise.all([
+        api.get("/batches"),
+        api.get("/courses?limit=100")
+      ]).then(([batchesRes, coursesRes]) => {
+        setBatchesList(batchesRes.data || []);
+        setCoursesList(coursesRes.data.results || []);
+        if (batchesRes.data && batchesRes.data.length > 0) {
+          const firstBatchId = batchesRes.data[0].id;
+          setSelectedTimetableBatchId(String(firstBatchId));
+          return api.get(`/timetable/batch/${firstBatchId}`);
+        }
+      }).then(res => {
+        if (res) setTimetableSlots(res.data);
+      }).catch(err => {
+        console.error(err);
+        showNotify("Failed to load scheduler resources.", "error");
+      }).finally(() => {
+        setTimetableLoading(false);
+      });
     }
-  }, [activeTab]);
-
+  };
+  // Multi-tab effect triggers
   const handleBatchFilterChange = (batchId: string) => {
     setSelectedTimetableBatchId(batchId);
     if (!batchId) return;
@@ -3031,7 +3027,10 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                           <div className="mt-4 pt-4 border-t border-black/[0.05] dark:border-white/5 flex gap-2 justify-between items-center text-xs text-neutral-400">
                             <span>Today's timetable logs contain {todayClasses?.length || 0} scheduled session lectures.</span>
                             <button
-                              onClick={() => setActiveTab("timetable")}
+                              onClick={() => {
+                                setActiveTab("timetable");
+                                loadTimetableData();
+                              }}
                               className="text-blue-500 hover:underline font-bold text-[11px] shrink-0 inline-flex items-center gap-1 cursor-pointer"
                             >
                               View Timetable <ChevronRight size={12} />
