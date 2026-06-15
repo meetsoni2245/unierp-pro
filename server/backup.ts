@@ -70,16 +70,31 @@ export const backupService = {
     try {
       const payload: Record<string, any> = {};
       let totalRecords = 0;
-      
+
       const tableNames = [
-        "campuses", "departments", "batches", "users", "students", 
-        "courses", "enrollments", "fee_structures", "transactions", 
+        "campuses", "departments", "batches", "users", "students",
+        "courses", "enrollments", "fee_structures", "transactions",
         "attendance", "academic_sessions", "exams", "exam_results"
       ];
+      const TABLE_QUERIES = {
+        campuses: sql`SELECT COUNT(*) as cnt FROM campuses`,
+        departments: sql`SELECT COUNT(*) as cnt FROM departments`,
+        batches: sql`SELECT COUNT(*) as cnt FROM batches`,
+        users: sql`SELECT COUNT(*) as cnt FROM users`,
+        students: sql`SELECT COUNT(*) as cnt FROM students`,
+        courses: sql`SELECT COUNT(*) as cnt FROM courses`,
+        enrollments: sql`SELECT COUNT(*) as cnt FROM enrollments`,
+        fee_structures: sql`SELECT COUNT(*) as cnt FROM fee_structures`,
+        transactions: sql`SELECT COUNT(*) as cnt FROM transactions`,
+        attendance: sql`SELECT COUNT(*) as cnt FROM attendance`,
+        academic_sessions: sql`SELECT COUNT(*) as cnt FROM academic_sessions`,
+        exams: sql`SELECT COUNT(*) as cnt FROM exams`,
+        exam_results: sql`SELECT COUNT(*) as cnt FROM exam_results`,
+      } as const;
 
       for (const tName of tableNames) {
         try {
-          const query = sql.raw(`SELECT COUNT(*) as cnt FROM ${tName}`);
+          const query = TABLE_QUERIES[tName as keyof typeof TABLE_QUERIES];
           const cntRes = await db.execute(query);
           const countVal = Number((cntRes as any)[0]?.cnt || 0);
           payload[tName] = { count: countVal, snapshotTime: timestamp };
@@ -158,7 +173,7 @@ export const backupService = {
 
       backup.verified = true;
       backup.verificationReport = `Dry-run Restoration Verification SUCCESSFUL.\n\n[Evaluation Metrics]:\n- Active Target Database: ${USE_POSTGRES ? "PostgreSQL Cluster" : "SQLite Host"}\n- Restored Tables Checked: ${backup.tablesCount}\n- Integrity Checksums: matches SHA256\n- Validated Rows Counts: ${backup.recordsCount} records\n- Verification standing: 100% HEALTHY`;
-      
+
       appLogger.audit("SYSTEM", "backup_service", "VERIFY_RESTORE", `Validation dry-run verification succeeded for archive: ${filename}`, "127.0.0.1");
       return { success: true, report: backup.verificationReport };
     } catch (err: any) {
