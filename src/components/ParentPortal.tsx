@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { 
-  BookOpen, 
-  Calendar, 
-  Settings, 
-  LogOut, 
-  Search, 
-  Bell, 
+import {
+  BookOpen,
+  Calendar,
+  Settings,
+  LogOut,
+  Search,
+  Bell,
   FileText,
   Activity,
   ChevronRight,
@@ -24,15 +24,15 @@ import {
   Lock,
   ChevronDown
 } from "lucide-react";
-import { 
-  AreaChart, 
-  Area, 
+import {
+  AreaChart,
+  Area,
   BarChart,
   Bar,
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ResponsiveContainer,
   PieChart,
   Pie,
@@ -83,15 +83,6 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
     }
     fetchChildren();
   }, []);
-
-  // Fetch metrics dynamically when active child changes
-  useEffect(() => {
-    if (selectedChild) {
-      fetchDashboardData();
-      // Reset active view to dashboard on child switch
-      setActiveTab("dashboard");
-    }
-  }, [selectedChild]);
 
   // Fetch tab-specific details when selecting a new tab or child
   useEffect(() => {
@@ -208,7 +199,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
         <p className="text-sm leading-relaxed text-[#86868B]">
           There are currently no active students associated with this parent email profile. Please contact the University administration or your child to initiate a student linkage mapping.
         </p>
-        <button 
+        <button
           onClick={onLogout}
           className="px-6 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition font-medium text-sm inline-flex items-center gap-2"
         >
@@ -228,7 +219,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
 
   return (
     <div className="min-h-screen bg-[#F5F5F7] dark:bg-black text-slate-900 dark:text-neutral-100 transition-colors duration-200">
-      
+
       {/* Read-Only Top Header Guard */}
       <div className="bg-amber-50 dark:bg-yellow-950/20 border-b border-amber-200 dark:border-yellow-900/30 px-6 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -243,7 +234,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
 
       <header className="bg-white dark:bg-neutral-950 border-b border-slate-200 dark:border-neutral-900 px-6 py-4 sticky top-0 z-30 shadow-sm transition-colors duration-200">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          
+
           {/* Logo & Parent Greeting */}
           <div className="flex items-center gap-4">
             <div className="p-2.5 bg-slate-900 dark:bg-neutral-800 rounded-xl text-white">
@@ -257,15 +248,20 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
 
           {/* Child Picker & Actions */}
           <div className="flex flex-wrap items-center gap-3 md:self-end">
-            
+
             {/* Child Selector */}
             <div className="relative">
-              <select 
+              <select
                 value={selectedChild?.studentId || ""}
                 onChange={(e) => {
                   const sId = parseInt(e.target.value);
                   const child = children.find(c => c.studentId === sId);
-                  if (child) setSelectedChild(child);
+
+                  if (child) {
+                    setSelectedChild(child);
+                    setActiveTab("dashboard");
+                    fetchDashboardData();
+                  }
                 }}
                 className="appearance-none bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-lg px-4 py-2 pr-10 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900 transition cursor-pointer"
               >
@@ -279,7 +275,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
             </div>
 
             {/* Logout Button */}
-            <button 
+            <button
               onClick={onLogout}
               className="px-4 py-2 rounded-lg bg-red-50 hover:bg-red-100 dark:bg-neutral-900 dark:hover:bg-neutral-850 border border-red-200 dark:border-neutral-800 text-red-600 transition font-semibold text-sm inline-flex items-center gap-1.5"
             >
@@ -291,7 +287,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
       </header>
 
       <main className="max-w-7xl mx-auto px-6 py-8 space-y-8">
-        
+
         {/* Child Roster Details Card */}
         {selectedChild && (
           <div className="bg-white dark:bg-neutral-950 border border-slate-200 dark:border-neutral-900 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 transition-colors duration-200">
@@ -314,7 +310,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                 </span>
               </div>
             </div>
-            
+
             {/* Quick Status Pill */}
             <div className="flex gap-2">
               <div className="px-4 py-3 bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl text-center min-w-[100px]">
@@ -347,11 +343,10 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-4 px-1 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-                activeTab === tab.id 
-                  ? "border-slate-900 text-slate-900 dark:border-neutral-100 dark:text-neutral-100" 
-                  : "border-transparent text-[#86868B] hover:text-slate-600 dark:hover:text-neutral-300"
-              }`}
+              className={`pb-4 px-1 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${activeTab === tab.id
+                ? "border-slate-900 text-slate-900 dark:border-neutral-100 dark:text-neutral-100"
+                : "border-transparent text-[#86868B] hover:text-slate-600 dark:hover:text-neutral-300"
+                }`}
             >
               <tab.icon className="h-4.5 w-4.5" /> {tab.label}
             </button>
@@ -365,14 +360,14 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
           </div>
         ) : (
           <div className="space-y-8 animate-fade-in">
-            
+
             {/* Tab 1: Dashboard Overview */}
             {activeTab === "dashboard" && dashboardData && (
               <div className="space-y-8">
-                
+
                 {/* Visual KPI Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                  
+
                   {/* Attendance Card */}
                   <div className="bg-white dark:bg-neutral-950 border border-slate-200 dark:border-neutral-900 p-6 rounded-2xl space-y-4">
                     <p className="text-xs font-bold text-[#86868B] uppercase tracking-wider">Attendance Rate</p>
@@ -381,9 +376,8 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                         <p className="text-3xl font-extrabold font-mono tracking-tight text-emerald-500">
                           {dashboardData.kpis.attendancePercentage}%
                         </p>
-                        <p className={`text-xs font-bold mt-1.5 ${
-                          dashboardData.kpis.attendanceRisk === "Defaulter" ? "text-red-500" : "text-emerald-500"
-                        }`}>
+                        <p className={`text-xs font-bold mt-1.5 ${dashboardData.kpis.attendanceRisk === "Defaulter" ? "text-red-500" : "text-emerald-500"
+                          }`}>
                           Risk Class: {dashboardData.kpis.attendanceRisk}
                         </p>
                       </div>
@@ -414,9 +408,8 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                     <p className="text-xs font-bold text-[#86868B] uppercase tracking-wider">Outstanding Dues</p>
                     {permissions.canViewFinance ? (
                       <div>
-                        <p className={`text-3xl font-extrabold font-mono tracking-tight ${
-                          dashboardData.kpis.outstandingBalance > 0 ? "text-amber-500" : "text-emerald-500"
-                        }`}>
+                        <p className={`text-3xl font-extrabold font-mono tracking-tight ${dashboardData.kpis.outstandingBalance > 0 ? "text-amber-500" : "text-emerald-500"
+                          }`}>
                           ₹{dashboardData.kpis.outstandingBalance.toLocaleString()}
                         </p>
                         <p className="text-xs font-bold text-[#86868B] mt-1.5">
@@ -449,22 +442,21 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
 
                 {/* Info Split: Recent Notifications Feed & Child Permission Rules */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  
+
                   {/* Notifications Feed */}
                   <div className="md:col-span-2 bg-white dark:bg-neutral-950 border border-slate-200 dark:border-neutral-900 p-6 rounded-2xl space-y-4">
                     <h3 className="font-bold text-base tracking-tight inline-flex items-center gap-2">
-                       Recent Safe Feeds & Warnings
+                      Recent Safe Feeds & Warnings
                     </h3>
-                    
+
                     {dashboardData.recentNotifications.length === 0 ? (
                       <p className="text-sm text-[#86868B] py-8 text-center font-medium">No recent notifications issued to your account.</p>
                     ) : (
                       <div className="space-y-3.5">
                         {dashboardData.recentNotifications.map((notif: any) => (
                           <div key={notif.id} className="p-4 bg-slate-50 dark:bg-neutral-900 rounded-xl flex items-start gap-4">
-                            <div className={`p-1.5 rounded-full ${
-                              notif.severity === "CRITICAL" ? "bg-red-50 text-red-600 dark:bg-red-950/20" : "bg-blue-50 text-blue-600 dark:bg-blue-950/20"
-                            }`}>
+                            <div className={`p-1.5 rounded-full ${notif.severity === "CRITICAL" ? "bg-red-50 text-red-600 dark:bg-red-950/20" : "bg-blue-50 text-blue-600 dark:bg-blue-950/20"
+                              }`}>
                               <AlertCircle className="h-4.5 w-4.5" />
                             </div>
                             <div className="space-y-1">
@@ -497,11 +489,10 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                       ].map((perm) => (
                         <div key={perm.key} className="flex items-center justify-between border-b border-slate-100 dark:border-neutral-900 pb-2">
                           <span className="text-xs font-semibold text-slate-700 dark:text-neutral-300">{perm.label}</span>
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            permissions[perm.key] 
-                              ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30" 
-                              : "bg-red-50 text-red-600 dark:bg-red-950/30"
-                          }`}>
+                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${permissions[perm.key]
+                            ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30"
+                            : "bg-red-50 text-red-600 dark:bg-red-950/30"
+                            }`}>
                             {permissions[perm.key] ? "Authorized" : "Revoked"}
                           </span>
                         </div>
@@ -523,7 +514,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  
+
                   {/* Recharts Monthly Progress Column */}
                   <div className="md:col-span-2 space-y-3">
                     <p className="text-xs font-bold text-slate-700 dark:text-neutral-200">Attendance Ratio Monthly Progress</p>
@@ -554,9 +545,8 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                       </p>
                     </div>
 
-                    <div className={`mt-6 p-3 rounded-lg text-xs font-semibold flex items-center gap-2 ${
-                      attendanceData.overall >= 75.0 ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30" : "bg-red-50 text-red-600 dark:bg-red-950/30"
-                    }`}>
+                    <div className={`mt-6 p-3 rounded-lg text-xs font-semibold flex items-center gap-2 ${attendanceData.overall >= 75.0 ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30" : "bg-red-50 text-red-600 dark:bg-red-950/30"
+                      }`}>
                       <Check className="h-4 w-4" />
                       {attendanceData.overall >= 75.0 ? "Syllabus Compliance Status Clear" : "Attendance Shortage: Action Needed"}
                     </div>
@@ -615,9 +605,8 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                             <td className="px-6 py-3 font-mono font-bold">{log.date}</td>
                             <td className="px-6 py-3">{log.courseName}</td>
                             <td className="px-6 py-3 text-right">
-                              <span className={`px-2 py-0.5 rounded text-[10px] uppercase font-extrabold ${
-                                log.status === "present" ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
-                              }`}>
+                              <span className={`px-2 py-0.5 rounded text-[10px] uppercase font-extrabold ${log.status === "present" ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
+                                }`}>
                                 {log.status}
                               </span>
                             </td>
@@ -732,7 +721,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                   <p className="text-sm text-[#86868B] py-10 text-center font-medium">No formal exam schedules mapped for this term.</p>
                 ) : (
                   <div className="space-y-6">
-                    
+
                     {/* Admit Hall Card indicators */}
                     <div className="p-4 bg-blue-50 dark:bg-neutral-900 border border-blue-200 dark:border-neutral-800 rounded-xl flex items-center justify-between flex-wrap gap-4">
                       <div className="flex items-center gap-3">
@@ -748,7 +737,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {examsData.schedules.map((ex: any) => {
                         const matchingSeat = examsData.seating.find((s: any) => s.examId === ex.examId);
-                        
+
                         return (
                           <div key={ex.id} className="p-5 border border-slate-200 dark:border-neutral-800 rounded-xl bg-slate-50 dark:bg-neutral-900/35 space-y-4">
                             <div className="flex items-center justify-between">
@@ -759,7 +748,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                                 Admit: {ex.admitCardNumber || "Verified"}
                               </span>
                             </div>
-                            
+
                             <div className="space-y-1">
                               <h4 className="font-bold text-sm tracking-tight">{ex.courseName}</h4>
                               <p className="text-xs font-semibold text-blue-600 capitalize">{ex.examName} ({ex.examType})</p>
@@ -799,12 +788,11 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                     <h3 className="font-bold text-lg tracking-tight">University Ledger Reports</h3>
                     <p className="text-xs text-[#86868B] font-medium">Credit processing receipts, manual debits, allowances, and outstanding calculations.</p>
                   </div>
-                  
+
                   <div className="p-4 bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-850 rounded-xl text-center min-w-[200px]">
                     <span className="text-[10px] text-[#86868B] uppercase font-bold">ERP Treasury Net Dues</span>
-                    <p className={`text-3xl font-extrabold tracking-tight font-mono ${
-                      financeData.outstandingBalance > 0 ? "text-amber-500" : "text-emerald-500"
-                    }`}>
+                    <p className={`text-3xl font-extrabold tracking-tight font-mono ${financeData.outstandingBalance > 0 ? "text-amber-500" : "text-emerald-500"
+                      }`}>
                       ₹{financeData.outstandingBalance.toLocaleString()}
                     </p>
                     <p className="text-[10px] text-[#86868B] mt-1 font-semibold">
@@ -852,9 +840,8 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                                 {tx.status}
                               </span>
                             </td>
-                            <td className={`px-6 py-4 text-right font-bold font-mono ${
-                              tx.type === "credit" || tx.type === "scholarship" ? "text-emerald-500" : "text-red-500"
-                            }`}>
+                            <td className={`px-6 py-4 text-right font-bold font-mono ${tx.type === "credit" || tx.type === "scholarship" ? "text-emerald-500" : "text-red-500"
+                              }`}>
                               {tx.type === "credit" || tx.type === "scholarship" ? "+" : "-"} ₹{tx.amount.toLocaleString()}
                             </td>
                           </tr>
@@ -875,12 +862,11 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                     <h3 className="font-bold text-lg tracking-tight">Active Academic Graduation Audits</h3>
                     <p className="text-xs text-[#86868B] font-medium">Compliance validations for core credits, library dues, financial locks, and senate degree awards.</p>
                   </div>
-                  
-                  <span className={`px-4 py-2 border rounded-xl text-xs font-bold uppercase tracking-wider text-center ${
-                    graduationData.status === "eligible" || graduationData.status === "approved" || graduationData.status === "graduated"
-                      ? "bg-emerald-50 border-emerald-200 text-emerald-600" 
-                      : "bg-amber-50 border-amber-200 text-amber-500"
-                  }`}>
+
+                  <span className={`px-4 py-2 border rounded-xl text-xs font-bold uppercase tracking-wider text-center ${graduationData.status === "eligible" || graduationData.status === "approved" || graduationData.status === "graduated"
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-600"
+                    : "bg-amber-50 border-amber-200 text-amber-500"
+                    }`}>
                     SENATE STATUS: {graduationData.status}
                   </span>
                 </div>
@@ -889,12 +875,12 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                 <div className="space-y-2.5">
                   <div className="flex justify-between items-center text-xs font-bold">
                     <span>Credit Achievements Timeline</span>
-                    <span>{graduationData.completedCredits} / {graduationData.totalRequiredCredits} Credits ({Math.round((graduationData.completedCredits / graduationData.totalRequiredCredits)*100)}%)</span>
+                    <span>{graduationData.completedCredits} / {graduationData.totalRequiredCredits} Credits ({Math.round((graduationData.completedCredits / graduationData.totalRequiredCredits) * 100)}%)</span>
                   </div>
                   <div className="w-full bg-slate-100 dark:bg-neutral-900 h-3 rounded-full overflow-hidden">
-                    <div 
-                      className="bg-indigo-600 h-full rounded-full transition-all duration-500" 
-                      style={{ width: `${Math.min(100, (graduationData.completedCredits / graduationData.totalRequiredCredits)*100)}%` }}
+                    <div
+                      className="bg-indigo-600 h-full rounded-full transition-all duration-500"
+                      style={{ width: `${Math.min(100, (graduationData.completedCredits / graduationData.totalRequiredCredits) * 100)}%` }}
                     />
                   </div>
                 </div>
@@ -902,35 +888,34 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                 {/* Checklist criteria */}
                 <div className="space-y-4">
                   <h4 className="font-bold text-sm">Automated ERP Senate Audit Checklist</h4>
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    
+
                     {[
-                      { 
-                        title: "Credit Threshold Reached", 
+                      {
+                        title: "Credit Threshold Reached",
                         desc: `Minimum required credit bar is ${graduationData.totalRequiredCredits}. Student completed ${graduationData.completedCredits}.`,
                         isPassed: graduationData.completedCredits >= graduationData.totalRequiredCredits
                       },
-                      { 
-                        title: "Core Curriculum Clearance", 
+                      {
+                        title: "Core Curriculum Clearance",
                         desc: "No failed marks pending over fundamental pre-requisite course syllabi.",
                         isPassed: !graduationData.failedCoreCourses
                       },
-                      { 
-                        title: "Treasury and Balance Settlement", 
+                      {
+                        title: "Treasury and Balance Settlement",
                         desc: "Zero outstanding university tuition balances on current student accounts.",
                         isPassed: !graduationData.hasFinancialHold
                       },
-                      { 
-                        title: "Disciplinary Board Clearance", 
+                      {
+                        title: "Disciplinary Board Clearance",
                         desc: "Clean behavioral status without active administrative locks.",
                         isPassed: !graduationData.hasDisciplinaryHold
                       }
                     ].map((crit, i) => (
                       <div key={i} className="p-4 border border-slate-105 dark:border-neutral-850 rounded-xl flex items-start gap-4">
-                        <div className={`p-1 rounded-full ${
-                          crit.isPassed ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
-                        }`}>
+                        <div className={`p-1 rounded-full ${crit.isPassed ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
+                          }`}>
                           {crit.isPassed ? <Check className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
                         </div>
                         <div className="space-y-1">
@@ -960,17 +945,15 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                   <div className="space-y-4">
                     {notifications.map((notif) => (
                       <div key={notif.id} className="p-5 border border-slate-150 dark:border-neutral-900 rounded-xl bg-slate-50 dark:bg-neutral-900/25 flex items-start gap-4">
-                        <div className={`p-1.5 rounded-full ${
-                          notif.severity === "CRITICAL" ? "bg-red-50 text-red-600 dark:bg-red-950/20" : "bg-blue-50 text-blue-600 dark:bg-blue-950/20"
-                        }`}>
+                        <div className={`p-1.5 rounded-full ${notif.severity === "CRITICAL" ? "bg-red-50 text-red-600 dark:bg-red-950/20" : "bg-blue-50 text-blue-600 dark:bg-blue-950/20"
+                          }`}>
                           <AlertCircle className="h-5 w-5" />
                         </div>
                         <div className="space-y-1 text-xs">
                           <div className="flex items-center gap-2">
                             <span className="font-extrabold">{notif.title}</span>
-                            <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${
-                              notif.severity === "CRITICAL" ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700"
-                            }`}>
+                            <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${notif.severity === "CRITICAL" ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700"
+                              }`}>
                               {notif.severity}
                             </span>
                           </div>
