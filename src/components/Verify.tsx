@@ -1,25 +1,25 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  CheckCircle2, 
-  XCircle, 
-  Loader2, 
-  ArrowLeft, 
-  ShieldCheck, 
-  Landmark, 
-  Lock, 
-  Cpu, 
-  Search, 
-  Calendar, 
-  FileText, 
-  QrCode, 
-  AlertTriangle, 
-  RefreshCw, 
-  Upload, 
-  Copy, 
-  ExternalLink, 
-  Award, 
+import {
+  CheckCircle2,
+  XCircle,
+  Loader2,
+  ArrowLeft,
+  ShieldCheck,
+  Landmark,
+  Lock,
+  Cpu,
+  Search,
+  Calendar,
+  FileText,
+  QrCode,
+  AlertTriangle,
+  RefreshCw,
+  Upload,
+  Copy,
+  ExternalLink,
+  Award,
   FileSpreadsheet,
   Layers,
   Sparkles,
@@ -42,7 +42,7 @@ export default function Verify() {
   const [lookupValue, setLookupValue] = useState("");
   const [rollNumber, setRollNumber] = useState("");
   const [gradYear, setGradYear] = useState("");
-  
+
   // File drag-drop simulation
   const [isDragOver, setIsDragOver] = useState(false);
   const [scanningFile, setScanningFile] = useState(false);
@@ -57,6 +57,7 @@ export default function Verify() {
 
   // Run verification fetch if we are in direct verification mode
   useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout>;
     const fetchVerification = async () => {
       setLoading(true);
       setScanningVisual(true);
@@ -82,24 +83,29 @@ export default function Verify() {
       try {
         const response = await fetch(endpoint);
         const result = await response.json();
-        
+
         if (!response.ok) {
           throw new Error(result.message || "Registry match failed. Access denied.");
         }
-        
+
         setData(result.data || result);
       } catch (err: any) {
         console.error("Verification lookup failed:", err);
         setError(err.message || "Specified registry record is invalid, superseded, or pending administrative holds.");
       } finally {
         // Artificially wait 1.5s for the "Secure Scanning" visual indicator to render
-        setTimeout(() => {
+        timeoutId = setTimeout(() => {
           setLoading(false);
         }, 1500);
       }
     };
 
     fetchVerification();
+    return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
   }, [location.pathname, verificationId, hash]);
 
   // Finish security animation scan overlay
@@ -129,10 +135,10 @@ export default function Verify() {
         lookupPayload = { lookupMethod: "certificate", value: lookupValue.trim() };
       } else if (activeTab === "roll") {
         if (!rollNumber.trim() || !gradYear.trim()) throw new Error("Please fill in student Roll Number and Graduation Year.");
-        lookupPayload = { 
-          lookupMethod: "roll_year", 
-          rollNumber: rollNumber.trim(), 
-          graduationYear: gradYear.trim() 
+        lookupPayload = {
+          lookupMethod: "roll_year",
+          rollNumber: rollNumber.trim(),
+          graduationYear: gradYear.trim()
         };
       } else {
         throw new Error("Unsupported action.");
@@ -197,7 +203,7 @@ export default function Verify() {
 
   return (
     <div className="min-h-screen relative flex items-center justify-center p-4 md:p-8 bg-[#F5F5F7] dark:bg-black overflow-x-hidden text-slate-800 dark:text-slate-100 transition-colors duration-500">
-      
+
       {/* Floating Apple Header */}
       <nav className="absolute top-6 left-6 md:left-12 z-50">
         <Link to="/" className="flex items-center text-sm font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors">
@@ -216,23 +222,23 @@ export default function Verify() {
         </div>
       )}
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, scale: 0.99, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "circOut" }}
         className="max-w-4xl w-full relative z-10 my-16"
       >
         <div className="bg-white dark:bg-[#1C1C1E] rounded-[32px] overflow-hidden shadow-[20px_40px_100px_rgba(0,0,0,0.06)] dark:shadow-[0_40px_100px_rgba(0,0,0,0.5)] border border-slate-200/50 dark:border-white/[0.04] backdrop-blur-xl relative">
-          
+
           {/* Dynamic Laser Scanning Overlay during cryptographic checks */}
           <AnimatePresence>
             {scanningVisual && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 className="absolute inset-0 z-40 bg-white/70 dark:bg-black/80 backdrop-blur-md flex flex-col items-center justify-center pointer-events-none"
               >
-                <motion.div 
+                <motion.div
                   initial={{ top: "0%" }}
                   animate={{ top: "100%" }}
                   transition={{ duration: 1.8, repeat: Infinity, ease: "linear" }}
@@ -271,7 +277,7 @@ export default function Verify() {
 
           {/* Core Content Body */}
           <div className="p-8 md:p-12">
-            
+
             {/* MODE 1: UNIFIED PUBLIC LOOKUP FORM SCREEN */}
             {isLookupPath && (
               <div className="space-y-10">
@@ -284,28 +290,28 @@ export default function Verify() {
 
                 {/* Search Mode Tab Switcher */}
                 <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 bg-slate-100 dark:bg-[#252528] rounded-2xl max-w-2xl mx-auto border border-slate-200/50 dark:border-white/[0.04]">
-                  <button 
+                  <button
                     onClick={() => { setActiveTab("code"); setError(null); }}
                     className={`flex items-center px-4 py-2.5 rounded-xl text-xs font-bold tracking-tight transition-all ${activeTab === "code" ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm" : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"}`}
                   >
                     <Lock className="w-3.5 h-3.5 mr-1.5" />
                     Verification ID
                   </button>
-                  <button 
+                  <button
                     onClick={() => { setActiveTab("cert"); setError(null); }}
                     className={`flex items-center px-4 py-2.5 rounded-xl text-xs font-bold tracking-tight transition-all ${activeTab === "cert" ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm" : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"}`}
                   >
                     <Award className="w-3.5 h-3.5 mr-1.5" />
                     Certificate Number
                   </button>
-                  <button 
+                  <button
                     onClick={() => { setActiveTab("roll"); setError(null); }}
                     className={`flex items-center px-4 py-2.5 rounded-xl text-xs font-bold tracking-tight transition-all ${activeTab === "roll" ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm" : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"}`}
                   >
                     <Layers className="w-3.5 h-3.5 mr-1.5" />
                     Student Roll & Year
                   </button>
-                  <button 
+                  <button
                     onClick={() => { setActiveTab("scan"); setError(null); }}
                     className={`flex items-center px-4 py-2.5 rounded-xl text-xs font-bold tracking-tight transition-all ${activeTab === "scan" ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm" : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"}`}
                   >
@@ -317,8 +323,8 @@ export default function Verify() {
                 {/* Tab Input Panels */}
                 <div className="max-w-2xl mx-auto">
                   {error && (
-                    <motion.div 
-                      initial={{ opacity: 0, y: -5 }} 
+                    <motion.div
+                      initial={{ opacity: 0, y: -5 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="p-4 mb-6 bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/30 rounded-2xl text-xs font-semibold flex items-start space-x-2.5"
                     >
@@ -333,8 +339,8 @@ export default function Verify() {
                         <div className="space-y-2">
                           <label className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">SECURE VERIFICATION TOKEN/ID</label>
                           <div className="relative">
-                            <input 
-                              type="text" 
+                            <input
+                              type="text"
                               value={lookupValue}
                               onChange={(e) => setLookupValue(e.target.value)}
                               placeholder="e.g. f13fa908e7b34b67b1cb4892cfaed736"
@@ -350,8 +356,8 @@ export default function Verify() {
                         <div className="space-y-2">
                           <label className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">OFFICIAL DEGREE CERTIFICATE NUMBER</label>
                           <div className="relative">
-                            <input 
-                              type="text" 
+                            <input
+                              type="text"
                               value={lookupValue}
                               onChange={(e) => setLookupValue(e.target.value)}
                               placeholder="e.g. CERT-CSE-2022-2026-0001"
@@ -368,8 +374,8 @@ export default function Verify() {
                           <div className="space-y-2">
                             <label className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">STUDENT ROLL NUMBER</label>
                             <div className="relative">
-                              <input 
-                                type="text" 
+                              <input
+                                type="text"
                                 value={rollNumber}
                                 onChange={(e) => setRollNumber(e.target.value)}
                                 placeholder="e.g. CS202204"
@@ -381,8 +387,8 @@ export default function Verify() {
                           <div className="space-y-2">
                             <label className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">MATRICULATION/GRADUATION YEAR</label>
                             <div className="relative">
-                              <input 
-                                type="number" 
+                              <input
+                                type="number"
                                 value={gradYear}
                                 onChange={(e) => setGradYear(e.target.value)}
                                 placeholder="e.g. 2026"
@@ -395,7 +401,7 @@ export default function Verify() {
                         </div>
                       )}
 
-                      <button 
+                      <button
                         type="submit"
                         disabled={loading}
                         className="w-full flex items-center justify-center py-4 bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-slate-100 dark:text-black font-bold text-xs uppercase tracking-widest rounded-2xl opacity-90 hover:opacity-100 transition-all shadow-sm group disabled:opacity-50"
@@ -413,17 +419,17 @@ export default function Verify() {
                   ) : (
                     <div className="space-y-4">
                       {/* Drag & Drop simulated panel */}
-                      <div 
+                      <div
                         onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
                         onDragLeave={() => setIsDragOver(false)}
                         onDrop={handleFileDrop}
                         className={`border-2 border-dashed rounded-[24px] p-10 text-center transition-all ${isDragOver ? "border-sky-500 bg-sky-500/5" : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-900/35"}`}
                       >
-                        <input 
-                          type="file" 
-                          id="qr-file" 
-                          className="hidden" 
-                          accept="image/*" 
+                        <input
+                          type="file"
+                          id="qr-file"
+                          className="hidden"
+                          accept="image/*"
                           onChange={(e) => e.target.files && processSelectedFile(e.target.files[0])}
                         />
                         <label htmlFor="qr-file" className="cursor-pointer flex flex-col items-center space-y-4">
@@ -475,13 +481,13 @@ export default function Verify() {
                   </p>
                 </div>
                 <div className="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
-                  <Link 
+                  <Link
                     to="/verify"
                     className="px-6 py-3 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 dark:text-black rounded-full text-xs font-bold uppercase tracking-wider shadow-sm transition-all text-center"
                   >
                     Back to Registry Search
                   </Link>
-                  <button 
+                  <button
                     onClick={() => window.location.reload()}
                     className="px-6 py-3 border border-slate-200 dark:border-slate-800 rounded-full text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all text-center"
                   >
@@ -494,11 +500,11 @@ export default function Verify() {
             {/* MODE 2: DEGREE CERTIFICATE RESULTS DISPLAY */}
             {isDegreePath && data && !loading && (
               <div className="space-y-12">
-                
+
                 {/* STATUS BAR INDICATION */}
                 {data.status === "active" ? (
                   <div className="text-center">
-                    <motion.div 
+                    <motion.div
                       key="active-badge"
                       initial={{ scale: 0.8, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
@@ -548,14 +554,14 @@ export default function Verify() {
 
                 {/* THE REGISTER METADATA CARD */}
                 <div className={`rounded-3xl p-6 md:p-10 border transition-all ${data.status === "revoked" ? "bg-slate-50/50 dark:bg-slate-900/20 border-slate-200 dark:border-slate-800 opacity-60" : "bg-slate-50/80 dark:bg-[#252528]/80 border-slate-200 dark:border-white/[0.04]"}`}>
-                  
+
                   <div className="text-center pb-8 border-b border-slate-200/60 dark:border-slate-800/60 mb-8 space-y-1">
                     <span className="text-[9px] font-bold text-sky-500 uppercase tracking-[0.2em]">Registrary Seal Mapping</span>
                     <h3 className="text-xl font-bold text-slate-800 dark:text-white">OFFICIAL DEGREE CERTIFICATE ATTESTATION</h3>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-7">
-                    
+
                     <div className="space-y-1">
                       <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">STUDENT REGISTERED NAME</label>
                       <p className="text-base font-extrabold text-slate-800 dark:text-white">{data.studentName}</p>
@@ -590,7 +596,7 @@ export default function Verify() {
 
                     {/* ACADEMIC STANDINGS SHOWN SEPARATELY IN SLATE PANELS */}
                     <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-200/60 dark:border-slate-800/60 mt-4">
-                      
+
                       <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/40 dark:border-white/[0.04] space-y-1">
                         <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-widest">VERIFIED CGPA</label>
                         <p className="text-2xl font-black text-slate-800 dark:text-white font-mono">{typeof data.cgpa === 'number' ? data.cgpa.toFixed(2) : data.cgpa}</p>
@@ -616,13 +622,13 @@ export default function Verify() {
 
                 {/* TWO COLUMN QR CODES & CRITICAL SYSTEM DATA INFRASTRUCTURE */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-slate-200 dark:border-slate-800">
-                  
+
                   {/* Dynamic QR code generated by server is natively displayed in responsive bounds */}
                   <div className="bg-white dark:bg-slate-900 p-5 rounded-[24px] border border-slate-200/60 dark:border-white/[0.04] flex flex-col items-center justify-center text-center space-y-3">
                     {data.status === "active" && data.verificationId ? (
                       <>
-                        <img 
-                          src={data.qrCodeData || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(window.location.href)}`} 
+                        <img
+                          src={data.qrCodeData || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(window.location.href)}`}
                           alt="Dynamic QR Code Verification"
                           className="w-40 h-40 object-contain bg-white p-2 rounded-xl border"
                         />
@@ -652,7 +658,7 @@ export default function Verify() {
                         <span className="text-slate-400 uppercase font-bold">Registry Hash:</span>
                         <div className="flex items-center space-x-1.5">
                           <span className="text-slate-800 dark:text-slate-300 font-bold truncate max-w-[150px]">{data.verificationId}</span>
-                          <button 
+                          <button
                             onClick={() => copyToClipboard(data.verificationId)}
                             className="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded transition-colors text-slate-400 hover:text-slate-600"
                           >
@@ -688,11 +694,11 @@ export default function Verify() {
             {/* MODE 3: TRANSCRIPT VIEWER DISPLAY */}
             {isTranscriptPath && data && !loading && (
               <div className="space-y-12">
-                
+
                 {/* STATUS BAR INDICATION */}
                 {data.status === "active" ? (
                   <div className="text-center">
-                    <motion.div 
+                    <motion.div
                       key="transcript-stamp"
                       initial={{ scale: 0.8, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
@@ -763,7 +769,7 @@ export default function Verify() {
                     <div className="grid grid-cols-1 gap-6">
                       {data.transcripts.semesters.map((sem: any) => (
                         <div key={sem.semesterValue} className="bg-slate-50/50 dark:bg-slate-900/35 rounded-2xl border border-slate-200/60 dark:border-white/[0.04] p-5 space-y-4">
-                          
+
                           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200/50 dark:border-slate-800/65 pb-3">
                             <span className="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
                               Semester {sem.semesterValue}
@@ -842,7 +848,7 @@ export default function Verify() {
             {/* SHARED APP-WIDE FOOTER ACTIONS */}
             {!isLookupPath && !loading && (
               <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex justify-center">
-                <Link 
+                <Link
                   to="/verify"
                   className="flex items-center px-5 py-3 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-full text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all shadow-sm bg-slate-100/10"
                 >
