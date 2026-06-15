@@ -106,7 +106,14 @@ export default function Verify() {
         clearTimeout(timeoutId);
       }
     };
-  }, [location.pathname, verificationId, hash]);
+  }, [
+    isDegreePath,
+    isTranscriptPath,
+    isLookupPath,
+    isLegacyPath,
+    verificationId,
+    hash,
+  ]);
 
   // Finish security animation scan overlay
   useEffect(() => {
