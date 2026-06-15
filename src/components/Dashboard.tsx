@@ -1283,28 +1283,32 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeTab]);
 
-  useEffect(() => {
-    if (activeTab === "attendance" && (user.role === "faculty" || user.role === "admin") && selectedCourseForAttendance) {
+  const loadCourseAttendanceRoster = async (courseId: string) => {
+    if (!courseId) return;
+
+    try {
       setCourseRosterLoading(true);
-      api.get(`/attendance/course/${selectedCourseForAttendance}`)
-        .then(res => {
-          setCourseRosterData(res.data);
-          // Pre-populate attendanceMarks mapping
-          const initialMarks: Record<number, string> = {};
-          if (res.data && res.data.students) {
-            res.data.students.forEach((s: any) => {
-              initialMarks[s.studentId] = "present";
-            });
-          }
-          setAttendanceMarks(initialMarks);
-        })
-        .catch(err => {
-          console.error(err);
-          showNotify("Failed to fetch course attendance roster.", "error");
-        })
-        .finally(() => setCourseRosterLoading(false));
+
+      const res = await api.get(`/attendance/course/${courseId}`);
+
+      setCourseRosterData(res.data);
+
+      const initialMarks: Record<number, string> = {};
+
+      if (res.data?.students) {
+        res.data.students.forEach((s: any) => {
+          initialMarks[s.studentId] = "present";
+        });
+      }
+
+      setAttendanceMarks(initialMarks);
+    } catch (err) {
+      console.error(err);
+      showNotify("Failed to fetch course attendance roster.", "error");
+    } finally {
+      setCourseRosterLoading(false);
     }
-  }, [selectedCourseForAttendance, activeTab, user?.role]);
+  };
 
   useEffect(() => {
     if (showEnrollModal) {
@@ -3427,9 +3431,14 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                             {facultyCoursesList && facultyCoursesList.length > 0 ? (
                               <button
                                 onClick={() => {
-                                  setSelectedCourseForAttendance(String(facultyCoursesList[0].id || facultyCoursesList[0].code));
+                                  const courseId = String(
+                                    facultyCoursesList[0].id || facultyCoursesList[0].code
+                                  );
+
+                                  setSelectedCourseForAttendance(courseId);
                                   setActiveTab("attendance");
                                   setFacultyAttendanceTab("mark");
+                                  loadCourseAttendanceRoster(courseId);
                                 }}
                                 className="w-full py-1.5 text-center bg-blue-600 text-white rounded-lg text-[10px] font-bold hover:bg-blue-700 transition-colors cursor-pointer"
                               >
@@ -3532,9 +3541,12 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                                           <div className="flex items-center space-x-2">
                                             <button
                                               onClick={() => {
-                                                setSelectedCourseForAttendance(String(lecture.id || lecture.code));
+                                                const courseId = String(lecture.id || lecture.code);
+
+                                                setSelectedCourseForAttendance(courseId);
                                                 setActiveTab("attendance");
                                                 setFacultyAttendanceTab("mark");
+                                                loadCourseAttendanceRoster(courseId);
                                               }}
                                               className="px-2.5 py-1 bg-black text-white dark:bg-white dark:text-black rounded-lg text-[10px] font-bold hover:opacity-85 transition-opacity cursor-pointer"
                                             >
@@ -5316,7 +5328,11 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                         <label className="text-xs font-bold uppercase tracking-widest text-[#86868B]">Course Assignment</label>
                         <select
                           value={selectedCourseForAttendance}
-                          onChange={(e) => setSelectedCourseForAttendance(e.target.value)}
+                          onChange={(e) => {
+                            const courseId = e.target.value;
+                            setSelectedCourseForAttendance(courseId);
+                            loadCourseAttendanceRoster(courseId);
+                          }}
                           className={cn(
                             "w-full px-4 py-3 rounded-2xl border text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#0071E3] transition-all",
                             darkMode ? "bg-[#2C2C2E] border-white/10 text-white" : "bg-[#F5F5F7] border-black/[0.05]"
@@ -5695,7 +5711,11 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                         <label className="text-xs font-bold uppercase tracking-widest text-[#86868B]">Course Audit Select</label>
                         <select
                           value={selectedCourseForAttendance}
-                          onChange={(e) => setSelectedCourseForAttendance(e.target.value)}
+                          onChange={(e) => {
+                            const courseId = e.target.value;
+                            setSelectedCourseForAttendance(courseId);
+                            loadCourseAttendanceRoster(courseId);
+                          }}
                           className={cn(
                             "w-full px-4 py-3 rounded-2xl border text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#0071E3] transition-all",
                             darkMode ? "bg-[#2C2C2E] border-white/10 text-white" : "bg-[#F5F5F7] border-black/[0.05]"
