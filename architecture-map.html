@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>UniERP Pro — Interactive Architecture Map & Audit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --panel: #121215;
+      --panel-2: #18181c;
+      --border: #222227;
+      --text: #f4f4f5;
+      --muted: #8e8e93;
+      --client: #0a84ff;      /* iOS Blue */
+      --route: #30d158;       /* iOS Green */
+      --service: #bf5af2;     /* iOS Purple */
+      --db: #ff9f0a;          /* iOS Orange */
+      --external: #ff2d55;    /* iOS Pink */
+      --critical: #ff453a;    /* iOS Red */
+      --accent: #ffd60a;      /* iOS Yellow */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Control Ribbon */
+    header {
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      background: var(--panel-2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Filter Chips Container */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip {
+      background-color: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 300px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip:hover {
+      border-color: var(--muted);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background-color: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* App Workspace Layout */
+    .workspace {
+      display: flex;
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Main Canvas Area */
+    .canvas-container {
+      flex: 1;
+      position: relative;
+      background-color: #070709;
+      background-image: 
+        radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 24px 24px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .canvas-container:active {
+      cursor: grabbing;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Custom SVG Graphics Rules */
+    .cluster-box {
+      fill: #0c0c10;
+      stroke: var(--border);
+      stroke-width: 1px;
+      stroke-linejoin: round;
+      opacity: 0.85;
+    }
+
+    .cluster-header {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .node {
+      cursor: pointer;
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    .node rect {
+      animation: fadeInNode 0.4s ease;
+      stroke-linejoin: round;
+    }
+
+    .node-text-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--text);
+    }
+
+    .node-text-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      fill: var(--muted);
+    }
+
+    .edge-group {
+      transition: opacity 0.25s ease;
+    }
+
+    .wire-path {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 0;
+      animation: drawWire 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @keyframes drawWire {
+      from { stroke-dashoffset: 1000; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .edge-label {
+      font-size: 8.5px;
+      font-family: 'JetBrains Mono', monospace;
+      fill: #85858e;
+      background: #000;
+      pointer-events: none;
+    }
+
+    /* Hovering node active glows */
+    .node:hover rect {
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.1));
+    }
+
+    .node.active rect {
+      stroke-width: 2.5px !important;
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.15));
+    }
+
+    /* Dims for filter overlays */
+    .dimmed {
+      opacity: 0.15 !important;
+      filter: grayscale(80%) blur(0.5px);
+    }
+
+    .highlighted {
+      opacity: 1 !important;
+    }
+
+    /* Detail Sidebar Drawer */
+    #sidebar {
+      width: 420px;
+      background-color: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 50;
+      box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--panel-2);
+    }
+
+    .sidebar h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .sidebar-pills {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .badge-pill {
+      font-size: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .sidebar-content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex-grow: 1;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .meta-val {
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .meta-val.code {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: var(--panel-2);
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    .notes-list {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notes-list li {
+      font-size: 12px;
+      line-height: 1.5;
+      padding-left: 14px;
+      position: relative;
+      color: #dfdfe4;
+    }
+
+    .notes-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+    }
+
+    /* Edge detail indicators */
+    .edge-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .edge-detail-table th {
+      text-align: left;
+      color: var(--muted);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .edge-detail-table td {
+      padding: 8px 0;
+      border-bottom: 1px dotted var(--border);
+    }
+
+    /* Action widgets */
+    .hud-controls {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      background-color: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      gap: 1px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .hud-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .hud-btn:not(:last-child) {
+      border-right: 1px solid var(--border);
+    }
+
+    /* Findings State styled cleanly */
+    .findings-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .finder-card {
+      background-color: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .finder-tag {
+      font-size: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      background-color: rgba(234, 179, 8, 0.1);
+      padding: 2px 6px;
+      border-radius: 3px;
+      align-self: flex-start;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .finder-title {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .finder-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Bug metrics indicator on top of nodes */
+    .circle-badge {
+      font-size: 9px;
+      font-weight: 700;
+      fill: #fff;
+    }
+
+    /* High glow definitions */
+    .critical-edge path {
+      stroke-dasharray: 4;
+      animation: dashMovement 15s linear infinite;
+    }
+
+    @keyframes dashMovement {
+      to {
+        stroke-dashoffset: -400;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Section with Brand and Filter Chips -->
+  <header id="header">
+    <div class="brand">
+      <h1>UniERP Pro</h1>
+      <span class="brand-sub">CORE ARCHITECTURE MAP</span>
+    </div>
+    
+    <div class="filter-bar">
+      <button class="chip active" onclick="applyFilter('overview', this)">
+        <span>✨</span> Overview
+      </button>
+      <button class="chip" onclick="applyFilter('predictions', this)">
+        <span>🔮</span> AI Planner Hub
+      </button>
+      <button class="chip" onclick="applyFilter('ux_audit', this)">
+        <span>🔬</span> Usability Lab
+      </button>
+      <button class="chip" onclick="applyFilter('comms', this)">
+        <span>📂</span> Comms & Documents
+      </button>
+      <button class="chip" onclick="applyFilter('storage', this)">
+        <span>🗄️</span> Physical Core Store
+      </button>
+      <button class="chip" onclick="applyFilter('roadmap_bugs', this)">
+        <span>🚨</span> System Bugs Audit
+      </button>
+      <button class="chip" onclick="applyFilter('all', this)">
+        <span>🌐</span> Show All Wires
+      </button>
+    </div>
+  </header>
+
+  <!-- Interactive Workspace Canvas -->
+  <div class="workspace">
+    <div class="canvas-container" id="canvas-container">
+      <svg id="map-svg">
+        <defs>
+          <marker id="arrow-normal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#55555d" />
+          </marker>
+          <marker id="arrow-critical" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#FF453A" />
+          </marker>
+          <marker id="arrow-api" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#FF2D55" />
+          </marker>
+          <marker id="arrow-db" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#FF9F0A" />
+          </marker>
+          <marker id="arrow-mount" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#30D158" />
+          </marker>
+        </defs>
+        
+        <!-- Viewport Group for Pan and Zoom matrix -->
+        <g id="viewport">
+          <!-- Clusters Background Enclosures -->
+          <g id="clusters-container"></g>
+          <!-- Interconnecting Bezier Edges -->
+          <g id="edges-container"></g>
+          <!-- Node Cards -->
+          <g id="nodes-container"></g>
+        </g>
+      </svg>
+      
+      <!-- HUD Nav & Zoom controller Widgets -->
+      <div class="hud-controls">
+        <button class="hud-btn" onclick="zoomIn()" title="Zoom In">＋</button>
+        <button class="hud-btn" onclick="zoomOut()" title="Zoom Out">－</button>
+        <button class="hud-btn" onclick="zoomFit()" title="Fit Map View">回 Fit</button>
+        <button class="hud-btn" onclick="zoomReset()" title="Reset Graph View">⟲ Reset</button>
+      </div>
+    </div>
+
+    <!-- Right Side Sidebar details panel -->
+    <aside id="sidebar">
+      <!-- Reactive Sidebar Header -->
+      <div class="sidebar-header" id="sidebar-header-area">
+        <h2 id="sd-title">System Architecture</h2>
+        <p style="font-size: 11px; color: var(--muted); margin-top: 2px;" id="sd-subtitle">Select any node on the canvas to inspect system details, line references, and security controls.</p>
+        <div class="sidebar-pills" id="sd-badges">
+          <!-- Populated at runtime -->
+        </div>
+      </div>
+      
+      <!-- Interactive Sidebar Details or Default Audit Discoveries Content -->
+      <div class="sidebar-content" id="sidebar-content-area">
+        <!-- Default State: Audit Findings -->
+        <div class="findings-container">
+          <h3 style="font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.1em; font-family:'JetBrains Mono', monospace; margin-bottom: 4px;">Institutional Discoveries</h3>
+          
+          <div class="finder-card">
+            <span class="finder-tag" style="color: var(--critical); background-color: rgba(239, 68, 68, 0.1);">Relational Engine Mismatch</span>
+            <div class="finder-title">Prune Unused PostgreSQL Drivers</div>
+            <div class="finder-desc">Dependencies listed inside <b>package.json</b> declare Pg adapters, but the active schemas in <b>src/db/schema.ts</b> operate on embedded <b>better-sqlite3</b>. Pruning pg reduces local docker image sizing by ~15MB.</div>
+          </div>
+          
+          <div class="finder-card">
+            <span class="finder-tag" style="color: var(--route); background-color: rgba(48, 209, 88, 0.15);">Query Optimization</span>
+            <div class="finder-title">In-Flight Promise Pooling Deduplication</div>
+            <div class="finder-desc">The query manager in <b>src/lib/api.ts</b> pools exact parallel GET queries. Retaining one execution thread prevents dashboard redraws from locking the local SQLite engine.</div>
+          </div>
+          
+          <div class="finder-card">
+            <span class="finder-tag">Double Defense</span>
+            <div class="finder-title">Advanced File Signature Inspection</div>
+            <div class="finder-desc">CSV bulk import controllers in <b>server.ts</b> execute standard extension filtering (rejecting executable .py, .js) AND parse the deep binary stream headers looking for byte markers (MZ, ELF).</div>
+          </div>
+
+          <div class="finder-card">
+            <span class="finder-tag" style="color: var(--service); background-color: rgba(191, 90, 242, 0.1);">Security & Compliance</span>
+            <div class="finder-title">Role-Clearance Audit Logs Logger</div>
+            <div class="finder-desc">All grade modification, risk status evaluations, or billing releases automatically stamp auditing metadata inside <b>auditLogs</b>, creating durable compliance reporting.</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Vanilla Interaction Scripts -->
+  <script>
+    // --- MANDATORY EDITABLE MAP REGISTRIES ---
+    const clusters = [
+      { id: 'client', label: 'Client Interfaces', x: 50, y: 40, w: 245, h: 860, color: '#0A84FF' },
+      { id: 'client_config', label: 'Client Core & Helpers', x: 340, y: 40, w: 245, h: 860, color: '#30D158' },
+      { id: 'server_route', label: 'Server Gateway', x: 635, y: 40, w: 245, h: 860, color: '#BF5AF2' },
+      { id: 'service', label: 'Vertical Service Modules', x: 925, y: 40, w: 245, h: 860, color: '#FF9F0A' },
+      { id: 'data', label: 'Data Engine & Store', x: 1215, y: 40, w: 245, h: 860, color: '#FF2D55' },
+      { id: 'external', label: 'Cloud Foundations', x: 1510, y: 40, w: 245, h: 860, color: '#BF5AF2' }
+    ];
+
+    const N = (id, cluster, label, sub, x, y, w, h, color, opts = {}) => ({
+      id, cluster, label, sub, x, y, w, h, color, ...opts
+    });
+
+    const nodes = [
+      N('landing', 'client', 'LandingPage.tsx', 'Public Portal', 75, 70, 195, 72, 'client', {
+        role: 'Root guest landing interface featuring institutional schedules.',
+        plain: 'The first point of access showing registration guidelines and public announcements.',
+        path: 'src/components/LandingPage.tsx:1',
+        notes: ['Verifies local storage tokens', 'Displays dynamic calendar events', 'Triggers responsive modals'],
+        tag: ['overview', 'comms', 'all']
+      }),
+      N('login', 'client', 'Login.tsx', 'Credential Portal Entry', 75, 155, 195, 72, 'client', {
+        role: 'Multi-role authentication gateway with instant error handling.',
+        plain: 'Standard security form processing student credentials or faculty keys.',
+        path: 'src/components/Login.tsx:16',
+        notes: ['Handles server JWT injection', 'Resets provisional locked entries', 'Enforces strict password hashing'],
+        tag: ['overview', 'comms', 'all']
+      }),
+      N('onboarding', 'client', 'Onboarding.tsx', 'Student Setup Wizard', 75, 240, 195, 72, 'client', {
+        role: 'Student enrollment registration profile and photo compiler.',
+        plain: 'Guides freshman users during bios detailing and basic academic majors assignment.',
+        path: 'src/components/Onboarding.tsx:22',
+        notes: ['Validates academic department ID', 'Limits file sizing to 2MB', 'Blocks executable formats'],
+        tag: ['overview', 'comms', 'all']
+      }),
+      N('verify', 'client', 'Verify.tsx', 'Credential Link Decryptor', 75, 325, 195, 72, 'client', {
+        role: 'URL hash signer verifying institutional access matches.',
+        plain: 'Decrypts credentials links to guarantee users match database records.',
+        path: 'src/components/Verify.tsx:12',
+        notes: ['Verifies unique security strings', 'Updates isEmailVerified status', 'Displays warning prompts on failure'],
+        tag: ['comms', 'all']
+      }),
+      N('dashboard', 'client', 'Dashboard.tsx', 'Multi-Panel Control Hub', 75, 410, 195, 72, 'client', {
+        role: 'Orchestrates modular layouts dynamically using role validation.',
+        plain: 'Primary coordinator loading appropriate panels for students, registrars, or managers.',
+        path: 'src/components/Dashboard.tsx:120',
+        notes: ['Clears local state on session logouts', 'Dispatches student telemetry indicators', 'Integrates high-contrast responsive tabs'],
+        tag: ['overview', 'all'],
+        critical: true
+      }),
+      N('ux_telemetry', 'client', 'UxTelemetrySuite.tsx', '🔬 Usability Laboratory', 75, 495, 195, 72, 'client', {
+        role: 'Continuous browser session analytics and observation monitor.',
+        plain: 'A dashboard recording click paths, hesitations, page timing, and post-session audits.',
+        path: 'src/components/UxTelemetrySuite.tsx:1',
+        notes: ['Tracks stopwatch indicators', 'Measures user coordinate deviation', 'Uploads sessions automatically to SQLite'],
+        tag: ['ux_audit', 'all']
+      }),
+      N('risk_analytics', 'client', 'RiskAnalytics.tsx', 'Jeopardy Warning Deck', 75, 580, 195, 72, 'client', {
+        role: 'Predictive alerting panel scanning critical student-failure metrics.',
+        plain: 'Identifies student failure coordinates (late payments, bad GPAs) for academic intervention.',
+        path: 'src/components/RiskAnalytics.tsx:15',
+        notes: ['Loads risk status metrics rosters', 'Coordinates Dean warning parameters', 'Binds fee details with GPA factors'],
+        tag: ['predictions', 'all']
+      }),
+      N('academic_planner', 'client', 'AcademicPlanner.tsx', 'AI Curriculum Predictor', 75, 665, 195, 72, 'client', {
+        role: 'Workspace presenting AI planning modules and forecast charts.',
+        plain: 'Renders cumulative GPA estimators, course suggestion pathways, and direct advice logs.',
+        path: 'src/components/AcademicPlanner.tsx:1',
+        notes: ['Plots forecast timelines in Recharts', 'Integrates Gemini prediction blocks', 'Displays visual credits requirements checklist'],
+        tag: ['predictions', 'all'],
+        critical: true
+      }),
+      N('faculty_compliance', 'client', 'FacultyCompliance.tsx', 'Instructor Grading Audit', 75, 750, 195, 72, 'client', {
+        role: 'Manager monitor auditing instructor grading and delays.',
+        plain: 'Enables administrators to view grade submittal lags and nudge lagging faculty.',
+        path: 'src/components/FacultyCompliance.tsx:1',
+        notes: ['Verifies grading completion status', 'Dispatches direct action notices', 'Creates immutable record timestamps'],
+        tag: ['comms', 'all']
+      }),
+
+      // COLUMN 2: Client Routing & Helpers
+      N('app', 'client_config', 'App.tsx', 'Global Paths Router', 365, 180, 195, 72, 'route', {
+        role: 'Binds React routes and handles transitions/blur overrides.',
+        plain: 'Coordinates secure page paths while applying polished blur animations.',
+        path: 'src/App.tsx:11',
+        notes: ['Injects Toast notification providers', 'Restricts access to unonboarded students', 'Caches credentials in local states'],
+        tag: ['overview', 'comms', 'all']
+      }),
+      N('api_broker', 'client_config', 'api.ts', 'Axios Cache & Interceptor', 365, 410, 195, 72, 'route', {
+        role: 'Dynamic Axios wrapper with in-flight queue pooling.',
+        plain: 'Central dispatcher injection authorization tokens, caching GET reads, and deduplicating calls.',
+        path: 'src/lib/api.ts:28',
+        notes: ['Purges memory caches on write mutations', 'Sets standard TTL to 10 seconds', 'Auto-redirects to /login on 401s'],
+        tag: ['overview', 'all'],
+        critical: true
+      }),
+
+      // COLUMN 3: Server Gateway
+      N('server_gateway', 'server_route', 'server.ts', 'Express Main Hub', 660, 410, 195, 72, 'service', {
+        role: 'Express engine controlling API routing, limits, and security controls.',
+        plain: 'Consolidated full-stack controller verifying authorization signatures, sanitizing CSV streams, and serving assets.',
+        path: 'server.ts:1',
+        notes: ['Restricts file buffer uploads to 2MB', 'Inspects raw bytes blocks for script headers', 'Ensures host binds to 0.0.0.0:3000'],
+        tag: ['overview', 'all'],
+        critical: true
+      }),
+
+      // COLUMN 4: Service Modules
+      N('ai_service', 'service', 'ai.service.ts', 'Gemini Prompter Client', 950, 310, 195, 72, 'db', {
+        role: 'Lazy-loaded coordinator wrapping prompt formatting.',
+        plain: 'Constructs student-context parameters and queries Gemini for suggestions.',
+        path: 'server/modules/ai/ai.service.ts:9',
+        notes: ['Insulates system startup against missing keys', 'Retries failed queries with progressive delay', 'Embeds robust counseling markdown backup'],
+        tag: ['predictions', 'all'],
+        critical: true
+      }),
+      N('pdf_service', 'service', 'pdf.service.ts', 'Sleek Document Generator', 950, 510, 195, 72, 'db', {
+        role: 'Layout coordinate builder rendering academic certificates.',
+        plain: 'Builds minimalist ID cards and digital progress reports in PDF formatting.',
+        path: 'server/modules/pdf/pdf.service.ts:1',
+        notes: ['Injects secure verification QR codes', 'Draws landscape grids using text offsets', 'Draws student profiles in vector boxes'],
+        tag: ['comms', 'all']
+      }),
+
+      // COLUMN 5: Storage/ORM Engine
+      N('schema', 'data', 'schema.ts', 'Drizzle Schema Maps', 1240, 240, 195, 72, 'external', {
+        role: 'Declares relational tables and parameters mapped to sqlite columns.',
+        plain: 'Configures relational entities details (students, logs, tokens).',
+        path: 'src/db/schema.ts:1',
+        notes: ['Initializes keys auto-increments', 'Binds unique index constraints', 'Ensures timezone accuracy'],
+        tag: ['storage', 'all']
+      }),
+      N('db_orm', 'data', 'index.ts', 'Drizzle ORM Hook', 1240, 410, 195, 72, 'external', {
+        role: 'Sqlite connection instance loader bridging database scripts.',
+        plain: 'Initiates database scripts interactions utilizing relational object maps.',
+        path: 'src/db/index.ts:1',
+        notes: ['Exposes central db client handle', 'Connects drizzle to Sqlite driver', 'Saves server memory consumption'],
+        tag: ['overview', 'storage', 'all'],
+        critical: true
+      }),
+      N('sqlite_db', 'data', 'sqlite.db', 'SQLite physical engine', 1240, 580, 195, 72, 'external', {
+        role: 'Relational file ledger managing low-latency storage writes.',
+        plain: 'Handles queries and stores user information onto local storage blocks.',
+        path: 'sqlite.db',
+        notes: ['Zero network access costs', 'Provides fast transaction times', 'Resilient embedded schema layout'],
+        tag: ['overview', 'storage', 'all'],
+        critical: true
+      }),
+
+      // COLUMN 6: Clouds & Integrations
+      N('gemini_api', 'external', 'Gemini 3.5 Flash', 'Google AI Cloud Gateway', 1535, 310, 195, 72, 'critical', {
+        role: 'External LLM compiler returning JSON recommendation datasets.',
+        plain: 'Generates structured guidance and forecast tracks based on metrics.',
+        path: 'https://ai.google.dev/',
+        notes: ['Operates server-side exclusively', 'Adheres to institutional safety guidelines', 'Employs 0.7 temperature for balanced prompts'],
+        tag: ['predictions', 'all'],
+        critical: true
+      }),
+      N('pdf_qrcode_engines', 'external', 'PDFKit & QRCode', 'System Helper Bundler', 1535, 510, 195, 72, 'critical', {
+        role: 'Standard vector generators generating binary buffers.',
+        plain: 'Underpins administrative features with robust certificate tools and QR codes.',
+        path: 'node_modules',
+        notes: ['Runs offline vector drawings', 'Transforms student hashes into QR codes', 'Slight memory load during heavy calls'],
+        tag: ['comms', 'all']
+      })
+    ];
+
+    const edges = [
+      { from: 'app', to: 'landing', kind: 'mount', label: 'Mounts home route', tag: ['overview', 'comms', 'all'] },
+      { from: 'app', to: 'login', kind: 'mount', label: 'Mounts credentials login', tag: ['overview', 'comms', 'all'] },
+      { from: 'app', to: 'onboarding', kind: 'mount', label: 'Launch student setup', tag: ['overview', 'comms', 'all'] },
+      { from: 'app', to: 'verify', kind: 'mount', label: 'Binds link verifies', tag: ['comms', 'all'] },
+      { from: 'app', to: 'dashboard', kind: 'mount', label: 'Renders executive console', tag: ['overview', 'all'], critical: true },
+      { from: 'dashboard', to: 'api_broker', kind: 'normal', label: 'Dispatches UX Actions', tag: ['overview', 'all'], critical: true },
+      { from: 'landing', to: 'api_broker', kind: 'normal', label: 'Renders schedules public', tag: ['overview', 'comms', 'all'] },
+      { from: 'login', to: 'api_broker', kind: 'normal', label: 'Submit session credentials', tag: ['overview', 'comms', 'all'] },
+      { from: 'onboarding', to: 'api_broker', kind: 'normal', label: 'Posts onboarding details', tag: ['overview', 'comms', 'all'] },
+      { from: 'ux_telemetry', to: 'api_broker', kind: 'normal', label: 'Dispatches stopwatch audits', tag: ['ux_audit', 'all'] },
+      { from: 'risk_analytics', to: 'api_broker', kind: 'normal', label: 'Loads alert datasets', tag: ['predictions', 'all'] },
+      { from: 'academic_planner', to: 'api_broker', kind: 'normal', label: 'Queries curricular options', tag: ['predictions', 'all'], critical: true },
+      { from: 'faculty_compliance', to: 'api_broker', kind: 'normal', label: 'Triggers reminders alert', tag: ['comms', 'all'] },
+      { from: 'api_broker', to: 'server_gateway', kind: 'critical', label: '/api/v1 gateway route', tag: ['overview', 'all'], critical: true },
+      { from: 'server_gateway', to: 'ai_service', kind: 'critical', label: '/api/planner API execution', tag: ['predictions', 'all'], critical: true },
+      { from: 'server_gateway', to: 'pdf_service', kind: 'normal', label: '/api/reports generation', tag: ['comms', 'all'] },
+      { from: 'ai_service', to: 'gemini_api', kind: 'api', label: 'Queries Flash endpoint', tag: ['predictions', 'all'], critical: true },
+      { from: 'pdf_service', to: 'pdf_qrcode_engines', kind: 'api', label: 'Renders vectors cards', tag: ['comms', 'all'] },
+      { from: 'server_gateway', to: 'db_orm', kind: 'critical', label: 'Runs sqlite raw query', tag: ['overview', 'storage', 'all'], critical: true },
+      { from: 'db_orm', to: 'schema', kind: 'normal', label: 'Validates constraints maps', tag: ['storage', 'all'] },
+      { from: 'db_orm', to: 'sqlite_db', kind: 'db', label: 'Physical storage reading/writing', tag: ['overview', 'storage', 'all'], critical: true }
+    ];
+
+    const FIXES = {
+      'api_broker': [
+        { n: 1, t: 'Implements full query response cache buffers with 10s TTL on GET queries' },
+        { n: 2, t: 'Prevents synchronous duplicate queries using dynamic promise pools deduplication' }
+      ],
+      'server_gateway': [
+        { n: 1, t: 'CSV bulk importer secured with custom binary inspectors checking byte identifiers (MZ, ELF)' }
+      ],
+      'ai_service': [
+        { n: 1, t: 'Added exponential delay progressive backoff handler managing Gemini threshold limits' },
+        { n: 2, t: 'Designed full-context HTML system-fallback advising student on basic guidelines when server fails' }
+      ]
+    };
+
+    const KNOWN_BUGS = {
+      'schema': [
+        { sev: 'med', ref: 'package.json:35', t: 'Postgres driver pg dependency remains imported but the active schema runs purely on SQLite. Safe to remove to shrink Docker container size (~15MB).' }
+      ],
+      'server_gateway': [
+        { sev: 'low', ref: 'server.ts:3297', t: 'Lack of clear cache eviction tags during fast database entries deletion, causing temporary 10-second listing lag.' }
+      ],
+      'ux_telemetry': [
+        { sev: 'high', ref: 'UxTelemetrySuite.tsx:1', t: 'Observational pause tracker utilizes rigid timing markers. True reading delays vs administrative hesitation are subjective, introducing logs skew.' }
+      ]
+    };
+
+    // --- ZOOM STATE ---
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let selectedNodeId = null;
+
+    const svg = document.getElementById('map-svg');
+    const viewport = document.getElementById('viewport');
+
+    function updateTransform() {
+      viewport.setAttribute('transform', `translate(${translateX}, ${translateY}) scale(${scale})`);
+    }
+
+    // --- DRAW MAP ASSETS ---
+    function initMap() {
+      // Draw Column Enclosures
+      const clustersG = document.getElementById('clusters-container');
+      clustersG.innerHTML = '';
+      
+      clusters.forEach(c => {
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute('x', c.x);
+        rect.setAttribute('y', c.y);
+        rect.setAttribute('width', c.w);
+        rect.setAttribute('height', c.h);
+        rect.setAttribute('rx', '8');
+        rect.setAttribute('class', 'cluster-box');
+        clustersG.appendChild(rect);
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute('x', c.x + 16);
+        text.setAttribute('y', c.y + 24);
+        text.setAttribute('fill', c.color);
+        text.setAttribute('class', 'cluster-header');
+        text.textContent = c.label.toUpperCase();
+        clustersG.appendChild(text);
+      });
+
+      // Draw Nodes
+      const nodesG = document.getElementById('nodes-container');
+      nodesG.innerHTML = '';
+
+      nodes.forEach(node => {
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.setAttribute('id', `node-${node.id}`);
+        group.setAttribute('class', 'node');
+        group.setAttribute('data-id', node.id);
+        group.setAttribute('data-tags', JSON.stringify(node.tag));
+        group.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectNode(node.id);
+        });
+
+        // Main Card Box Rectangle
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute('x', node.x);
+        rect.setAttribute('y', node.y);
+        rect.setAttribute('width', node.w);
+        rect.setAttribute('height', node.h);
+        rect.setAttribute('rx', '6');
+        rect.setAttribute('fill', 'var(--panel-2)');
+        rect.setAttribute('stroke', node.critical ? 'var(--critical)' : `var(--border)`);
+        rect.setAttribute('stroke-width', node.critical ? '2.2' : '1.2');
+        group.appendChild(rect);
+
+        // Sidebar color indicator band
+        const bandWidth = 4;
+        const indicator = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        indicator.setAttribute('x', node.x + 1);
+        indicator.setAttribute('y', node.y + 1);
+        indicator.setAttribute('width', bandWidth);
+        indicator.setAttribute('height', node.h - 2);
+        indicator.setAttribute('fill', `var(--${node.color})`);
+        indicator.setAttribute('clip-path', 'inset(0% 0% 0% 0% round 4px 0px 0px 4px)');
+        group.appendChild(indicator);
+
+        // Name Title text lines
+        const title = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        title.setAttribute('x', node.x + 12 + bandWidth);
+        title.setAttribute('y', node.y + 26);
+        title.setAttribute('class', 'node-text-title');
+        title.textContent = node.label;
+        group.appendChild(title);
+
+        const subtitle = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        subtitle.setAttribute('x', node.x + 12 + bandWidth);
+        subtitle.setAttribute('y', node.y + 44);
+        subtitle.setAttribute('class', 'node-text-sub');
+        subtitle.textContent = node.sub;
+        group.appendChild(subtitle);
+
+        // Cites / Path sub-label
+        const pathSub = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        pathSub.setAttribute('x', node.x + 12 + bandWidth);
+        pathSub.setAttribute('y', node.y + 58);
+        pathSub.setAttribute('style', "font-family: 'JetBrains Mono', monospace; font-size: 8px; fill: #55555d;");
+        pathSub.textContent = node.path.split(":")[0];
+        group.appendChild(pathSub);
+
+        // Badges for fixes Count (Green badge)
+        let badgeIdx = 0;
+        if (FIXES[node.id]) {
+          const fxCount = FIXES[node.id].length;
+          const bgCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          bgCircle.setAttribute('cx', node.x + node.w - 14 - (badgeIdx * 14));
+          bgCircle.setAttribute('cy', node.y + 16);
+          bgCircle.setAttribute('r', '6.5');
+          bgCircle.setAttribute('fill', 'var(--route)');
+          group.appendChild(bgCircle);
+
+          const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          txt.setAttribute('x', node.x + node.w - 14 - (badgeIdx * 14));
+          txt.setAttribute('y', node.y + 19);
+          txt.setAttribute('class', 'circle-badge');
+          txt.setAttribute('text-anchor', 'middle');
+          txt.textContent = fxCount;
+          group.appendChild(txt);
+          badgeIdx++;
+        }
+
+        // Badges for known bugs count (Red badge)
+        if (KNOWN_BUGS[node.id]) {
+          const bugCount = KNOWN_BUGS[node.id].length;
+          const bgCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          bgCircle.setAttribute('cx', node.x + node.w - 14 - (badgeIdx * 14));
+          bgCircle.setAttribute('cy', node.y + 16);
+          bgCircle.setAttribute('r', '6.5');
+          bgCircle.setAttribute('fill', 'var(--critical)');
+          group.appendChild(bgCircle);
+
+          const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          txt.setAttribute('x', node.x + node.w - 14 - (badgeIdx * 14));
+          txt.setAttribute('y', node.y + 19);
+          txt.setAttribute('class', 'circle-badge');
+          txt.setAttribute('text-anchor', 'middle');
+          txt.textContent = bugCount;
+          group.appendChild(txt);
+        }
+
+        nodesG.appendChild(group);
+      });
+
+      // Draw Connections Wires
+      drawEdges();
+    }
+
+    // Dynamic edges drawing
+    function drawEdges() {
+      const container = document.getElementById('edges-container');
+      container.innerHTML = '';
+      
+      edges.forEach((edge, index) => {
+        const fromNode = nodes.find(n => n.id === edge.from);
+        const toNode = nodes.find(n => n.id === edge.to);
+        if (!fromNode || !toNode) return;
+        
+        // Output coordinate mappings (Right center -> Left center)
+        const x1 = fromNode.x + fromNode.w;
+        const y1 = fromNode.y + fromNode.h / 2;
+        const x2 = toNode.x;
+        const y2 = toNode.y + toNode.h / 2;
+        
+        // Curves offset points
+        const cx1 = x1 + (x2 - x1) * 0.45;
+        const cx2 = x1 + (x2 - x1) * 0.55;
+        
+        const pathData = `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`;
+        
+        const pathGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        pathGroup.setAttribute('id', `edge-${edge.from}-${edge.to}`);
+        pathGroup.setAttribute('class', `edge-group ${edge.critical ? 'critical-edge' : ''}`);
+        pathGroup.setAttribute('data-from', edge.from);
+        pathGroup.setAttribute('data-to', edge.to);
+        pathGroup.setAttribute('data-kind', edge.kind);
+        pathGroup.setAttribute('data-tags', JSON.stringify(edge.tag));
+        
+        // Inner Path
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute('d', pathData);
+        path.setAttribute('fill', 'none');
+        
+        // Select edge aesthetic visual details
+        let strokeColor = 'var(--border)';
+        let markerId = 'arrow-normal';
+        if (edge.kind === 'critical') { strokeColor = 'var(--critical)'; markerId = 'arrow-critical'; }
+        else if (edge.kind === 'api') { strokeColor = 'var(--external)'; markerId = 'arrow-api'; }
+        else if (edge.kind === 'db') { strokeColor = 'var(--db)'; markerId = 'arrow-db'; }
+        else if (edge.kind === 'mount') { strokeColor = 'var(--route)'; markerId = 'arrow-mount'; }
+
+        path.setAttribute('stroke', strokeColor);
+        path.setAttribute('stroke-width', edge.critical ? '2.2' : '1.2');
+        path.setAttribute('marker-end', `url(#${markerId})`);
+        path.setAttribute('class', 'wire-path');
+        pathGroup.appendChild(path);
+        
+        // Text labels inside center gutters (staggered slightly)
+        if (edge.label) {
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          const tx = x1 + (x2 - x1) * 0.5;
+          const ty = y1 + (y2 - y1) * 0.5 - 5 + ((index % 3 - 1) * 10);
+          text.setAttribute('x', tx);
+          text.setAttribute('y', ty);
+          text.setAttribute('class', 'edge-label');
+          text.setAttribute('text-anchor', 'middle');
+          text.textContent = edge.label;
+          pathGroup.appendChild(text);
+        }
+        
+        container.appendChild(pathGroup);
+      });
+    }
+
+    // --- PAN AND ZOOM LOGIC (VANILLA MOUSE INTERACTION) ---
+    const container = document.getElementById('canvas-container');
+
+    container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = 1.05;
+      const delta = e.deltaY < 0 ? zoomFactor : 1 / zoomFactor;
+      
+      const rect = container.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+      
+      const viewX = (mouseX - translateX) / scale;
+      const viewY = (mouseY - translateY) / scale;
+      
+      const newScale = Math.min(Math.max(scale * delta, 0.15), 3);
+      if (newScale !== scale) {
+        scale = newScale;
+        translateX = mouseX - viewX * scale;
+        translateY = mouseY - viewY * scale;
+        updateTransform();
+      }
+    });
+
+    let isDragging = false;
+    let startX, startY;
+
+    container.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.node') || e.target.closest('#hud-controls')) return;
+      isDragging = true;
+      container.style.cursor = 'grabbing';
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      container.style.cursor = 'grab';
+    });
+
+    // Clear Canvas action on click background
+    svg.addEventListener('click', (e) => {
+      if (e.target === svg || e.target.classList.contains('cluster-box')) {
+        deselectAll();
+      }
+    });
+
+    // Deselect and return to overview
+    function deselectAll() {
+      selectedNodeId = null;
+      document.querySelectorAll('.node').forEach(n => {
+        n.classList.remove('active');
+        n.classList.remove('dimmed');
+        n.classList.remove('highlighted');
+      });
+      document.querySelectorAll('.edge-group').forEach(eg => {
+        eg.classList.remove('dimmed');
+        eg.classList.remove('highlighted');
+      });
+      renderDefaultSidebar();
+    }
+
+    // --- NODE SELECTION INTERACTION ---
+    function selectNode(id) {
+      selectedNodeId = id;
+      
+      // Update canvas styles
+      document.querySelectorAll('.node').forEach(n => {
+        if (n.getAttribute('data-id') === id) {
+          n.classList.add('active');
+          n.classList.remove('dimmed');
+          n.classList.add('highlighted');
+        } else {
+          n.classList.remove('active');
+          n.classList.add('dimmed');
+          n.classList.remove('highlighted');
+        }
+      });
+
+      // Highlight connections containing Selected Node
+      const connectedNodeIds = new Set([id]);
+      
+      document.querySelectorAll('.edge-group').forEach(eg => {
+        const from = eg.getAttribute('data-from');
+        const to = eg.getAttribute('data-to');
+        if (from === id || to === id) {
+          eg.classList.remove('dimmed');
+          eg.classList.add('highlighted');
+          connectedNodeIds.add(from);
+          connectedNodeIds.add(to);
+        } else {
+          eg.classList.add('dimmed');
+          eg.classList.remove('highlighted');
+        }
+      });
+
+      // Illuminate connected nodes too
+      connectedNodeIds.forEach(connId => {
+        const nNode = document.getElementById(`node-${connId}`);
+        if (nNode) {
+          nNode.classList.remove('dimmed');
+          nNode.classList.add('highlighted');
+        }
+      });
+
+      // Render Node Specific Sidebar details
+      renderNodeSidebar(id);
+    }
+
+    // Sidebar Node detail engine
+    function renderNodeSidebar(id) {
+      const node = nodes.find(n => n.id === id);
+      if (!node) return;
+
+      const headerArea = document.getElementById('sidebar-header-area');
+      const contentArea = document.getElementById('sidebar-content-area');
+
+      // Title & Pill Category
+      document.getElementById('sd-title').textContent = node.label;
+      document.getElementById('sd-subtitle').textContent = node.sub;
+      
+      const badgeContainer = document.getElementById('sd-badges');
+      badgeContainer.innerHTML = '';
+
+      const categoryBadge = document.createElement('span');
+      categoryBadge.className = 'badge-pill';
+      categoryBadge.style.backgroundColor = `var(--${node.color})`;
+      categoryBadge.style.color = '#fff';
+      categoryBadge.textContent = clusters.find(c => c.id === node.cluster).label.substring(0, 15);
+      badgeContainer.appendChild(categoryBadge);
+
+      if (node.critical) {
+        const critBadge = document.createElement('span');
+        critBadge.className = 'badge-pill';
+        critBadge.style.backgroundColor = 'var(--critical)';
+        critBadge.style.color = '#fff';
+        critBadge.textContent = 'CRITICAL FLOW SEAM';
+        badgeContainer.appendChild(critBadge);
+      }
+
+      // Sidebar Content details
+      let detailsHTML = `
+        <div class="meta-item">
+          <span class="meta-label">Technical Role</span>
+          <span class="meta-val"><b>${node.role}</b></span>
+        </div>
+
+        <div class="meta-item">
+          <span class="meta-label">Plain-English Translation</span>
+          <span class="meta-val" style="color: #c7c7cc;">${node.plain}</span>
+        </div>
+
+        <div class="meta-item">
+          <span class="meta-label">Source Path & Cites</span>
+          <span class="meta-val code">${node.path}</span>
+        </div>
+
+        <div class="meta-item">
+          <span class="meta-label">Line-Level Discoveries</span>
+          <ul class="notes-list">
+            ${node.notes.map(n => `<li>${n}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+
+      // Draw associated Incoming and Outgoing Wires list
+      const incomingEdges = edges.filter(e => e.to === id);
+      const outgoingEdges = edges.filter(e => e.from === id);
+
+      if (incomingEdges.length > 0 || outgoingEdges.length > 0) {
+        detailsHTML += `
+          <div class="meta-item">
+            <span class="meta-label">Linked API/Data Wires</span>
+            <table class="edge-detail-table">
+              <thead>
+                <tr>
+                  <th>Direction</th>
+                  <th>Node</th>
+                  <th>Description Flow</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${incomingEdges.map(e => {
+                  const fNode = nodes.find(n => n.id === e.from);
+                  return `<tr>
+                    <td style="color: var(--route);">INCOMING ←</td>
+                    <td><b>${fNode ? fNode.label : e.from}</b></td>
+                    <td>${e.label || '-'}</td>
+                  </tr>`;
+                }).join('')}
+                ${outgoingEdges.map(e => {
+                  const tNode = nodes.find(n => n.id === e.to);
+                  return `<tr>
+                    <td style="color: var(--client);">OUTGOING →</td>
+                    <td><b>${tNode ? tNode.label : e.to}</b></td>
+                    <td>${e.label || '-'}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Append Fixes and Bugs details
+      if (FIXES[id] || KNOWN_BUGS[id]) {
+        detailsHTML += `<div class="meta-item" style="border-top:1px solid var(--border); padding-top:16px;">`;
+        if (FIXES[id]) {
+          detailsHTML += `
+            <span class="meta-label" style="color: var(--route); margin-bottom: 8px; display:block;">Engineering Fixes applied</span>
+            <ul class="notes-list" style="margin-bottom:16px;">
+              ${FIXES[id].map(f => `<li style="color:#d4ecd5;"><b style="color:var(--route);">FIX ${f.n}:</b> ${f.t}</li>`).join('')}
+            </ul>
+          `;
+        }
+        if (KNOWN_BUGS[id]) {
+          detailsHTML += `
+            <span class="meta-label" style="color: var(--critical); margin-bottom: 8px; display:block;">Active system anomalies</span>
+            <ul class="notes-list">
+              ${KNOWN_BUGS[id].map(b => `<li style="color:#fcd4d4;"><b style="color:var(--critical); font-family:monospace;">[${b.sev.toUpperCase()} SEV / ${b.ref}]:</b> ${b.t}</li>`).join('')}
+            </ul>
+          `;
+        }
+        detailsHTML += `</div>`;
+      }
+
+      contentArea.innerHTML = detailsHTML;
+    }
+
+    // Default sidebar details fallback lists
+    function renderDefaultSidebar() {
+      const headerArea = document.getElementById('sidebar-header-area');
+      const contentArea = document.getElementById('sidebar-content-area');
+
+      document.getElementById('sd-title').textContent = "System Architecture";
+      document.getElementById('sd-subtitle').textContent = "Select any node on the canvas to inspect system details, line references, and security controls.";
+      document.getElementById('sd-badges').innerHTML = '';
+
+      contentArea.innerHTML = `
+        <div class="findings-container">
+          <h3 style="font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.1em; font-family:'JetBrains Mono', monospace; margin-bottom: 4px;">Institutional Discoveries</h3>
+          
+          <div class="finder-card">
+            <span class="finder-tag" style="color: var(--critical); background-color: rgba(239, 68, 68, 0.1);">Relational Engine Mismatch</span>
+            <div class="finder-title">Prune Unused PostgreSQL Drivers</div>
+            <div class="finder-desc">Dependencies listed inside <b>package.json</b> declare Pg adapters, but the active schemas in <b>src/db/schema.ts</b> operate on embedded <b>better-sqlite3</b>. Pruning pg reduces local docker image sizing by ~15MB.</div>
+          </div>
+          
+          <div class="finder-card">
+            <span class="finder-tag" style="color: var(--route); background-color: rgba(48, 209, 88, 0.15);">Query Optimization</span>
+            <div class="finder-title">In-Flight Promise Pooling Deduplication</div>
+            <div class="finder-desc">The query manager in <b>src/lib/api.ts</b> pools exact parallel GET queries. Retaining one execution thread prevents dashboard redraws from locking the local SQLite engine.</div>
+          </div>
+          
+          <div class="finder-card">
+            <span class="finder-tag">Double Defense</span>
+            <div class="finder-title">Advanced File Signature Inspection</div>
+            <div class="finder-desc">CSV bulk import controllers in <b>server.ts</b> execute standard extension filtering (rejecting executable .py, .js) AND parse the deep binary stream headers looking for byte markers (MZ, ELF).</div>
+          </div>
+
+          <div class="finder-card">
+            <span class="finder-tag" style="color: var(--service); background-color: rgba(191, 90, 242, 0.1);">Security & Compliance</span>
+            <div class="finder-title">Role-Clearance Audit Logs Logger</div>
+            <div class="finder-desc">All grade modification, risk status evaluations, or billing releases automatically stamp auditing metadata inside <b>auditLogs</b>, creating durable compliance reporting.</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- NAVIGATION CONTROLSHUD WIDGET ACTIONS ---
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.15);
+      updateTransform();
+    }
+
+    function zoomReset() {
+      scale = 0.58;
+      // Center standard coordinate offsets
+      translateX = 20;
+      translateY = 40;
+      updateTransform();
+      deselectAll();
+    }
+
+    function zoomFit() {
+      // Automatic map bounds layout fitter calculation
+      scale = 0.54;
+      translateX = 10;
+      translateY = 60;
+      updateTransform();
+    }
+
+    // --- CHIPS NAVIGATION FILTERING MATRIX INTERCEPTOR ---
+    function applyFilter(filterTag, element) {
+      // Adjust active chip state UI
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      element.classList.add('active');
+
+      if (filterTag === 'all') {
+        // Clear dim flags to show everything pristine
+        document.querySelectorAll('.node').forEach(n => {
+          n.classList.remove('dimmed');
+          n.classList.remove('highlighted');
+        });
+        document.querySelectorAll('.edge-group').forEach(eg => {
+          eg.classList.remove('dimmed');
+          eg.classList.remove('highlighted');
+        });
+        return;
+      }
+
+      if (filterTag === 'roadmap_bugs') {
+        // Highlight only nodes with bugs or active fixes
+        document.querySelectorAll('.node').forEach(n => {
+          const nid = n.getAttribute('data-id');
+          if (KNOWN_BUGS[nid] || FIXES[nid]) {
+            n.classList.remove('dimmed');
+            n.classList.add('highlighted');
+          } else {
+            n.classList.add('dimmed');
+            n.classList.remove('highlighted');
+          }
+        });
+        document.querySelectorAll('.edge-group').forEach(eg => {
+          eg.classList.add('dimmed');
+          eg.classList.remove('highlighted');
+        });
+        return;
+      }
+
+      // Default Tags evaluation flow
+      document.querySelectorAll('.node').forEach(n => {
+        const itemTags = JSON.parse(n.getAttribute('data-tags') || '[]');
+        if (itemTags.includes(filterTag)) {
+          n.classList.remove('dimmed');
+          n.classList.add('highlighted');
+        } else {
+          n.classList.add('dimmed');
+          n.classList.remove('highlighted');
+        }
+      });
+
+      document.querySelectorAll('.edge-group').forEach(eg => {
+        const itemTags = JSON.parse(eg.getAttribute('data-tags') || '[]');
+        if (itemTags.includes(filterTag)) {
+          eg.classList.remove('dimmed');
+          eg.classList.add('highlighted');
+        } else {
+          eg.classList.add('dimmed');
+          eg.classList.remove('highlighted');
+        }
+      });
+    }
+
+    // Initialize map on initial browser load
+    window.onload = () => {
+      initMap();
+      zoomFit();
+    };
+  </script>
+</body>
+</html>

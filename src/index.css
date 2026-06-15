@@ -1,0 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  @keyframes gradient-xy {
+    0%, 100% {
+      background-size: 400% 400%;
+      background-position: left top;
+    }
+    50% {
+      background-size: 200% 200%;
+      background-position: right bottom;
+    }
+  }
+}
+
+.animate-gradient-xy {
+  animation: gradient-xy 3s ease infinite;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@layer base {
+  body {
+    @apply bg-[#F5F5F7] text-[#1D1D1F] antialiased selection:bg-blue-100 transition-colors duration-500;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  /* Smoothly transition all appearance elements when toggling dark mode */
+  html, body, div, header, aside, main, section, nav, button, input, select, textarea, span, p, h1, h2, h3, h4, h5, h6, table, tr, th, td, border {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 500ms;
+  }
+}
+
+.dark-theme {
+  --bg-primary: #000000;
+  --card-bg: #1D1D1F;
+}
+
+.glass {
+  @apply bg-white/72 backdrop-blur-[20px] border-b border-black/[0.05];
+}
+
+.bento-card {
+  @apply bg-white rounded-[24px] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] border border-black/[0.03] transition-all duration-300 hover:shadow-[0_10px_30px_rgba(0,0,0,0.04)] hover:border-black/[0.08];
+}
+
+.apple-button {
+  @apply px-4 py-2 rounded-full bg-[#0071E3] text-white font-medium transition-all hover:bg-[#0077ED] active:scale-95 disabled:opacity-50;
+}
+
+.spotlight-overlay {
+  @apply fixed inset-0 bg-black/20 backdrop-blur-sm z-[100] flex items-start justify-center pt-[15vh];
+}
+
+.spotlight-content {
+  @apply w-full max-w-[640px] bg-white/80 backdrop-blur-[32px] rounded-3xl shadow-[0_30px_60px_-15px_rgba(0,0,0,0.3)] border border-white/50 overflow-hidden;
+}

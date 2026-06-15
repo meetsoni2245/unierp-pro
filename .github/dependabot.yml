@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # Maintain dependencies for npm
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily" # Scan daily for out-of-date or insecure libraries
+    open-pull-requests-limit: 10
+    target-branch: "main"
+
+    # Configure labels & assignees if needed
+    labels:
+      - "dependencies"
+      - "security"

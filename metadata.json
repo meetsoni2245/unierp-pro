@@ -1,0 +1,8 @@
+{
+  "name": "UniERP Pro",
+  "description": "A professional University ERP with a minimalist Apple-inspired aesthetic, featuring student management, course analytics, an AI-powered academic advisor, and a secure real-time Parent & Guardian Portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,39 @@
+name: Dependency & Vulnerability Scan
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    # Run automatically every week to catch newly disclosed vulnerabilities in external libraries
+    - cron: '0 0 * * 0'
+
+jobs:
+  scan:
+    name: Audit & Scan Dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm audit (Vulnerability scanning)
+        run: |
+          echo "Running dependency vulnerability scan..."
+          npm audit --audit-level=high
+
+      - name: Dependency Review
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
