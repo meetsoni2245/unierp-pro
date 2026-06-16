@@ -111,14 +111,6 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
   const [tempEmail, setTempEmail] = useState(user?.email || "");
   const [savingProfile, setSavingProfile] = useState(false);
 
-  useEffect(() => {
-    if (user) {
-      setTempProfilePicture(user.profilePicture || "");
-      setTempFullName(user.fullName || "");
-      setTempEmail(user.email || "");
-    }
-  }, [user]);
-
   const handleProfilePictureUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
