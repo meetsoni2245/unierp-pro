@@ -255,13 +255,6 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     return () => clearInterval(interval);
   }, []);
 
-  // Also refresh unread count whenever notifications dropdown closes
-  useEffect(() => {
-    if (!showNotifications) {
-      fetchUnreadCount();
-    }
-  }, [showNotifications]);
-
   const notifiedRef = useRef(false);
 
   const [sandboxFailure, setSandboxFailure] = useState(() => {
@@ -1305,7 +1298,13 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
       }).catch(console.error);
     }
   }, [showEnrollModal]);
-
+  /**
+   * Intentional debounced search effect.
+   * Searches students after the user pauses typing in the
+   * enrollment modal and cancels pending searches on further
+   * input changes. This debounce logic is intentionally managed
+   * in an effect with cleanup.
+   */
   useEffect(() => {
     if (showEnrollModal && enrollModalSearchQuery.trim().length >= 2) {
       const delayDebounce = setTimeout(() => {
@@ -2315,7 +2314,14 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
             <div className="relative">
               <button
                 id="btn-bell-toggle"
-                onClick={() => setShowNotifications(!showNotifications)}
+                onClick={() => {
+                  const next = !showNotifications;
+                  setShowNotifications(next);
+
+                  if (!next) {
+                    fetchUnreadCount();
+                  }
+                }}
                 className="text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white transition-colors relative p-2 rounded-full cursor-pointer flex items-center justify-center"
               >
                 <Bell size={20} />
