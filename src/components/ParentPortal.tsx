@@ -83,7 +83,13 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
     }
     fetchChildren();
   }, []);
-
+  /**
+   * Intentional coordination effect.
+   * Tab-specific data depends on both the active tab and the
+   * currently selected child. Centralizing fetch routing here
+   * avoids duplicating tab-loading logic across tab buttons and
+   * child selection handlers.
+   */
   // Fetch tab-specific details when selecting a new tab or child
   useEffect(() => {
     if (selectedChild) {

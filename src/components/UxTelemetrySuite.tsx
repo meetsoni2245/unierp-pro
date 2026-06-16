@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
-import { 
-  X, 
-  Activity, 
-  Users, 
-  Check, 
+import {
+  X,
+  Activity,
+  Users,
+  Check,
   AlertTriangle,
-  Flame, 
-  MessageSquare, 
-  Sparkles, 
-  ShieldCheck, 
+  Flame,
+  MessageSquare,
+  Sparkles,
+  ShieldCheck,
   Award,
   Zap,
   Frown,
@@ -151,7 +151,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
   darkMode
 }) => {
   const [activeTab, setActiveTab] = useState<"lab" | "analytics">("lab");
-  
+
   // Usability Lab Live Session States
   const [activeSession, setActiveSession] = useState<{
     task: UsabilityTask;
@@ -165,7 +165,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
   const [selectedTaskToStart, setSelectedTaskToStart] = useState<string>("student-timetable");
   const [testerNameInput, setTesterNameInput] = useState<string>("");
   const [showSessionSummaryModal, setShowSessionSummaryModal] = useState<boolean>(false);
-  
+
   // Post-session logging form states
   const [finishedSessionData, setFinishedSessionData] = useState<{
     task: UsabilityTask;
@@ -175,7 +175,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
     hesitations: number;
     completionMethod: "AUTOMATIC" | "MANUAL";
   } | null>(null);
-  
+
   const [postScore, setPostScore] = useState<number>(8);
   const [postFeedback, setPostFeedback] = useState<string>("");
 
@@ -183,7 +183,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
   const [sessionLogs, setSessionLogs] = useState<UsabilitySessionRecord[]>(() => {
     const saved = localStorage.getItem("uni-erp-ux-observation-sessions");
     if (saved) return JSON.parse(saved);
-    
+
     // Seed standard base human-observation reports to prove full functional diagnostic index on fresh boot
     return [
       {
@@ -275,14 +275,20 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
   useEffect(() => {
     previousCountsRef.current = { ...telemetryCounts };
   }, []);
-
+  /**
+   * Intentional reactive effect.
+   * Monitors telemetry counter deltas and automatically completes
+   * active tasks when the required action count increases.
+   * This behavior depends on comparing current counts with previous
+   * counts and cannot be safely moved into a single event handler.
+   */
   // Monitor live telemetry count increments to trigger automated task completion checks!
   useEffect(() => {
     if (!activeSession) return;
 
     const currentTask = activeSession.task;
     const previousCounts = previousCountsRef.current;
-    
+
     // Evaluate if any telemetry key was recently incremented
     const triggeredKey = Object.keys(telemetryCounts).find(k => (telemetryCounts[k] || 0) > (previousCounts[k] || 0));
 
@@ -375,7 +381,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
 
     const updated = [newRecord, ...sessionLogs];
     saveSessionLogs(updated);
-    
+
     // Also inject back to general feedback list for secondary analysis transparency
     onAddDirectFeedback({
       role: finishedSessionData.task.role,
@@ -400,10 +406,10 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
 
   // Calculations for diagnostics statistics
   const totalObserved = sessionLogs.length;
-  const averageTTC = totalObserved > 0 
+  const averageTTC = totalObserved > 0
     ? Number((sessionLogs.reduce((acc, s) => acc + s.timeToCompleteSec, 0) / totalObserved).toFixed(1))
     : 0;
-  const avgWrongClicks = totalObserved > 0 
+  const avgWrongClicks = totalObserved > 0
     ? Number((sessionLogs.reduce((acc, s) => acc + s.wrongClicksCount, 0) / totalObserved).toFixed(1))
     : 0;
 
@@ -468,14 +474,14 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
               <div className="space-y-1 bg-black/[0.02] dark:bg-white/[0.02] p-2 rounded-xl text-center">
                 <span className="block text-[8.5px] text-[#86868B] font-bold uppercase">Wrong Click</span>
                 <div className="flex items-center justify-center gap-2.5 mt-1">
-                  <button 
+                  <button
                     onClick={() => handleModifyCounters("wrong", -1)}
                     className="w-5 h-5 rounded bg-black/5 dark:bg-white/5 flex items-center justify-center text-xs border border-transparent"
                   >
                     <Minus size={10} />
                   </button>
                   <span className="font-mono text-[13px] font-black">{activeSession.wrongClicks}</span>
-                  <button 
+                  <button
                     onClick={() => handleModifyCounters("wrong", 1)}
                     className="w-5 h-5 rounded bg-black/5 dark:bg-white/5 flex items-center justify-center text-xs border border-transparent"
                   >
@@ -487,14 +493,14 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
               <div className="space-y-1 bg-black/[0.02] dark:bg-white/[0.02] p-2 rounded-xl text-center">
                 <span className="block text-[8.5px] text-[#86868B] font-bold uppercase">Hesitation Stop</span>
                 <div className="flex items-center justify-center gap-2.5 mt-1">
-                  <button 
+                  <button
                     onClick={() => handleModifyCounters("hesit", -1)}
                     className="w-5 h-5 rounded bg-black/5 dark:bg-white/5 flex items-center justify-center text-xs border border-transparent"
                   >
                     <Minus size={10} />
                   </button>
                   <span className="font-mono text-[13px] font-black">{activeSession.hesitations}</span>
-                  <button 
+                  <button
                     onClick={() => handleModifyCounters("hesit", 1)}
                     className="w-5 h-5 rounded bg-black/5 dark:bg-white/5 flex items-center justify-center text-xs border border-transparent"
                   >
@@ -570,7 +576,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
                 <h2 className="text-xl font-black tracking-tight leading-none pt-0.5">Human Usability & Task Observation Deck</h2>
               </div>
             </div>
-            
+
             <button
               onClick={onClose}
               className={cn(
@@ -620,7 +626,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
             {activeTab === "lab" ? (
               /* --- USABILITY TESTING LABORATORY VIEW --- */
               <div className="space-y-6 animate-fadeIn" id="usability-lab-view">
-                
+
                 {/* Visual Usability KPI summary board */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div className={cn("p-4 rounded-2xl border", darkMode ? "bg-[#1D1D1F] border-white/5" : "bg-white border-black/[0.03]")}>
@@ -751,15 +757,15 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
                         {sessionLogs.length > 0 ? (
                           sessionLogs.map((log) => {
                             const isPassing = log.timeToCompleteSec <= log.targetThresholdSec;
-                            const scoreClass = log.userScore >= 8 
-                              ? "text-emerald-500 bg-emerald-500/5 border-emerald-500/10" 
-                              : log.userScore >= 6 
-                              ? "text-amber-500 bg-amber-500/5 border-amber-500/10" 
-                              : "text-red-500 bg-red-500/5 border-red-500/10";
+                            const scoreClass = log.userScore >= 8
+                              ? "text-emerald-500 bg-emerald-500/5 border-emerald-500/10"
+                              : log.userScore >= 6
+                                ? "text-amber-500 bg-amber-500/5 border-amber-500/10"
+                                : "text-red-500 bg-red-500/5 border-red-500/10";
 
                             return (
-                              <div 
-                                key={log.id} 
+                              <div
+                                key={log.id}
                                 className={cn(
                                   "p-4 rounded-xl border leading-relaxed space-y-2.5 text-xs relative",
                                   darkMode ? "bg-black/20 border-white/5" : "bg-black/[0.012] border-black/[0.03]"
@@ -901,7 +907,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  
+
                   {/* Feature Usage Diagnostics */}
                   <div className={cn("p-5 rounded-2xl border flex flex-col justify-between transition-colors", darkMode ? "bg-[#1D1D1F] border-white/5" : "bg-white border-black/[0.03]")}>
                     <div>
@@ -931,7 +937,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
                                   </div>
                                 </div>
                                 <div className="w-full h-1.5 rounded-full bg-black/[0.04] dark:bg-white/5 overflow-hidden">
-                                  <div 
+                                  <div
                                     className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-500"
                                     style={{ width: `${Math.max(5, percentage)}%` }}
                                   />
@@ -957,14 +963,14 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
                       <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
                         {uxFeedbackLogs.length > 0 ? (
                           uxFeedbackLogs.map((log) => {
-                            const scoreColor = log.uxScore >= 9 
-                              ? "text-emerald-500 bg-emerald-500/5 border-emerald-500/10" 
-                              : log.uxScore >= 7 
-                              ? "text-[#0071E3] bg-[#0071E3]/5 border-[#0071E3]/10" 
-                              : "text-rose-500 bg-rose-500/5 border-rose-500/10";
+                            const scoreColor = log.uxScore >= 9
+                              ? "text-emerald-500 bg-emerald-500/5 border-emerald-500/10"
+                              : log.uxScore >= 7
+                                ? "text-[#0071E3] bg-[#0071E3]/5 border-[#0071E3]/10"
+                                : "text-rose-500 bg-rose-500/5 border-rose-500/10";
                             return (
-                              <div 
-                                key={log.id} 
+                              <div
+                                key={log.id}
                                 style={{ contentVisibility: "auto" }}
                                 className={cn(
                                   "p-3 rounded-xl border leading-relaxed space-y-2 text-xs",
@@ -1033,7 +1039,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             {/* Backdrop */}
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowSessionSummaryModal(false)} />
-            
+
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
