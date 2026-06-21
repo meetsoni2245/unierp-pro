@@ -54,7 +54,12 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
       console.warn("Failed to restore admissions progress template draft:", e);
     }
   }, []);
-
+  /**
+   * Intentional autosave effect.
+   * Persists admissions draft to sessionStorage while the user types.
+   * Keeping this in one effect avoids duplicating storage writes
+   * across multiple input handlers.
+   */
   // Save Admissions draft automatically as fields work
   useEffect(() => {
     if (applicantName || applicantEmail || applicantPhone || selectedDept) {
@@ -100,7 +105,7 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
 
     try {
       const res = await api.post("/auth/login", { email, password });
-      
+
       localStorage.setItem("token", res.data.token);
 
       if (res.data.user.mustChangePassword) {
@@ -118,9 +123,9 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
       const status = err.response?.status;
       const data = err.response?.data;
       const msg = data?.message || "Login failed. Please check your credentials.";
-      
+
       setError(msg);
-      
+
       // If unverified, guide user to verification with returned token (convenience for sandbox)
       if (status === 403 && data && data.isEmailVerified === false) {
         toast.info("Your email address is not verified.");
@@ -150,13 +155,13 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
     }
 
     try {
-      await api.post("/auth/change-password", { 
-        currentPassword: password, 
-        newPassword 
+      await api.post("/auth/change-password", {
+        currentPassword: password,
+        newPassword
       });
-      
+
       toast.success("Security reset successful! Your permanent credentials are now active.");
-      
+
       // Fetch fresh profile now that they are activated and call onLogin!
       const profileRes = await api.get("/auth/profile");
       requestNotificationPermission();
@@ -201,7 +206,7 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
     try {
       const res = await api.post(`/api/public/applications/${appId}/pay`);
       toast.success("Admissions registration fee transaction cleared!");
-      
+
       if (activeApplication && activeApplication.id === appId) {
         setActiveApplication({
           ...activeApplication,
@@ -255,7 +260,7 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
     try {
       const res = await api.post("/auth/forgot-password", { email });
       toast.success(res.data.message || "A recovery token has been generated.");
-      
+
       if (res.data.resetToken) {
         setToken(res.data.resetToken);
         toast.info("Recovery token prefilled for security testing!");
@@ -278,7 +283,7 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
     try {
       const res = await api.post("/auth/reset-password", { token, password: newPassword });
       toast.success(res.data.message || "Password updated successfully. Please login.");
-      
+
       // Clear values and go back to login
       setNewPassword("");
       setToken("");
@@ -333,7 +338,7 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-[#F5F5F7] dark:bg-black transition-colors duration-500">
-      <motion.div 
+      <motion.div
         layout
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -384,8 +389,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
               <form onSubmit={handleLoginSubmit} className="space-y-4">
                 <div>
                   <label className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider mb-2 ml-1">Email Address or Roll ID</label>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full px-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-xs font-semibold"
@@ -396,16 +401,16 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                 <div>
                   <div className="flex justify-between items-center mb-2 ml-1">
                     <label className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider">Password</label>
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       onClick={() => setMode("forgot")}
                       className="text-[10px] font-semibold text-[#0071E3] hover:underline"
                     >
                       Forgot password?
                     </button>
                   </div>
-                  <input 
-                    type="password" 
+                  <input
+                    type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full px-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-sm"
@@ -416,8 +421,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
 
                 {error && <p className="text-red-500 text-xs text-center font-medium mt-1">{error}</p>}
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={loading}
                   className="w-full bg-[#0071E3] hover:bg-[#0077ED] text-white py-3 rounded-xl font-medium flex items-center justify-center space-x-2 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_8px_20px_rgba(0,113,227,0.25)] mt-3 cursor-pointer"
                 >
@@ -432,7 +437,7 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
 
               <div className="mt-4 p-3.5 bg-gradient-to-br from-[#0071E3]/5 to-indigo-500/5 rounded-2xl border border-[#0071E3]/10 text-center">
                 <p className="text-[11px] text-[#86868B]">Applying as an prospective student?</p>
-                <button 
+                <button
                   onClick={() => { resetAdmissionStates(); setMode("admission-portal"); }}
                   className="text-xs font-bold text-[#0071E3] hover:underline mt-1 cursor-pointer block mx-auto"
                 >
@@ -472,8 +477,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
               <form onSubmit={handleForceResetSubmit} className="space-y-4">
                 <div>
                   <label className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider mb-2 ml-1">Current (Temporary) Password</label>
-                  <input 
-                    type="password" 
+                  <input
+                    type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full px-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-sm"
@@ -483,8 +488,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                 </div>
                 <div>
                   <label className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider mb-2 ml-1">New Permanent Password</label>
-                  <input 
-                    type="password" 
+                  <input
+                    type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     className="w-full px-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-sm"
@@ -497,8 +502,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                 </div>
                 <div>
                   <label className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider mb-2 ml-1">Confirm New Password</label>
-                  <input 
-                    type="password" 
+                  <input
+                    type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     className="w-full px-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-sm"
@@ -509,8 +514,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
 
                 {error && <p className="text-red-500 text-xs text-center font-medium mt-1">{error}</p>}
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={loading}
                   className="w-full bg-[#0071E3] hover:bg-[#0077ED] text-white py-3 rounded-xl font-medium flex items-center justify-center space-x-2 transition-all active:scale-[0.98] disabled:opacity-50 shadow-[0_8px_20px_rgba(0,113,227,0.25)] cursor-pointer"
                 >
@@ -519,8 +524,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                   )}
                 </button>
 
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => {
                     localStorage.removeItem("token");
                     setMode("login");
@@ -554,8 +559,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
               <form onSubmit={handleForgotSubmit} className="space-y-4">
                 <div>
                   <label className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider mb-2 ml-1">Account Email</label>
-                  <input 
-                    type="email" 
+                  <input
+                    type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full px-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-sm"
@@ -566,8 +571,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
 
                 {error && <p className="text-red-500 text-xs text-center font-medium mt-1">{error}</p>}
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={loading}
                   className="w-full bg-[#0071E3] hover:bg-[#0077ED] text-white py-3 rounded-xl font-medium flex items-center justify-center space-x-2 transition-all active:scale-[0.98] disabled:opacity-50 shadow-[0_8px_20px_rgba(0,113,227,0.25)] cursor-pointer"
                 >
@@ -579,8 +584,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                   )}
                 </button>
 
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => setMode("login")}
                   className="w-full bg-transparent hover:bg-black/[0.02] dark:hover:bg-white/5 text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition-colors mt-2"
                 >
@@ -610,8 +615,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
               <form onSubmit={handleResetSubmit} className="space-y-4">
                 <div>
                   <label className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider mb-2 ml-1">Recovery Token</label>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={token}
                     onChange={(e) => setToken(e.target.value)}
                     className="w-full px-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-xs font-mono"
@@ -621,8 +626,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                 </div>
                 <div>
                   <label className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider mb-2 ml-1">New Password</label>
-                  <input 
-                    type="password" 
+                  <input
+                    type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     className="w-full px-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-sm"
@@ -633,8 +638,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
 
                 {error && <p className="text-red-500 text-xs text-center font-medium mt-1">{error}</p>}
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={loading}
                   className="w-full bg-[#34C759] hover:bg-[#30B651] text-white py-3 rounded-xl font-medium flex items-center justify-center space-x-2 transition-all active:scale-[0.98] disabled:opacity-50 shadow-[0_8px_20px_rgba(52,199,89,0.25)] cursor-pointer"
                 >
@@ -643,8 +648,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                   )}
                 </button>
 
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => setMode("forgot")}
                   className="w-full bg-transparent text-[#86868B] py-2 text-xs font-semibold flex items-center justify-center gap-1 hover:underline mt-2"
                 >
@@ -674,8 +679,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
               <form onSubmit={handleVerifySubmit} className="space-y-4">
                 <div>
                   <label className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider mb-2 ml-1">Account Email</label>
-                  <input 
-                    type="email" 
+                  <input
+                    type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full px-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-sm"
@@ -686,8 +691,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                 <div>
                   <div className="flex justify-between items-center mb-2 ml-1">
                     <label className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider">Validation Token</label>
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       onClick={handleResendVerify}
                       className="text-[10px] font-bold text-[#0071E3] hover:underline flex items-center gap-1"
                       disabled={loading}
@@ -696,8 +701,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                       Request Token
                     </button>
                   </div>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={token}
                     onChange={(e) => setToken(e.target.value)}
                     className="w-full px-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-xs font-mono"
@@ -708,8 +713,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
 
                 {error && <p className="text-red-500 text-xs text-center font-medium mt-1">{error}</p>}
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={loading}
                   className="w-full bg-[#0071E3] hover:bg-[#0077ED] text-white py-3 rounded-xl font-medium flex items-center justify-center space-x-2 transition-all active:scale-[0.98] disabled:opacity-50 shadow-[0_8px_20px_rgba(0,113,227,0.25)] cursor-pointer"
                 >
@@ -718,8 +723,8 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                   )}
                 </button>
 
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => setMode("login")}
                   className="w-full bg-transparent text-[#86868B] py-2 text-xs font-semibold flex items-center justify-center gap-1 hover:underline mt-2"
                 >
@@ -775,7 +780,10 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                       <label className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider mb-1.5 ml-1">Target Department Program</label>
                       <select
                         value={selectedDept}
-                        onChange={(e) => setSelectedDept(e.target.value)}
+                        onChange={(e) => {
+                          const dept = e.target.value;
+                          setSelectedDept(dept);
+                        }}
                         className="w-full px-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-xs font-semibold cursor-pointer"
                         required
                       >
@@ -798,7 +806,10 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                         <input
                           type="text"
                           value={applicantName}
-                          onChange={(e) => setApplicantName(e.target.value)}
+                          onChange={(e) => {
+                            const name = e.target.value;
+                            setApplicantName(name);
+                          }}
                           placeholder="John Fitzgerald"
                           className="w-full pl-10 pr-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-xs"
                           required
@@ -813,7 +824,10 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                         <input
                           type="email"
                           value={applicantEmail}
-                          onChange={(e) => setApplicantEmail(e.target.value)}
+                          onChange={(e) => {
+                            const email = e.target.value;
+                            setApplicantEmail(email);
+                          }}
                           placeholder="john@example.com"
                           className="w-full pl-10 pr-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-xs font-mono"
                           required
@@ -828,7 +842,10 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                         <input
                           type="tel"
                           value={applicantPhone}
-                          onChange={(e) => setApplicantPhone(e.target.value)}
+                          onChange={(e) => {
+                            const phone = e.target.value;
+                            setApplicantPhone(phone);
+                          }}
                           placeholder="+1 (555) 019-2834"
                           className="w-full pl-10 pr-4 py-3 bg-[#F5F5F7] dark:bg-white/5 border-none rounded-xl focus:ring-2 focus:ring-[#0071E3] transition-all outline-none text-[#1D1D1F] dark:text-white text-xs font-mono"
                           required
@@ -1005,12 +1022,11 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                         </div>
                         <div className="flex justify-between items-center">
                           <span className="text-neutral-400 font-semibold text-xs">Vetting Clearance Status</span>
-                          <span className={`px-2 py-0.5 rounded-full font-extrabold font-mono text-[9px] ${
-                            trackingApplication.status === "enrolled" ? "bg-emerald-500/10 text-emerald-500" :
+                          <span className={`px-2 py-0.5 rounded-full font-extrabold font-mono text-[9px] ${trackingApplication.status === "enrolled" ? "bg-emerald-500/10 text-emerald-500" :
                             trackingApplication.status === "reviewing" ? "bg-amber-500/10 text-amber-500" :
-                            trackingApplication.status === "rejected" ? "bg-rose-500/10 text-rose-500" :
-                            "bg-neutral-100 text-neutral-400"
-                          }`}>
+                              trackingApplication.status === "rejected" ? "bg-rose-500/10 text-rose-500" :
+                                "bg-neutral-100 text-neutral-400"
+                            }`}>
                             {trackingApplication.status.toUpperCase()}
                           </span>
                         </div>

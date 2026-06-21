@@ -1,0 +1,17 @@
+[1mReact Doctor[22m [2mv0.5.6[22m
+
+[?25l[36m?[39m [1mChoose what to scan[22m [90m┬╗[39m [90m- Use arrow-keys. Return to submit.[39m
+    Full codebase[90m[39m
+[36m>[39m   [36m[4mChanged files on feature/react-doctor-errors (4)[39m[24m[90m - Compare against main from the branch merge-base[39m
+[2K[1G[32mÔêÜ[39m [1mChoose what to scan[22m [90m┬╗[39m Changed files on feature/react-doctor-errors (4)
+[?25hScanning changes: [36mfeature/react-doctor-errors[39m ÔåÆ [36mmain[39m
+
+[90m  [39m
+[32mNo issues found![39m
+
+  [33mÔöîÔöÇÔöÇÔöÇÔöÇÔöÇÔöÉ[39m  [33m64[39m [2m/ 100[22m [33mNeeds work[39m
+  [33mÔöé ÔÇó ÔÇó Ôöé[39m  [33mÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûê[39m[2mÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæ[22m
+  [33mÔöé  ÔöÇ  Ôöé[39m  React Doctor [2m(https://react.doctor)[22m
+  [33mÔööÔöÇÔöÇÔöÇÔöÇÔöÇÔöÿ[39m
+
+

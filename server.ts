@@ -32,7 +32,13 @@ import { drawMarksheetPdf, drawIdCardPdf } from "./server/modules/pdf/pdf.servic
 
 dotenv.config();
 
-const JWT_SECRET = process.env.JWT_SECRET || "unierp-pro-secret-development";
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  throw new Error(
+    "JWT_SECRET environment variable is required."
+  );
+}
 
 const SECURE_MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB Limit
 

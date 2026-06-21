@@ -1,0 +1,2424 @@
+React Doctor v0.5.6
+
+[?25l[36m?[39m [1mChoose what to scan[22m [90m┬╗[39m [90m- Use arrow-keys. Return to submit.[39m
+    Full codebase[90m[39m
+[36m>[39m   [36m[4mChanged files on feature/react-doctor-errors (4)[39m[24m[90m - Compare against main from the branch merge-base[39m
+[2K[1G[36m?[39m [1mChoose what to scan[22m [90m┬╗[39m [90m- Use arrow-keys. Return to submit.[39m
+[36m>[39m   [36m[4mFull codebase[39m[24m[90m - Scan every source file[39m
+    Changed files on feature/react-doctor-errors (4)[90m[39m
+[2K[1G[32mÔêÜ[39m [1mChoose what to scan[22m [90m┬╗[39m Full codebase
+[?25h  
+
+  ÔÜá Bugs: Missing effect dependencies ├ù27
+    Learn more: https://react.doctor/docs/rules/react-doctor/exhaustive-deps
+    `useEffect` can run with a stale `fetchTelemetry` & show
+    your users old data.
+    ÔåÆ Don't blindly add missing dependencies. Read the hook
+    callback first.
+    
+    Bad:
+    useEffect(() => {
+      setCount(count + 1);
+    }, [count]);
+    
+    Better:
+    useEffect(() => {
+      setCount((currentCount) => currentCount + 1);
+    }, []);
+    
+    If the missing value is recreated every render, move it
+    inside the hook or stabilize it before adding it to deps.
+
+    src/components/EventMonitoringDashboard.tsx:107
+
+    src/components/ReportingCenter.tsx:195
+
+    src/components/GpaProjectionModule.tsx:110
+
+    src/components/VerificationDashboard.tsx:125
+
+    src/components/Dashboard.tsx:942
+
+    src/components/Dashboard.tsx:1284
+
+    src/components/Dashboard.tsx:1307
+
+    src/components/Dashboard.tsx:1354
+
+    src/components/NotificationCenter.tsx:118
+
+    src/components/CampusDashboard.tsx:142
+
+    src/components/CompletionModule.tsx:83
+
+    src/components/RiskAnalytics.tsx:76
+
+    src/components/FinanceDashboard.tsx:122
+
+    src/components/AdmissionsDashboard.tsx:63
+
+    src/components/GradesConsole.tsx:63
+
+    src/components/ExaminationEngine.tsx:139
+
+    src/components/AdminOperationsDashboard.tsx:179
+
+    src/components/AdminOperationsDashboard.tsx:183
+
+    src/components/AcademicSessionEngine.tsx:121
+
+    src/components/UxTelemetrySuite.tsx:277
+
+    src/components/UxTelemetrySuite.tsx:296
+
+    src/components/GradeEntryTable.tsx:85
+
+    src/components/ParentPortal.tsx:85
+
+    src/components/ParentPortal.tsx:94
+
+    src/components/ParentPortal.tsx:106
+
+    src/components/AttendanceAnalyticsV1.tsx:124
+
+    src/components/AcademicPlanner.tsx:64
+
+  ÔÜá Bugs: Array index used as a key ├ù49
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-array-index-as-key
+    Your users can see & submit the wrong data when this list
+    reorders or filters, so use a stable id like
+    `key={item.id}`, not the array index "idx".
+    ÔåÆ Use a stable id from the item, like `key={item.id}` or
+    `key={item.slug}`. Index keys break when the list reorders
+    or filters.
+
+    src/components/ReportingCenter.tsx:601
+
+    src/components/ReportingCenter.tsx:655
+
+    src/components/ReportingCenter.tsx:675
+
+    src/components/ReportingCenter.tsx:781
+
+    src/components/ReportingCenter.tsx:826
+
+    src/components/VerificationDashboard.tsx:616
+
+    src/components/Dashboard.tsx:2031
+
+    src/components/Dashboard.tsx:3350
+
+    src/components/Dashboard.tsx:5189
+
+    src/components/Dashboard.tsx:5860
+
+    src/components/Dashboard.tsx:6635
+
+    src/components/Dashboard.tsx:6706
+
+    src/components/Dashboard.tsx:7618
+
+    src/components/RevenueChart.tsx:118
+
+    src/components/RevenueChart.tsx:143
+
+    src/components/CompletionModule.tsx:705
+
+    src/components/ForecastChart.tsx:155
+
+    src/components/ForecastChart.tsx:206
+
+    src/components/RiskAnalytics.tsx:98
+
+    src/components/RiskAnalytics.tsx:105
+
+    src/components/RiskAnalytics.tsx:112
+
+    src/components/RiskAnalytics.tsx:119
+
+    src/components/RiskAnalytics.tsx:126
+
+    src/components/RiskAnalytics.tsx:134
+
+    src/components/RiskAnalytics.tsx:420
+
+    src/components/RiskAnalytics.tsx:454
+
+    src/components/RiskAnalytics.tsx:487
+
+    src/components/FinanceDashboard.tsx:353
+
+    src/components/RiskTable.tsx:171
+
+    src/components/RiskCard.tsx:88
+
+    src/components/AdminOperationsDashboard.tsx:814
+
+    src/components/AdminOperationsDashboard.tsx:870
+
+    src/components/GradeAnalytics.tsx:124
+
+    src/components/Onboarding.tsx:367
+
+    src/components/RecommendationCard.tsx:53
+
+    src/components/RecommendationCard.tsx:122
+
+    src/components/AcademicSessionEngine.tsx:452
+
+    src/components/ParentPortal.tsx:583
+
+    src/components/ParentPortal.tsx:685
+
+    src/components/ParentPortal.tsx:713
+
+    src/components/ParentPortal.tsx:823
+
+    src/components/ParentPortal.tsx:930
+
+    src/components/AttendanceAnalyticsV1.tsx:544
+
+    src/components/AttendanceAnalyticsV1.tsx:578
+
+    src/components/AttendanceAnalyticsV1.tsx:668
+
+    src/components/AcademicPlanner.tsx:263
+
+    src/components/AcademicPlanner.tsx:294
+
+    src/components/AcademicPlanner.tsx:307
+
+    src/components/AcademicPlanner.tsx:400
+
+  ÔÜá Bugs: Time or random value in JSX ├ù5
+    Learn more: https://react.doctor/docs/rules/react-doctor/rendering-hydration-mismatch-time
+    This can cause a hydration mismatch because new Date()
+    reached from JSX gives a different value on the server than
+    in the browser. Move it into useEffect+useState to run only
+    in the browser, or add suppressHydrationWarning to the
+    parent if it's on purpose.
+    ÔåÆ Move time or random values into useEffect+useState so
+    they only run in the browser, or add
+    suppressHydrationWarning to the parent if it's intentional
+
+    src/components/LandingPage.tsx:853
+
+    src/components/Dashboard.tsx:2928
+
+    src/components/Dashboard.tsx:7692
+
+    src/components/FinanceDashboard.tsx:349
+
+    src/components/ParentPortal.tsx:995
+
+  ÔÜá Bugs: Sequential independent awaits ├ù7
+    Learn more: https://react.doctor/docs/rules/react-doctor/server-sequential-independent-await
+    This await doesn't use the previous result, so your users
+    wait twice as long for nothing.
+    ÔåÆ These two awaits don't depend on each other. Wrap them in
+    `Promise.all([...])` so they run at the same time.
+
+    server.ts:571
+
+    server.ts:3226
+
+    src/lib/academicEngine.ts:76
+
+    src/lib/academicEngine.ts:108
+
+    src/lib/academicEngine.ts:229
+
+    src/lib/academicEngine.ts:315
+
+    src/lib/academicEngine.ts:518
+
+  ÔÜá Accessibility: Label missing associated control ├ù111
+    Learn more: https://react.doctor/docs/rules/react-doctor/label-has-associated-control
+    Screen reader users can't tell which input this label names
+    because it's tied to none, so add `htmlFor` or wrap the
+    input inside it.
+    ÔåÆ Tie every label to a control with `htmlFor`, or by
+    nesting the input.
+
+    src/components/ReportingCenter.tsx:386
+
+    src/components/ReportingCenter.tsx:405
+
+    src/components/ReportingCenter.tsx:434
+
+    src/components/ReportingCenter.tsx:445
+
+    src/components/ReportingCenter.tsx:471
+
+    src/components/ReportingCenter.tsx:502
+
+    src/components/ReportingCenter.tsx:868
+
+    src/components/ReportingCenter.tsx:885
+
+    src/components/Login.tsx:386
+
+    src/components/Login.tsx:398
+
+    src/components/Login.tsx:474
+
+    src/components/Login.tsx:485
+
+    src/components/Login.tsx:499
+
+    src/components/Login.tsx:556
+
+    src/components/Login.tsx:612
+
+    src/components/Login.tsx:623
+
+    src/components/Login.tsx:676
+
+    src/components/Login.tsx:688
+
+    src/components/Login.tsx:775
+
+    src/components/Login.tsx:795
+
+    src/components/Login.tsx:810
+
+    src/components/Login.tsx:825
+
+    src/components/Login.tsx:944
+
+    src/components/Login.tsx:955
+
+    src/components/VerificationDashboard.tsx:706
+
+    src/components/StudentCalendar.tsx:669
+
+    src/components/StudentCalendar.tsx:688
+
+    src/components/StudentCalendar.tsx:704
+
+    src/components/StudentCalendar.tsx:722
+
+    src/components/Dashboard.tsx:1729
+
+    src/components/Dashboard.tsx:1809
+
+    src/components/Dashboard.tsx:1832
+
+    src/components/Dashboard.tsx:5316
+
+    src/components/Dashboard.tsx:5336
+
+    src/components/Dashboard.tsx:5695
+
+    src/components/Dashboard.tsx:7000
+
+    src/components/Dashboard.tsx:7017
+
+    src/components/Dashboard.tsx:7093
+
+    src/components/Dashboard.tsx:7399
+
+    src/components/Dashboard.tsx:7417
+
+    src/components/Dashboard.tsx:7436
+
+    src/components/Dashboard.tsx:7450
+
+    src/components/Dashboard.tsx:7466
+
+    src/components/NotificationCenter.tsx:578
+
+    src/components/NotificationCenter.tsx:594
+
+    src/components/NotificationCenter.tsx:611
+
+    src/components/NotificationCenter.tsx:629
+
+    src/components/NotificationCenter.tsx:649
+
+    src/components/CampusDashboard.tsx:643
+
+    src/components/CampusDashboard.tsx:661
+
+    src/components/CampusDashboard.tsx:721
+
+    src/components/CampusDashboard.tsx:735
+
+    src/components/CampusDashboard.tsx:752
+
+    src/components/CampusDashboard.tsx:793
+
+    src/components/CampusDashboard.tsx:808
+
+    src/components/CampusDashboard.tsx:826
+
+    src/components/CampusDashboard.tsx:877
+
+    src/components/CampusDashboard.tsx:888
+
+    src/components/CampusDashboard.tsx:901
+
+    src/components/CampusDashboard.tsx:960
+
+    src/components/CampusDashboard.tsx:972
+
+    src/components/CampusDashboard.tsx:987
+
+    src/components/CampusDashboard.tsx:1000
+
+    src/components/Verify.tsx:347
+
+    src/components/Verify.tsx:364
+
+    src/components/Verify.tsx:382
+
+    src/components/Verify.tsx:395
+
+    src/components/Verify.tsx:573
+
+    src/components/Verify.tsx:578
+
+    src/components/Verify.tsx:583
+
+    src/components/Verify.tsx:588
+
+    src/components/Verify.tsx:593
+
+    src/components/Verify.tsx:598
+
+    src/components/Verify.tsx:608
+
+    src/components/Verify.tsx:613
+
+    src/components/Verify.tsx:621
+
+    src/components/FinanceDashboard.tsx:291
+
+    src/components/FinanceDashboard.tsx:309
+
+    src/components/FinanceDashboard.tsx:510
+
+    src/components/FinanceDashboard.tsx:529
+
+    src/components/FinanceDashboard.tsx:546
+
+    src/components/FinanceDashboard.tsx:572
+
+    src/components/AdmissionsDashboard.tsx:515
+
+    src/components/ExaminationEngine.tsx:963
+
+    src/components/ExaminationEngine.tsx:973
+
+    src/components/ExaminationEngine.tsx:983
+
+    src/components/ExaminationEngine.tsx:993
+
+    src/components/ExaminationEngine.tsx:1295
+
+    src/components/ExaminationEngine.tsx:1311
+
+    src/components/ExaminationEngine.tsx:1322
+
+    src/components/ExaminationEngine.tsx:1336
+
+    src/components/ExaminationEngine.tsx:1347
+
+    src/components/ExaminationEngine.tsx:1357
+
+    src/components/ExaminationEngine.tsx:1369
+
+    src/components/ExaminationEngine.tsx:1381
+
+    src/components/ExaminationEngine.tsx:1391
+
+    src/components/AdminOperationsDashboard.tsx:559
+
+    src/components/AdminOperationsDashboard.tsx:695
+
+    src/components/AcademicSessionEngine.tsx:293
+
+    src/components/AcademicSessionEngine.tsx:313
+
+    src/components/AcademicSessionEngine.tsx:499
+
+    src/components/AcademicSessionEngine.tsx:511
+
+    src/components/AcademicSessionEngine.tsx:524
+
+    src/components/AcademicSessionEngine.tsx:536
+
+    src/components/AcademicSessionEngine.tsx:550
+
+    src/components/AcademicSessionEngine.tsx:559
+
+    src/components/UxTelemetrySuite.tsx:669
+
+    src/components/UxTelemetrySuite.tsx:687
+
+    src/components/UxTelemetrySuite.tsx:1109
+
+    src/components/UxTelemetrySuite.tsx:1127
+
+    src/components/AttendanceAnalyticsV1.tsx:172
+
+  ÔÜá Performance: Independent awaits run sequentially ├ù42
+    Learn more: https://react.doctor/docs/rules/react-doctor/async-parallel
+    These 3 sequential await statements run one after another
+    even though they look independent, so the page waits longer
+    than it needs to. Run them together with Promise.all()
+    instead
+    ÔåÆ Use `const [a, b] = await Promise.all([fetchA(),
+    fetchB()])` so independent calls run at the same time
+
+    src/lib/eventBusSubscribers.ts:857
+
+    src/lib/eventBusSubscribers.ts:940
+
+    server.ts:698
+
+    server.ts:1212
+
+    server.ts:3167
+
+    server.ts:3276
+
+    server.ts:3465
+
+    server.ts:3587
+
+    server.ts:3662
+
+    server.ts:4603
+
+    server.ts:5470
+
+    server.ts:5620
+
+    server.ts:5769
+
+    server.ts:6319
+
+    server.ts:6717
+
+    server.ts:7086
+
+    server.ts:7162
+
+    server.ts:7325
+
+    server.ts:7366
+
+    server.ts:7421
+
+    server.ts:8136
+
+    server.ts:9042
+
+    server.ts:9177
+
+    server.ts:9328
+
+    server.ts:9348
+
+    server.ts:9676
+
+    server.ts:10069
+
+    server.ts:10432
+
+    server.ts:10520
+
+    server.ts:10620
+
+    server.ts:11025
+
+    server.ts:11063
+
+    server.ts:11125
+
+    server.ts:11180
+
+    server.ts:11227
+
+    server.ts:11289
+
+    server.ts:11354
+
+    server.ts:11430
+
+    server.ts:11489
+
+    src/lib/academicEngine.ts:102
+
+    src/lib/academicEngine.ts:226
+
+    src/lib/academicEngine.ts:517
+
+  ÔÜá Performance: await inside a loop ├ù38
+    Learn more: https://react.doctor/docs/rules/react-doctor/async-await-in-loop
+    This makes the forÔÇªof loop slow because each await runs one
+    after another, so collect the independent calls & run them
+    together with `await Promise.all(items.map(...))`
+    ÔåÆ Collect the items, then use `await
+    Promise.all(items.map(...))` so independent work runs at
+    the same time
+
+    src/lib/eventBusSubscribers.ts:225
+
+    src/lib/eventBusSubscribers.ts:318
+
+    src/lib/eventBusSubscribers.ts:894
+
+    server.ts:2213
+
+    server.ts:2305
+
+    server.ts:2322
+
+    server.ts:2376
+
+    server.ts:2475
+
+    server.ts:2513
+
+    server.ts:2592
+
+    server.ts:2957
+
+    server.ts:3091
+
+    server.ts:4589
+
+    server.ts:5722
+
+    server.ts:5968
+
+    server.ts:6366
+
+    server.ts:6382
+
+    server.ts:6409
+
+    server.ts:6846
+
+    server.ts:6931
+
+    server.ts:7479
+
+    server.ts:7720
+
+    server.ts:8068
+
+    server.ts:8199
+
+    server.ts:9017
+
+    server.ts:9418
+
+    server.ts:9995
+
+    server.ts:10076
+
+    server.ts:10254
+
+    server.ts:11489
+
+    src/lib/academicEngine.ts:218
+
+    src/lib/academicEngine.ts:359
+
+    src/lib/eventBus.ts:207
+
+    server/modules/ai/ai.service.ts:34
+
+    src/lib/parentSubscribers.ts:38
+
+    src/lib/parentSubscribers.ts:74
+
+    src/lib/parentSubscribers.ts:127
+
+  ÔÜá Bugs: Effects chained together ├ù3
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-effect-chain
+    Your screen redraws several times from a single action
+    because one useEffect changes "applicantName", which sets
+    off this one.
+    ÔåÆ Compute as much as possible during render (e.g. `const
+    isGameOver = round > 5`) and write all related state inside
+    the event handler that originally fires the chain. Each
+    effect link adds an extra render and makes the code rigid
+    as requirements evolve
+
+    src/components/Login.tsx:59
+
+    src/components/Onboarding.tsx:48
+
+    src/components/ParentPortal.tsx:97
+
+  ÔÜá Performance: Heavy library loaded eagerly ├ù10
+    Learn more: https://react.doctor/docs/rules/react-doctor/prefer-dynamic-import
+    "recharts" ships extra code to your users up front & slows
+    page load. Load it on demand with React.lazy() or
+    next/dynamic.
+    ÔåÆ Load it only when needed: `const Component = dynamic(()
+    => import('library'), { ssr: false })` from next/dynamic,
+    or React.lazy().
+
+    src/components/GpaProjectionModule.tsx:2
+
+    src/components/VerificationDashboard.tsx:27
+
+    src/components/Dashboard.tsx:54
+
+    src/components/RevenueChart.tsx:2
+
+    src/components/ForecastChart.tsx:2
+
+    src/components/AdminOperationsDashboard.tsx:25
+
+    src/components/GradeAnalytics.tsx:2
+
+    src/components/PerformanceChart.tsx:2
+
+    src/components/ParentPortal.tsx:27
+
+    src/components/AttendanceAnalyticsV1.tsx:20
+
+  ÔÜá Performance: Unstable context provider value
+    Learn more: https://react.doctor/docs/rules/react-doctor/jsx-no-constructed-context-values
+    Every reader of this context redraws on each render because
+    you build its `value` inline.
+    ÔåÆ Wrap the context value in `useMemo` or move it outside
+    the component so consumers do not redraw every render.
+
+    src/context/ToastContext.tsx:58
+
+  ÔÜá Accessibility: Control missing accessible label ├ù122
+    Learn more: https://react.doctor/docs/rules/react-doctor/control-has-associated-label
+    Blind users can't tell what this control does because
+    screen readers find no label, so add visible text,
+    `aria-label`, or `aria-labelledby`.
+    ÔåÆ Give every interactive control a label screen readers can
+    read.
+
+    src/components/ReportingCenter.tsx:435
+
+    src/components/ReportingCenter.tsx:446
+
+    src/components/ReportingCenter.tsx:504
+
+    src/components/ReportingCenter.tsx:886
+
+    src/components/Login.tsx:387
+
+    src/components/Login.tsx:407
+
+    src/components/Login.tsx:475
+
+    src/components/Login.tsx:486
+
+    src/components/Login.tsx:500
+
+    src/components/Login.tsx:557
+
+    src/components/Login.tsx:613
+
+    src/components/Login.tsx:624
+
+    src/components/Login.tsx:677
+
+    src/components/Login.tsx:699
+
+    src/components/Login.tsx:798
+
+    src/components/Login.tsx:813
+
+    src/components/Login.tsx:828
+
+    src/components/Login.tsx:945
+
+    src/components/Login.tsx:956
+
+    src/components/GpaProjectionModule.tsx:422
+
+    src/components/GpaProjectionModule.tsx:520
+
+    src/components/GpaProjectionModule.tsx:532
+
+    src/components/VerificationDashboard.tsx:349
+
+    src/components/VerificationDashboard.tsx:707
+
+    src/components/StudentCalendar.tsx:670
+
+    src/components/StudentCalendar.tsx:723
+
+    src/components/Dashboard.tsx:1762
+
+    src/components/Dashboard.tsx:1955
+
+    src/components/Dashboard.tsx:4288
+
+    src/components/Dashboard.tsx:4697
+
+    src/components/Dashboard.tsx:4708-4714
+
+    src/components/Dashboard.tsx:4720-4726
+
+    src/components/Dashboard.tsx:5337
+
+    src/components/Dashboard.tsx:6568
+
+    src/components/Dashboard.tsx:6958
+
+    src/components/Dashboard.tsx:6978
+
+    src/components/Dashboard.tsx:7001
+
+    src/components/Dashboard.tsx:7018
+
+    src/components/Dashboard.tsx:7129
+
+    src/components/Dashboard.tsx:7437
+
+    src/components/Dashboard.tsx:7451
+
+    src/components/Dashboard.tsx:7467
+
+    src/components/Dashboard.tsx:7645
+
+    src/components/Dashboard.tsx:7914
+
+    src/components/Dashboard.tsx:7918
+
+    src/components/Dashboard.tsx:7930
+
+    src/components/Dashboard.tsx:7936
+
+    src/components/Dashboard.tsx:7942
+
+    src/components/Dashboard.tsx:7948
+
+    src/components/Dashboard.tsx:7960
+
+    src/components/Dashboard.tsx:7966
+
+    src/components/Dashboard.tsx:7972
+
+    src/components/Dashboard.tsx:7978
+
+    src/components/NotificationCenter.tsx:579
+
+    src/components/NotificationCenter.tsx:595
+
+    src/components/NotificationCenter.tsx:652
+
+    src/components/GradeHistoryModal.tsx:93
+
+    src/components/CampusDashboard.tsx:665
+
+    src/components/CampusDashboard.tsx:724
+
+    src/components/CampusDashboard.tsx:755
+
+    src/components/CampusDashboard.tsx:796
+
+    src/components/CampusDashboard.tsx:829
+
+    src/components/CampusDashboard.tsx:878
+
+    src/components/CampusDashboard.tsx:961
+
+    src/components/CampusDashboard.tsx:973
+
+    src/components/CampusDashboard.tsx:1001
+
+    src/components/CompletionModule.tsx:873
+
+    src/components/CompletionModule.tsx:1155
+
+    src/components/Verify.tsx:349
+
+    src/components/Verify.tsx:366
+
+    src/components/Verify.tsx:384
+
+    src/components/Verify.tsx:397
+
+    src/components/FinanceDashboard.tsx:294
+
+    src/components/FinanceDashboard.tsx:312
+
+    src/components/FinanceDashboard.tsx:549
+
+    src/components/FinanceDashboard.tsx:575
+
+    src/components/RiskTable.tsx:73
+
+    src/components/AdmissionsDashboard.tsx:201
+
+    src/components/AdmissionsDashboard.tsx:516
+
+    src/components/ExaminationEngine.tsx:509
+
+    src/components/ExaminationEngine.tsx:888
+
+    src/components/ExaminationEngine.tsx:964
+
+    src/components/ExaminationEngine.tsx:974
+
+    src/components/ExaminationEngine.tsx:984
+
+    src/components/ExaminationEngine.tsx:995
+
+    src/components/ExaminationEngine.tsx:1003
+
+    src/components/ExaminationEngine.tsx:1034
+
+    src/components/ExaminationEngine.tsx:1243
+
+    src/components/ExaminationEngine.tsx:1312
+
+    src/components/ExaminationEngine.tsx:1337
+
+    src/components/ExaminationEngine.tsx:1348
+
+    src/components/ExaminationEngine.tsx:1358
+
+    src/components/ExaminationEngine.tsx:1370
+
+    src/components/ExaminationEngine.tsx:1382
+
+    src/components/ExaminationEngine.tsx:1392
+
+    src/components/AuditFilters.tsx:37
+
+    src/components/BulkUpload.tsx:117
+
+    src/components/Onboarding.tsx:307
+
+    src/components/Onboarding.tsx:334
+
+    src/components/FeeDefaulterTable.tsx:128
+
+    src/components/FacultyCompliance.tsx:403
+
+    src/components/FacultyCompliance.tsx:427
+
+    src/components/FacultyCompliance.tsx:451
+
+    src/components/AcademicSessionEngine.tsx:500
+
+    src/components/AcademicSessionEngine.tsx:512
+
+    src/components/AcademicSessionEngine.tsx:525
+
+    src/components/AcademicSessionEngine.tsx:537
+
+    src/components/AcademicSessionEngine.tsx:551
+
+    src/components/AcademicSessionEngine.tsx:560
+
+    src/components/UxTelemetrySuite.tsx:688
+
+    src/components/UxTelemetrySuite.tsx:1112
+
+    src/components/UxTelemetrySuite.tsx:1128
+
+    src/components/GradeEntryTable.tsx:359
+
+    src/components/GradeEntryTable.tsx:509-511
+
+    src/components/AttendanceAnalyticsV1.tsx:485
+
+    src/components/AttendanceAnalyticsV1.tsx:844
+
+    src/components/AcademicPlanner.tsx:448
+
+  ÔÜá Bugs: Data fetching inside an effect
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-fetch-in-effect
+    fetch() inside useEffect can race, double-fire, or leak.
+    Use a data-fetching layer or Server Component instead.
+    ÔåÆ Use a data-fetching layer or Server Component so fetches
+    do not race, double-fire, or leak from `useEffect`.
+
+    src/components/Verify.tsx:59
+
+  ÔÜá Bugs: Effect re-subscribes on a changing callback
+    Learn more: https://react.doctor/docs/rules/react-doctor/prefer-use-effect-event
+    Your effect re-subscribes whenever "onClose" changes, even
+    though it's only used inside `addEventListener`.
+    ÔåÆ Wrap the callback with `useEffectEvent(callback)` (React
+    19+) and call it inside the sub-handler. An Effect Event
+    always sees the latest props and state but isn't a
+    dependency, so the effect won't re-subscribe every time the
+    parent redraws. See
+    https://react.dev/reference/react/useEffectEvent
+
+    src/components/NotificationCenter.tsx:97
+
+  ÔÜá Accessibility: Anchor used as a button ├ù3
+    Learn more: https://react.doctor/docs/rules/react-doctor/anchor-is-valid
+    Keyboard users can't reach this link because its `href`
+    goes nowhere (`#`, `javascript:`, or empty), so point it at
+    a real destination.
+    ÔåÆ Give links a real destination. Use `<button>` for in-page
+    actions.
+
+    src/components/LandingPage.tsx:857-859
+
+  ÔÜá Bugs: Multiple setState calls in one effect ├ù6
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-cascading-set-state
+    3 setState calls in one useEffect redraw your screen each
+    time they run together.
+    ÔåÆ Combine related updates in `useReducer` so one effect
+    does not redraw the screen once per `setState` call.
+
+    src/components/Dashboard.tsx:114
+
+    src/components/Dashboard.tsx:903
+
+    src/components/Dashboard.tsx:1130
+
+    src/components/Dashboard.tsx:1286
+
+    src/components/Dashboard.tsx:1549
+
+    src/components/Dashboard.tsx:7995
+
+  ÔÜá Bugs: Derived value copied into state ├ù4
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-derived-state
+    Storing "tempProfilePicture" in state when you can derive
+    it from other values costs an extra render.
+    ÔåÆ Work out the value while rendering (or with useMemo if
+    it's expensive) instead of copying it into useState through
+    a useEffect. See
+    https://react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state
+
+    src/components/Dashboard.tsx:116-118
+
+    src/components/UxTelemetrySuite.tsx:291
+
+  ÔÜá Bugs: Live state pushed to parent via effect ├ù2
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-pass-live-state-to-parent
+    Pushing state up to a parent from a useEffect costs your
+    users an extra render.
+    ÔåÆ Move the state up to the parent (or return it from the
+    hook), instead of handing it back up through a prop
+    callback in a useEffect. See
+    https://react.dev/learn/you-might-not-need-an-effect#notifying-parent-components-about-state-changes
+
+    src/components/ExaminationEngine.tsx:138
+
+    src/components/GradeEntryTable.tsx:84
+
+  ÔÜá Performance: Full Framer Motion import ├ù27
+    Learn more: https://react.doctor/docs/rules/react-doctor/use-lazy-motion
+    Importing "motion" ships about 30 kb of extra code and
+    slows page load. Use "m" with LazyMotion instead.
+    ÔåÆ Use `import { LazyMotion, m } from "framer-motion"` with
+    `domAnimation` features. Saves about 30kb.
+
+    src/components/GPAWidget.tsx:2
+
+    src/components/EventMonitoringDashboard.tsx:21
+
+    src/components/LandingPage.tsx:3
+
+    src/components/ReportingCenter.tsx:27
+
+    src/components/Login.tsx:2
+
+    src/components/GpaProjectionModule.tsx:13
+
+    src/components/VerificationDashboard.tsx:41
+
+    src/components/StudentCalendar.tsx:2
+
+    src/components/Dashboard.tsx:53
+
+    src/components/NotificationCenter.tsx:27
+
+    src/components/GradeHistoryModal.tsx:2
+
+    src/components/CampusDashboard.tsx:18
+
+    src/components/CompletionModule.tsx:27
+
+    src/components/Verify.tsx:3
+
+    src/components/AdmissionsDashboard.tsx:9
+
+    src/components/GradesConsole.tsx:2
+
+    src/components/AdminOperationsDashboard.tsx:2
+
+    src/components/GraduationTracker.tsx:3
+
+    src/App.tsx:8
+
+    src/components/BulkUpload.tsx:2
+
+    src/components/Onboarding.tsx:2
+
+    src/components/RecommendationCard.tsx:3
+
+    src/components/FacultyCompliance.tsx:19
+
+    src/components/AcademicSessionEngine.tsx:23
+
+    src/components/UxTelemetrySuite.tsx:32
+
+    src/components/GradeEntryTable.tsx:2
+
+    src/components/AcademicPlanner.tsx:19
+
+  ÔÜá Accessibility: Interaction on static element ├ù14
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-static-element-interactions
+    Screen reader users can't tell this click handler is
+    interactive because it has no `role`, so add a `role` or
+    use a button or link.
+    ÔåÆ Give clickable static elements a `role`, or use a button
+    or link.
+
+    src/components/EventMonitoringDashboard.tsx:427
+
+    src/components/LandingPage.tsx:53
+
+    src/components/StudentCalendar.tsx:517
+
+    src/components/Dashboard.tsx:2280
+
+    src/components/Dashboard.tsx:2360
+
+    src/components/Dashboard.tsx:2390
+
+    src/components/Dashboard.tsx:3277
+
+    src/components/Dashboard.tsx:5784
+
+    src/components/Dashboard.tsx:8045
+
+    src/components/NotificationCenter.tsx:504
+
+    src/components/NotificationCenter.tsx:694
+
+    src/components/CompletionModule.tsx:890
+
+    src/components/UxTelemetrySuite.tsx:1035
+
+    src/components/GradeEntryTable.tsx:334
+
+  ÔÜá Performance: Array lookup inside a loop ├ù3
+    Learn more: https://react.doctor/docs/rules/react-doctor/js-set-map-lookups
+    This scales poorly because `array.includes()` inside a loop
+    scans the whole list every time. Use a Set for
+    constant-time lookups.
+    ÔåÆ Use a `Set` or `Map` when you check for the same items
+    over and over. `Array.includes`/`find` scans the whole list
+    each time
+
+    src/lib/storage.ts:51
+
+    src/db/index.ts:161
+
+    src/db/index.ts:191
+
+  ÔÜá Maintainability: deslop/unused-file
+    Unused file is not reachable from any entry point, so it
+    adds maintenance surface without shipping any code.
+    ÔåÆ Delete the file if it is truly unreachable, or import it
+    from an entry point.
+
+    server/test-attendance-analytics.ts
+
+  Ô£û Bugs: State synced to a prop inside an effect ├ù6
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-adjust-state-on-prop-change
+    This effect adjusts state after a prop changes, so users
+    briefly see the stale value.
+    ÔåÆ Adjust the state inline during render with a `prev`-prop
+    comparison (`if (prop !== prevProp) { setPrevProp(prop);
+    setX(...); }`), or refactor to remove the duplicated state.
+    Routing the adjustment through a useEffect forces an extra
+    render with a stale UI between the two commits. See
+    https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+
+    src/components/Dashboard.tsx:1288
+    ÔöîÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÉ
+    Ôöé   1287 |     if (activeTab === "attendance" && (user.role =[0mÔÇª Ôöé
+    Ôöé > 1288 |       setCourseRosterLoading(true);                 Ôöé
+    Ôöé        |       ^                                             Ôöé
+    Ôöé   1289 |       api.get(`/attendance/course/${selectedCourse[0mÔÇª Ôöé
+    ÔööÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÿ
+
+    src/components/Dashboard.tsx:7997
+    ÔöîÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÉ
+    Ôöé   7996 |     if (isExpanded && dbId) {                       Ôöé
+    Ôöé > 7997 |       setLoadingFinance(true);                      Ôöé
+    Ôöé        |       ^                                             Ôöé
+    Ôöé   7998 |       api.get(`/students/${dbId}/finance`)          Ôöé
+    ÔööÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÿ
+
+    src/components/UxTelemetrySuite.tsx:291
+    ÔöîÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÉ
+    Ôöé   290 |       // SUCCESS! Auto completion triggered          Ôöé
+    Ôöé > 291 |       handleTriggerCompleteSession("AUTOMATIC");     Ôöé
+    Ôöé       |       ^                                              Ôöé
+    Ôöé   292 |     }                                                Ôöé
+    ÔööÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÿ
+
+    src/components/AttendanceAnalyticsV1.tsx:69-73
+    ÔöîÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÉ
+    Ôöé   68 |     if (user.role === "student") {                    Ôöé
+    Ôöé > 69 |       setActiveSubTab("student");                     Ôöé
+    Ôöé > 70 |     } else if (user.role === "faculty") {             Ôöé
+    Ôöé > 71 |       setActiveSubTab("faculty");                     Ôöé
+    Ôöé > 72 |     } else {                                          Ôöé
+    Ôöé > 73 |       setActiveSubTab("admin");                       Ôöé
+    Ôöé   74 |     }                                                 Ôöé
+    ÔööÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÿ
+
+  ÔÜá Accessibility: Text is too small ├ù16
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-tiny-text
+    Your users strain to read 9px text, so use at least 12px
+    for body text, & 16px is best.
+    ÔåÆ Use at least 12px for body text, and 16px is best. Small
+    text is hard to read, especially on phones.
+
+    src/components/Dashboard.tsx:5057-5058
+
+    src/components/Dashboard.tsx:5855-5856
+
+    src/components/Dashboard.tsx:5882-5883
+
+    src/components/GradeAnalytics.tsx:103
+
+    src/components/GradeAnalytics.tsx:109
+
+    src/components/PerformanceChart.tsx:51
+
+    src/components/PerformanceChart.tsx:58
+
+    src/components/AttendanceAnalyticsV1.tsx:391-392
+
+    src/components/AttendanceAnalyticsV1.tsx:573-574
+
+    src/components/AttendanceAnalyticsV1.tsx:663-664
+
+  ÔÜá Bugs: Button missing explicit type ├ù269
+    Learn more: https://react.doctor/docs/rules/react-doctor/button-has-type
+    Your users can submit the form by accident because a
+    `<button>` with no `type` defaults to submit.
+    ÔåÆ Set an explicit button `type` so plain buttons do not
+    submit forms by accident: `type="button"`, `"submit"`, or
+    `"reset"`.
+
+    src/components/EventMonitoringDashboard.tsx:162
+
+    src/components/EventMonitoringDashboard.tsx:173
+
+    src/components/EventMonitoringDashboard.tsx:183
+
+    src/components/EventMonitoringDashboard.tsx:271
+
+    src/components/EventMonitoringDashboard.tsx:293
+
+    src/components/EventMonitoringDashboard.tsx:315
+
+    src/components/EventMonitoringDashboard.tsx:337
+
+    src/components/EventMonitoringDashboard.tsx:358
+
+    src/components/EventMonitoringDashboard.tsx:369
+
+    src/components/EventMonitoringDashboard.tsx:380
+
+    src/components/EventMonitoringDashboard.tsx:392
+
+    src/components/LandingPage.tsx:79
+
+    src/components/LandingPage.tsx:108
+
+    src/components/LandingPage.tsx:130
+
+    src/components/LandingPage.tsx:508
+
+    src/components/LandingPage.tsx:524
+
+    src/components/LandingPage.tsx:540
+
+    src/components/ReportingCenter.tsx:292
+
+    src/components/ReportingCenter.tsx:349
+
+    src/components/ReportingCenter.tsx:412
+
+    src/components/ReportingCenter.tsx:478
+
+    src/components/ReportingCenter.tsx:493
+
+    src/components/ReportingCenter.tsx:929
+
+    src/components/ReportingCenter.tsx:939
+
+    src/components/Login.tsx:435
+
+    src/components/Login.tsx:444
+
+    src/components/GpaProjectionModule.tsx:500
+
+    src/components/VerificationDashboard.tsx:231
+
+    src/components/VerificationDashboard.tsx:316
+
+    src/components/VerificationDashboard.tsx:323
+
+    src/components/VerificationDashboard.tsx:330
+
+    src/components/VerificationDashboard.tsx:476
+
+    src/components/VerificationDashboard.tsx:487
+
+    src/components/VerificationDashboard.tsx:717
+
+    src/components/VerificationDashboard.tsx:723
+
+    src/components/VerificationDashboard.tsx:765
+
+    src/components/VerificationDashboard.tsx:771
+
+    src/components/StudentCalendar.tsx:318
+
+    src/components/StudentCalendar.tsx:329
+
+    src/components/StudentCalendar.tsx:341
+
+    src/components/StudentCalendar.tsx:353
+
+    src/components/StudentCalendar.tsx:383
+
+    src/components/StudentCalendar.tsx:392
+
+    src/components/StudentCalendar.tsx:443
+
+    src/components/StudentCalendar.tsx:498
+
+    src/components/StudentCalendar.tsx:578
+
+    src/components/StudentCalendar.tsx:614
+
+    src/components/StudentCalendar.tsx:625
+
+    src/components/Dashboard.tsx:1665
+
+    src/components/Dashboard.tsx:1672
+
+    src/components/Dashboard.tsx:1972
+
+    src/components/Dashboard.tsx:1990
+
+    src/components/Dashboard.tsx:2078
+
+    src/components/Dashboard.tsx:2102
+
+    src/components/Dashboard.tsx:2297
+
+    src/components/Dashboard.tsx:2308
+
+    src/components/Dashboard.tsx:2324
+
+    src/components/Dashboard.tsx:2346
+
+    src/components/Dashboard.tsx:2453
+
+    src/components/Dashboard.tsx:2467
+
+    src/components/Dashboard.tsx:2494
+
+    src/components/Dashboard.tsx:2505
+
+    src/components/Dashboard.tsx:2516
+
+    src/components/Dashboard.tsx:2528
+
+    src/components/Dashboard.tsx:2540
+
+    src/components/Dashboard.tsx:2551
+
+    src/components/Dashboard.tsx:2563
+
+    src/components/Dashboard.tsx:2582
+
+    src/components/Dashboard.tsx:2595
+
+    src/components/Dashboard.tsx:2608
+
+    src/components/Dashboard.tsx:2621
+
+    src/components/Dashboard.tsx:2634
+
+    src/components/Dashboard.tsx:2647
+
+    src/components/Dashboard.tsx:2666
+
+    src/components/Dashboard.tsx:2679
+
+    src/components/Dashboard.tsx:2692
+
+    src/components/Dashboard.tsx:2711
+
+    src/components/Dashboard.tsx:2724
+
+    src/components/Dashboard.tsx:2737
+
+    src/components/Dashboard.tsx:2750
+
+    src/components/Dashboard.tsx:2762
+
+    src/components/Dashboard.tsx:2821
+
+    src/components/Dashboard.tsx:2889
+
+    src/components/Dashboard.tsx:3029
+
+    src/components/Dashboard.tsx:3117
+
+    src/components/Dashboard.tsx:3169
+
+    src/components/Dashboard.tsx:3188
+
+    src/components/Dashboard.tsx:3326
+
+    src/components/Dashboard.tsx:3361
+
+    src/components/Dashboard.tsx:3386
+
+    src/components/Dashboard.tsx:3393
+
+    src/components/Dashboard.tsx:3428
+
+    src/components/Dashboard.tsx:3460
+
+    src/components/Dashboard.tsx:3485
+
+    src/components/Dashboard.tsx:3533
+
+    src/components/Dashboard.tsx:3543
+
+    src/components/Dashboard.tsx:3584
+
+    src/components/Dashboard.tsx:3591
+
+    src/components/Dashboard.tsx:3655
+
+    src/components/Dashboard.tsx:3753
+
+    src/components/Dashboard.tsx:3761
+
+    src/components/Dashboard.tsx:3811
+
+    src/components/Dashboard.tsx:3820
+
+    src/components/Dashboard.tsx:3875
+
+    src/components/Dashboard.tsx:3914
+
+    src/components/Dashboard.tsx:3968
+
+    src/components/Dashboard.tsx:3974
+
+    src/components/Dashboard.tsx:4052
+
+    src/components/Dashboard.tsx:4082
+
+    src/components/Dashboard.tsx:4098
+
+    src/components/Dashboard.tsx:4116
+
+    src/components/Dashboard.tsx:4195
+
+    src/components/Dashboard.tsx:4205
+
+    src/components/Dashboard.tsx:4213
+
+    src/components/Dashboard.tsx:4222
+
+    src/components/Dashboard.tsx:4249
+
+    src/components/Dashboard.tsx:4258
+
+    src/components/Dashboard.tsx:4437
+
+    src/components/Dashboard.tsx:4577
+
+    src/components/Dashboard.tsx:4651
+
+    src/components/Dashboard.tsx:4864
+
+    src/components/Dashboard.tsx:4875
+
+    src/components/Dashboard.tsx:4895
+
+    src/components/Dashboard.tsx:4906
+
+    src/components/Dashboard.tsx:4917
+
+    src/components/Dashboard.tsx:4928
+
+    src/components/Dashboard.tsx:6071
+
+    src/components/Dashboard.tsx:6527
+
+    src/components/Dashboard.tsx:6580
+
+    src/components/Dashboard.tsx:6598
+
+    src/components/Dashboard.tsx:6657
+
+    src/components/Dashboard.tsx:7354
+
+    src/components/Dashboard.tsx:7549
+
+    src/components/Dashboard.tsx:7584
+
+    src/components/Dashboard.tsx:7671
+
+    src/components/Dashboard.tsx:7722
+
+    src/components/Dashboard.tsx:8144
+
+    src/components/Dashboard.tsx:8164
+
+    src/components/Dashboard.tsx:8171
+
+    src/components/RevenueChart.tsx:59
+
+    src/components/RevenueChart.tsx:69
+
+    src/components/NotificationCenter.tsx:308
+
+    src/components/NotificationCenter.tsx:318
+
+    src/components/NotificationCenter.tsx:330
+
+    src/components/NotificationCenter.tsx:342
+
+    src/components/NotificationCenter.tsx:377
+
+    src/components/NotificationCenter.tsx:397
+
+    src/components/NotificationCenter.tsx:416
+
+    src/components/NotificationCenter.tsx:424
+
+    src/components/NotificationCenter.tsx:553
+
+    src/components/NotificationCenter.tsx:865
+
+    src/components/NotificationCenter.tsx:877
+
+    src/components/GradeHistoryModal.tsx:76
+
+    src/components/CampusDashboard.tsx:387
+
+    src/components/CampusDashboard.tsx:398
+
+    src/components/CampusDashboard.tsx:408
+
+    src/components/CampusDashboard.tsx:429
+
+    src/components/CampusDashboard.tsx:509
+
+    src/components/CampusDashboard.tsx:527
+
+    src/components/CampusDashboard.tsx:867
+
+    src/components/CampusDashboard.tsx:950
+
+    src/components/CompletionModule.tsx:339
+
+    src/components/CompletionModule.tsx:349
+
+    src/components/CompletionModule.tsx:362
+
+    src/components/CompletionModule.tsx:372
+
+    src/components/CompletionModule.tsx:602
+
+    src/components/CompletionModule.tsx:664
+
+    src/components/CompletionModule.tsx:1031
+
+    src/components/CompletionModule.tsx:1040
+
+    src/components/CompletionModule.tsx:1051
+
+    src/components/CompletionModule.tsx:1060
+
+    src/components/CompletionModule.tsx:1099
+
+    src/components/CompletionModule.tsx:1107
+
+    src/components/CompletionModule.tsx:1165
+
+    src/components/CompletionModule.tsx:1171
+
+    src/components/Verify.tsx:300
+
+    src/components/Verify.tsx:307
+
+    src/components/Verify.tsx:314
+
+    src/components/Verify.tsx:321
+
+    src/components/Verify.tsx:497
+
+    src/components/Verify.tsx:668
+
+    src/components/RiskAnalytics.tsx:193
+
+    src/components/RiskAnalytics.tsx:211
+
+    src/components/AuditDashboard.tsx:139
+
+    src/components/FinanceDashboard.tsx:206
+
+    src/components/RiskTable.tsx:179
+
+    src/components/AdmissionsDashboard.tsx:221
+
+    src/components/AdmissionsDashboard.tsx:324
+
+    src/components/AdmissionsDashboard.tsx:365
+
+    src/components/AdmissionsDashboard.tsx:464
+
+    src/components/AdmissionsDashboard.tsx:473
+
+    src/components/AdmissionsDashboard.tsx:482
+
+    src/components/AdmissionsDashboard.tsx:526
+
+    src/components/AdmissionsDashboard.tsx:533
+
+    src/components/GradesConsole.tsx:165
+
+    src/components/GradesConsole.tsx:177
+
+    src/components/GradesConsole.tsx:187
+
+    src/components/GradesConsole.tsx:281
+
+    src/components/GradesConsole.tsx:291
+
+    src/components/ExaminationEngine.tsx:296
+
+    src/components/ExaminationEngine.tsx:303
+
+    src/components/ExaminationEngine.tsx:334
+
+    src/components/ExaminationEngine.tsx:349
+
+    src/components/ExaminationEngine.tsx:364
+
+    src/components/ExaminationEngine.tsx:379
+
+    src/components/ExaminationEngine.tsx:396
+
+    src/components/ExaminationEngine.tsx:411
+
+    src/components/ExaminationEngine.tsx:426
+
+    src/components/ExaminationEngine.tsx:441
+
+    src/components/ExaminationEngine.tsx:584
+
+    src/components/ExaminationEngine.tsx:706
+
+    src/components/ExaminationEngine.tsx:954
+
+    src/components/ExaminationEngine.tsx:1078
+
+    src/components/ExaminationEngine.tsx:1170
+
+    src/components/ExaminationEngine.tsx:1178
+
+    src/components/ExaminationEngine.tsx:1251
+
+    src/components/AdminOperationsDashboard.tsx:274
+
+    src/components/AdminOperationsDashboard.tsx:293
+
+    src/components/AdminOperationsDashboard.tsx:300
+
+    src/components/AdminOperationsDashboard.tsx:307
+
+    src/components/AdminOperationsDashboard.tsx:314
+
+    src/components/AdminOperationsDashboard.tsx:572
+
+    src/components/AdminOperationsDashboard.tsx:633
+
+    src/components/AdminOperationsDashboard.tsx:663
+
+    src/components/AdminOperationsDashboard.tsx:698
+
+    src/components/AdminOperationsDashboard.tsx:709
+
+    src/components/AdminOperationsDashboard.tsx:835
+
+    src/components/AuditFilters.tsx:102
+
+    src/components/BulkUpload.tsx:149
+
+    src/components/BulkUpload.tsx:187
+
+    src/components/BulkUpload.tsx:269
+
+    src/components/Onboarding.tsx:244
+
+    src/components/Onboarding.tsx:285
+
+    src/components/Onboarding.tsx:342
+
+    src/components/Onboarding.tsx:383
+
+    src/components/FeeDefaulterTable.tsx:220
+
+    src/components/FeeDefaulterTable.tsx:229
+
+    src/components/FeeDefaulterTable.tsx:238
+
+    src/components/FacultyCompliance.tsx:403
+
+    src/components/FacultyCompliance.tsx:427
+
+    src/components/FacultyCompliance.tsx:451
+
+    src/components/FacultyCompliance.tsx:503
+
+    src/components/FacultyCompliance.tsx:585
+
+    src/components/FacultyCompliance.tsx:606
+
+    src/components/AuditTable.tsx:198
+
+    src/components/UxTelemetrySuite.tsx:471
+
+    src/components/UxTelemetrySuite.tsx:478
+
+    src/components/UxTelemetrySuite.tsx:490
+
+    src/components/UxTelemetrySuite.tsx:497
+
+    src/components/UxTelemetrySuite.tsx:574
+
+    src/components/UxTelemetrySuite.tsx:590
+
+    src/components/UxTelemetrySuite.tsx:603
+
+    src/components/UxTelemetrySuite.tsx:741
+
+    src/components/UxTelemetrySuite.tsx:781
+
+    src/components/ParentPortal.tsx:211
+
+    src/components/ParentPortal.tsx:282
+
+    src/components/ParentPortal.tsx:347
+
+    src/components/AttendanceAnalyticsV1.tsx:163
+
+    src/components/AttendanceAnalyticsV1.tsx:191
+
+    src/components/AttendanceAnalyticsV1.tsx:197
+
+    src/components/AttendanceAnalyticsV1.tsx:203
+
+    src/components/AttendanceAnalyticsV1.tsx:210
+
+    src/components/AttendanceAnalyticsV1.tsx:733
+
+    src/components/ErrorBoundary.tsx:111
+
+    src/components/ErrorBoundary.tsx:130
+
+    src/components/ErrorBoundary.tsx:156
+
+    src/components/AcademicPlanner.tsx:109
+
+    src/components/AcademicPlanner.tsx:142
+
+    src/components/AcademicPlanner.tsx:477
+
+  ÔÜá Performance: State only used in handlers ├ù14
+    Learn more: https://react.doctor/docs/rules/react-doctor/rerender-state-only-in-handlers
+    Each update to "newDesc" redraws your component for nothing
+    because this useState is set but never shown on screen.
+    ÔåÆ Use useRef instead of useState when the value is only set
+    and never shown on screen. `ref.current = ...` updates it
+    without redrawing the component.
+
+    src/components/StudentCalendar.tsx:176
+
+    src/components/Dashboard.tsx:161-163
+
+    src/components/Dashboard.tsx:221
+
+    src/components/Dashboard.tsx:278
+
+    src/components/CompletionModule.tsx:54
+
+    src/components/CompletionModule.tsx:63
+
+    src/components/CompletionModule.tsx:69
+
+    src/components/Verify.tsx:56
+
+    src/components/RiskAnalytics.tsx:40
+
+    src/components/ExaminationEngine.tsx:39
+
+    src/components/ExaminationEngine.tsx:82
+
+    src/components/ExaminationEngine.tsx:89
+
+  ÔÜá Bugs: Event logic handled in an effect ├ù22
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-event-handler
+    Faking an event handler with state plus a useEffect costs
+    an extra render & runs late.
+    ÔåÆ Run the side effect in the event handler that triggers
+    it, instead of watching its state from a useEffect. See
+    https://react.dev/learn/you-might-not-need-an-effect#sharing-logic-between-event-handlers
+
+    src/components/Login.tsx:60
+
+    src/components/Dashboard.tsx:115
+
+    src/components/Dashboard.tsx:268
+
+    src/components/Dashboard.tsx:904
+
+    src/components/Dashboard.tsx:1287
+
+    src/components/Dashboard.tsx:1310
+
+    src/components/Dashboard.tsx:7996
+
+    src/components/FinanceDashboard.tsx:115
+
+    src/components/Onboarding.tsx:49
+
+    src/components/UxTelemetrySuite.tsx:283
+
+    src/components/UxTelemetrySuite.tsx:287
+
+    src/components/ParentPortal.tsx:89
+
+    src/components/ParentPortal.tsx:98
+
+    src/components/ParentPortal.tsx:104
+
+  ÔÜá Bugs: State updates chained through effects ├ù4
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-chain-state-updates
+    Chaining state updates triggers an extra render each step.
+    ÔåÆ Set all the related state together in the event handler
+    that starts it, instead of having one useEffect react to a
+    state change and set more state. See
+    https://react.dev/learn/you-might-not-need-an-effect#chains-of-computations
+
+    src/components/Dashboard.tsx:905
+
+    src/components/Dashboard.tsx:1288
+
+    src/components/ParentPortal.tsx:92
+
+    src/components/AttendanceAnalyticsV1.tsx:123
+
+  ÔÜá Accessibility: Click handler missing keyboard handler ├ù14
+    Learn more: https://react.doctor/docs/rules/react-doctor/click-events-have-key-events
+    Keyboard users can't trigger this click handler because
+    there's no keyboard one, so add `onKeyUp`, `onKeyDown`, or
+    `onKeyPress`.
+    ÔåÆ Pair `onClick` with a key handler so keyboard users can
+    trigger it.
+
+    src/components/EventMonitoringDashboard.tsx:427
+
+    src/components/LandingPage.tsx:53
+
+    src/components/StudentCalendar.tsx:517
+
+    src/components/Dashboard.tsx:2280
+
+    src/components/Dashboard.tsx:2360
+
+    src/components/Dashboard.tsx:2390
+
+    src/components/Dashboard.tsx:3277
+
+    src/components/Dashboard.tsx:5784
+
+    src/components/Dashboard.tsx:8045
+
+    src/components/NotificationCenter.tsx:504
+
+    src/components/NotificationCenter.tsx:694
+
+    src/components/CompletionModule.tsx:890
+
+    src/components/UxTelemetrySuite.tsx:1035
+
+    src/components/GradeEntryTable.tsx:334
+
+  ÔÜá Bugs: State initialized from a mount effect ├ù9
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-initialize-state
+    Your users see an extra render with empty "applicantName"
+    because a useEffect sets its starting value.
+    ÔåÆ Pass the initial value directly to useState() instead of
+    setting it from a mount-only useEffect. For SSR hydration,
+    prefer useSyncExternalStore().
+
+    src/components/Login.tsx:47-50
+
+    src/App.tsx:149-152
+
+    src/components/Onboarding.tsx:37-39
+
+  ÔÜá Performance: Empty default prop breaks memo ├ù7
+    Learn more: https://react.doctor/docs/rules/react-doctor/rerender-memo-with-default-value
+    This keeps redrawing children that compare props because
+    default prop value [] makes a brand new array every render,
+    so move it to a constant at the top of the file
+    ÔåÆ Move it to the top of the file: `const EMPTY_ITEMS:
+    Item[] = []`, then use that as the default value
+
+    src/components/GpaProjectionModule.tsx:43
+
+    src/components/StudentCalendar.tsx:42
+
+    src/components/ForecastChart.tsx:47-49
+
+    src/components/RecommendationCard.tsx:23-24
+
+  ÔÜá Performance: Repeated localStorage reads ├ù3
+    Learn more: https://react.doctor/docs/rules/react-doctor/js-cache-storage
+    This is slow because
+    localStorage.getItem("uni-erp-admin-approvals") runs
+    several times & re-parses the data each call, so read it
+    once & reuse the value
+    ÔåÆ Read `localStorage`/`sessionStorage` once and reuse the
+    value. Every read has to parse the data again, which is slow
+
+    src/components/Dashboard.tsx:708
+
+    src/components/Dashboard.tsx:1111
+
+    src/components/Dashboard.tsx:3573
+
+  ÔÜá Maintainability: Static value rebuilt every render ├ù8
+    Learn more: https://react.doctor/docs/rules/react-doctor/prefer-module-scope-static-value
+    `reportTypes` inside `ReportingCenter` uses no local state
+    but is rebuilt every render, so it looks new each time &
+    breaks memoized children. Move it to the top of the file,
+    outside the component.
+    ÔåÆ Move the value above the component, at the top of the
+    file. It doesn't use local state, so rebuilding it each
+    update is wasted and makes it look new every time.
+
+    src/components/ReportingCenter.tsx:97
+
+    src/components/GpaProjectionModule.tsx:45
+
+    src/components/GpaProjectionModule.tsx:51
+
+    src/components/VerificationDashboard.tsx:208
+
+    src/components/StudentCalendar.tsx:212
+
+    src/components/RiskCard.tsx:24
+
+    src/components/Onboarding.tsx:103
+
+    src/components/RiskBadge.tsx:8
+
+  ÔÜá Maintainability: deslop/unused-export ├ù14
+    Unused export: `getAiInstance` is exported but no module
+    imports it, so it expands the public surface and can
+    mislead callers about supported API.
+    ÔåÆ Drop the `export` keyword (or remove the declaration) if
+    no other module uses this symbol.
+
+    server/modules/ai/ai.service.ts:9
+
+    src/db/index.ts:268
+
+    src/lib/eventBusSubscribers.ts:808
+
+    src/lib/eventBusSubscribers.ts:885
+
+    src/lib/eventBusSubscribers.ts:914
+
+    src/lib/eventBusSubscribers.ts:1050
+
+    src/lib/eventBusSubscribers.ts:1066
+
+    src/lib/eventBusSubscribers.ts:1082
+
+    src/lib/eventBusSubscribers.ts:1098
+
+    src/lib/eventBusSubscribers.ts:1114
+
+    src/lib/eventBusSubscribers.ts:1130
+
+    src/lib/idempotency.ts:4
+
+    src/lib/notificationService.ts:41
+
+    src/lib/notificationService.ts:127
+
+  ÔÜá Bugs: Data passed to parent via effect ├ù5
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-pass-data-to-parent
+    Handing data back to a parent from a useEffect costs your
+    users an extra render.
+    ÔåÆ Fetch the data in the parent and pass it down as a prop
+    (or return it from the hook), instead of handing it back up
+    through a prop callback in a useEffect. See
+    https://react.dev/learn/you-might-not-need-an-effect#passing-data-to-the-parent
+
+    src/components/CampusDashboard.tsx:141
+
+    src/components/GradesConsole.tsx:59
+
+    src/components/ExaminationEngine.tsx:138
+
+    src/components/GradeEntryTable.tsx:84
+
+    src/components/AttendanceAnalyticsV1.tsx:123
+
+  ÔÜá Accessibility: Gray text on colored background ├ù6
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-gray-on-colored-background
+    Your users see washed-out gray text (text-slate-700) on a
+    colored background (bg-red-50), so use white or a darker
+    shade of the background color.
+    ÔåÆ Use white or near-white text, or a darker shade of the
+    background color. Gray text on colored backgrounds looks
+    washed out.
+
+    src/components/LandingPage.tsx:587
+
+    src/components/VerificationDashboard.tsx:476
+
+    src/components/VerificationDashboard.tsx:487
+
+    src/components/Dashboard.tsx:3169
+
+    src/App.tsx:196
+
+    src/components/BulkUpload.tsx:187
+
+  ÔÜá Accessibility: Autofocus on an element
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-autofocus
+    `autoFocus` moves focus on load, which can disrupt screen
+    reader and keyboard users. Remove it and let users choose
+    where to focus.
+    ÔåÆ Do not use `autoFocus`. It disorients users on load.
+
+    src/components/Dashboard.tsx:1956
+
+  ÔÜá Accessibility: Redundant ARIA role
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-redundant-roles
+    Screen reader users gain nothing from this `role` because
+    `<ul>` already acts as a `list`, so remove it.
+    ÔåÆ Remove redundant `role` attributes so assistive tech
+    reads the element's native semantics without extra noise.
+
+    src/components/ActivityTimeline.tsx:97
+
+  ÔÜá Maintainability: Pure function rebuilt every render ├ù16
+    Learn more: https://react.doctor/docs/rules/react-doctor/prefer-module-scope-pure-function
+    `getClassification` inside `GPAWidget` uses no local state
+    but is rebuilt on every render, so it wastes work & breaks
+    memoized children. Move it to the top of the file, outside
+    the component.
+    ÔåÆ Move the function above the component, at the top of the
+    file. It doesn't use local state, so rebuilding it each
+    update is wasted work.
+
+    src/components/GPAWidget.tsx:26
+
+    src/components/StudentCalendar.tsx:275
+
+    src/components/Dashboard.tsx:165
+
+    src/components/Dashboard.tsx:1034
+
+    src/components/Dashboard.tsx:1618
+
+    src/components/RevenueChart.tsx:41
+
+    src/components/NotificationCenter.tsx:220
+
+    src/components/RiskAnalytics.tsx:91
+
+    src/components/ActivityTimeline.tsx:11
+
+    src/components/ActivityTimeline.tsx:61
+
+    src/components/ActivityTimeline.tsx:69
+
+    src/components/AdminOperationsDashboard.tsx:246
+
+    src/components/AuditTable.tsx:32
+
+    src/components/AuditTable.tsx:69
+
+    src/components/AuditTable.tsx:78
+
+    src/components/UxTelemetrySuite.tsx:422
+
+  ÔÜá Maintainability: Large component is hard to read and change ├ù27
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-giant-component
+    Component "EventMonitoringDashboard" is 538 lines long,
+    which is hard to read & change. Split it into a few smaller
+    components.
+    ÔåÆ Pull each section into its own component so the parent is
+    easier to read, test, and change.
+
+    src/components/EventMonitoringDashboard.tsx:50
+
+    src/components/LandingPage.tsx:32
+
+    src/components/ReportingCenter.tsx:50
+
+    src/components/Login.tsx:11
+
+    src/components/GpaProjectionModule.tsx:43
+
+    src/components/VerificationDashboard.tsx:49
+
+    src/components/StudentCalendar.tsx:42
+
+    src/components/Dashboard.tsx:107
+
+    src/components/Dashboard.tsx:7990
+
+    src/components/NotificationCenter.tsx:50
+
+    src/components/CampusDashboard.tsx:60
+
+    src/components/CompletionModule.tsx:41
+
+    src/components/Verify.tsx:29
+
+    src/components/RiskAnalytics.tsx:35
+
+    src/components/FinanceDashboard.tsx:36
+
+    src/components/AdmissionsDashboard.tsx:32
+
+    src/components/GradesConsole.tsx:36
+
+    src/components/ExaminationEngine.tsx:36
+
+    src/components/AdminOperationsDashboard.tsx:101
+
+    src/components/Onboarding.tsx:20
+
+    src/components/FacultyCompliance.tsx:50
+
+    src/components/AcademicSessionEngine.tsx:61
+
+    src/components/UxTelemetrySuite.tsx:144
+
+    src/components/GradeEntryTable.tsx:33
+
+    src/components/ParentPortal.tsx:49
+
+    src/components/AttendanceAnalyticsV1.tsx:48
+
+    src/components/AcademicPlanner.tsx:31
+
+  ÔÜá Maintainability: deslop/unused-dev-dependency
+    Unused devDependency: `react-doctor`
+    ÔåÆ An unused devDependency adds install time and
+    supply-chain surface without being used; remove it from
+    package.json if it is genuinely unused.
+
+  ÔÜá Performance: .map().filter(Boolean) loops twice ├ù2
+    Learn more: https://react.doctor/docs/rules/react-doctor/js-flatmap-filter
+    This loops over your list twice because
+    .map().filter(Boolean) makes two passes, so use .flatMap()
+    to change & drop items in one pass
+    ÔåÆ Use `.flatMap(item => condition ? [value] : [])` to
+    change and drop items in one pass, instead of building a
+    throwaway array in between
+
+    src/components/AuditDashboard.tsx:64-65
+
+  ÔÜá Performance: Chained array iterations ├ù26
+    Learn more: https://react.doctor/docs/rules/react-doctor/js-combine-iterations
+    This loops over your list twice because .map().filter()
+    makes two passes, so do it in one pass with .reduce() or a
+    for...of loop
+    ÔåÆ Combine `.map().filter()` style chains into one pass with
+    `.reduce()` or a `for...of` loop, so you only loop over the
+    list once
+
+    src/lib/eventBusSubscribers.ts:928
+
+    server.ts:2159
+
+    server.ts:2163
+
+    server.ts:3553
+
+    server.ts:3634
+
+    server.ts:4259
+
+    server.ts:4347
+
+    server.ts:5314
+
+    server.ts:5331
+
+    server.ts:7654
+
+    src/components/Dashboard.tsx:648
+
+    src/components/Dashboard.tsx:2937
+
+    src/components/Dashboard.tsx:2954
+
+    src/components/Dashboard.tsx:3774
+
+    src/lib/academicEngine.ts:125
+
+    src/components/CampusDashboard.tsx:745
+
+    src/components/CampusDashboard.tsx:819
+
+    src/components/CampusDashboard.tsx:908
+
+    src/components/RiskAnalytics.tsx:526
+
+    src/components/RiskAnalytics.tsx:551
+
+    src/components/ExaminationEngine.tsx:525
+
+    src/components/ExaminationEngine.tsx:908
+
+    src/components/ExaminationEngine.tsx:1057
+
+    src/components/ExaminationEngine.tsx:1218
+
+    src/components/AttendanceAnalyticsV1.tsx:506
+
+    src/components/AttendanceAnalyticsV1.tsx:865
+
+  ÔÜá Bugs: Unversioned localStorage key ├ù18
+    Learn more: https://react.doctor/docs/rules/react-doctor/client-localstorage-no-version
+    localStorage.setItem("uni-erp-ux-telemetry2",
+    JSON.stringify(...)) has no version, so changing the data
+    shape later crashes your users' saved sessions. Add one to
+    the key (e.g. "uni-erp-ux-telemetry2:v1").
+    ÔåÆ Put a version in the storage key (e.g. "myKey:v1"). If
+    you change the data shape later, old saved data can be
+    ignored instead of crashing the app.
+
+    src/components/Dashboard.tsx:438
+
+    src/components/Dashboard.tsx:533
+
+    src/components/Dashboard.tsx:585
+
+    src/components/Dashboard.tsx:590
+
+    src/components/Dashboard.tsx:613
+
+    src/components/Dashboard.tsx:656
+
+    src/components/Dashboard.tsx:700
+
+    src/components/Dashboard.tsx:770
+
+    src/components/Dashboard.tsx:786
+
+    src/components/Dashboard.tsx:804
+
+    src/components/Dashboard.tsx:5660
+
+    src/components/Dashboard.tsx:7703
+
+    src/components/Dashboard.tsx:7708
+
+    src/components/NotificationCenter.tsx:81
+
+    src/components/FacultyCompliance.tsx:191
+
+    src/components/FacultyCompliance.tsx:196
+
+    src/components/FacultyCompliance.tsx:201
+
+    src/components/UxTelemetrySuite.tsx:259
+
+  ÔÜá Bugs: Many related useState calls ├ù28
+    Learn more: https://react.doctor/docs/rules/react-doctor/prefer-useReducer
+    7 useState calls in "EventMonitoringDashboard" can each
+    trigger a separate render.
+    ÔåÆ Group related state in `useReducer` so one logical update
+    does not fan out into separate renders.
+
+    src/components/EventMonitoringDashboard.tsx:50
+
+    src/components/ReportingCenter.tsx:50
+
+    src/components/Login.tsx:11
+
+    src/components/GpaProjectionModule.tsx:43
+
+    src/components/VerificationDashboard.tsx:49
+
+    src/components/StudentCalendar.tsx:42
+
+    src/components/Dashboard.tsx:107
+
+    src/components/NotificationCenter.tsx:50
+
+    src/components/CampusDashboard.tsx:60
+
+    src/components/CompletionModule.tsx:44
+
+    src/components/Verify.tsx:29
+
+    src/components/RiskAnalytics.tsx:35
+
+    src/components/AuditDashboard.tsx:23
+
+    src/components/FinanceDashboard.tsx:36
+
+    src/components/AdmissionsDashboard.tsx:32
+
+    src/components/GradesConsole.tsx:36
+
+    src/components/ExaminationEngine.tsx:36
+
+    src/components/AdminOperationsDashboard.tsx:101
+
+    src/components/BulkUpload.tsx:11
+
+    src/components/Onboarding.tsx:20
+
+    src/components/FeeDefaulterTable.tsx:29
+
+    src/components/FacultyCompliance.tsx:50
+
+    src/components/AcademicSessionEngine.tsx:61
+
+    src/components/UxTelemetrySuite.tsx:152
+
+    src/components/GradeEntryTable.tsx:39
+
+    src/components/ParentPortal.tsx:49
+
+    src/components/AttendanceAnalyticsV1.tsx:48
+
+    src/components/AcademicPlanner.tsx:31
+
+  ÔÜá Performance: Bouncy easing animation ├ù8
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-inline-bounce-easing
+    Your users see a dated, tacky animate-bounce, so use a
+    subtle ease-out transform for a smoother finish.
+    ÔåÆ Use `cubic-bezier(0.16, 1, 0.3, 1)` (ease-out-expo) for a
+    natural finish. Real objects don't bounce.
+
+    src/components/EventMonitoringDashboard.tsx:512
+
+    src/components/Dashboard.tsx:7636-7638
+
+    src/components/Dashboard.tsx:7671
+
+    src/components/Verify.tsx:736
+
+    src/components/FinanceDashboard.tsx:218
+
+    src/components/UxTelemetrySuite.tsx:836
+
+  ÔÜá Maintainability: JSX nested too deeply ├ù14
+    Learn more: https://react.doctor/docs/rules/react-doctor/jsx-max-depth
+    This JSX is hard to read at 15 levels deep, past the limit
+    of 14.
+    ÔåÆ Pull deeply nested JSX into smaller components so it's
+    easier to read.
+
+    src/components/Dashboard.tsx:3527-3528
+
+    src/components/Dashboard.tsx:3558-3562
+
+    src/components/Dashboard.tsx:3569
+
+    src/components/Dashboard.tsx:3574
+
+    src/components/Dashboard.tsx:3734-3735
+
+    src/components/Dashboard.tsx:3793-3794
+
+    src/components/Dashboard.tsx:5473-5475
+
+  ÔÜá Performance: Animating scale from zero ├ù2
+    Learn more: https://react.doctor/docs/rules/react-doctor/no-scale-from-zero
+    This looks abrupt to your users because scale: 0 pops the
+    element in from a single point, so use scale: 0.95 with
+    opacity: 0 for a smoother entrance
+    ÔåÆ Use `initial={{ scale: 0.95, opacity: 0 }}`. Elements
+    should gently shrink and fade, not vanish into a point
+
+    src/components/Dashboard.tsx:1982
+
+    src/components/BulkUpload.tsx:254
+
+  ÔÜá Security: Request input spread without field allowlist
+    Learn more: https://react.doctor/docs/rules/react-doctor/request-body-mass-assignment
+    Request input is spread or merged into an object without a
+    field allowlist, enabling mass assignment (client-set
+    owner/role/price fields) or prototype pollution.
+    ÔåÆ Assign explicit, allowlisted fields (or validate with a
+    strict schema and no `.passthrough()`) instead of
+    spreading/merging request input. Otherwise the client can
+    set ownership, role, or price columns (mass assignment) or
+    pollute the prototype.
+
+    server.ts:11564
+
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+  All 1019 issues
+
+  Security ÔÇ║ 1 warning
+  Bugs ÔÇ║ 6 errors, 460 warnings
+  Performance ÔÇ║ 183 warnings
+  Accessibility ÔÇ║ 288 warnings
+  Maintainability ÔÇ║ 81 warnings
+
+  ÔöîÔöÇÔöÇÔöÇÔöÇÔöÇÔöÉ  34 / 100 Critical
+  Ôöé x x Ôöé  ÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæ
+  Ôöé  Ôû¢  Ôöé  React Doctor (https://react.doctor)
+  ÔööÔöÇÔöÇÔöÇÔöÇÔöÇÔöÿ
+
+  You could improve +14% by fixing the top 3 issues
+  Full diagnostics written to C:\Users\ggmad\AppData\Local\Temp\react-doctor-1d38aacf-343a-481e-afaa-737da44054f1
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+  Share: https://react.doctor/share?p=react-example&s=34&e=6&w=1013&f=58
+  Tell others how you did on socials
+
+  Docs: https://react.doctor/docs
+  Learn more about fixing issues, setting up CI/CD, and
+  configuring rules with a config file
+
+  GitHub: https://github.com/millionco/react-doctor
+  Report issues and star the repository!
+

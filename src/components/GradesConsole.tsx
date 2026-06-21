@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  GraduationCap, 
-  BookOpen, 
-  FileText, 
-  BarChart2, 
-  History, 
-  ShieldAlert, 
-  Loader2, 
+import {
+  GraduationCap,
+  BookOpen,
+  FileText,
+  BarChart2,
+  History,
+  ShieldAlert,
+  Loader2,
   Calculator,
   User,
   ExternalLink,
@@ -34,9 +34,11 @@ interface GradesConsoleProps {
 }
 
 export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, onNotify }) => {
-  const [activeSubTab, setActiveSubTab] = useState<string>("transcripts"); // transcripts, worksheet, analytics, audits
+  const [activeSubTab, setActiveSubTab] = useState<string>(
+    user.role === "student" ? "transcripts" : "worksheet"
+  ); // transcripts, worksheet, analytics, audits
   const [loading, setLoading] = useState(false);
-  
+
   // Student Specific states
   const [studentGrades, setStudentGrades] = useState<any>(null);
   const [semesterFilter, setSemesterFilter] = useState<number | "all">("all");
@@ -57,7 +59,6 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
       fetchStudentTranscripts();
     } else {
       fetchCoursesAndAudits();
-      setActiveSubTab("worksheet");
     }
   }, [user]);
 
@@ -125,22 +126,14 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
     }
   };
 
-  useEffect(() => {
-    if (activeSubTab === "analytics" && courses.length > 0 && !analyticCourseId) {
-      setAnalyticCourseId(courses[0].id.toString());
-      handleFetchAnalyticRoster(courses[0].id.toString());
-    }
-  }, [activeSubTab, courses]);
-
   // Filters transcripts
   const filteredGrades = studentGrades?.grades?.filter((g: any) => {
     return semesterFilter === "all" || g.semester === semesterFilter;
   }) || [];
 
   return (
-    <div className={`p-8 space-y-8 flex-1 overflow-y-auto leading-normal transition-colors duration-500 h-full ${
-      darkMode ? "bg-black text-white" : "bg-[#F5F5F7] text-black"
-    }`}>
+    <div className={`p-8 space-y-8 flex-1 overflow-y-auto leading-normal transition-colors duration-500 h-full ${darkMode ? "bg-black text-white" : "bg-[#F5F5F7] text-black"
+      }`}>
       {/* 1. Header Banner */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
@@ -156,9 +149,8 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
           <button
             type="button"
             onClick={() => setIsAuditModalOpen(true)}
-            className={`px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-transform hover:scale-[1.02] border ${
-              darkMode ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" : "bg-emerald-50 border-emerald-100 text-emerald-600 shadow-sm"
-            }`}
+            className={`px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-transform hover:scale-[1.02] border ${darkMode ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" : "bg-emerald-50 border-emerald-100 text-emerald-600 shadow-sm"
+              }`}
           >
             <History size={15} />
             Revision Audits ({auditLogs.length})
@@ -172,11 +164,10 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
           <>
             <button
               onClick={() => setActiveSubTab("transcripts")}
-              className={`pb-4 px-2 text-xs font-black uppercase tracking-wider border-b-2 transition-all ${
-                activeSubTab === "transcripts"
-                  ? "border-[#0071E3] text-[#0071E3]"
-                  : "border-transparent text-[#86868B] hover:text-black dark:hover:text-white"
-              }`}
+              className={`pb-4 px-2 text-xs font-black uppercase tracking-wider border-b-2 transition-all ${activeSubTab === "transcripts"
+                ? "border-[#0071E3] text-[#0071E3]"
+                : "border-transparent text-[#86868B] hover:text-black dark:hover:text-white"
+                }`}
             >
               Academic Transcripts
             </button>
@@ -185,22 +176,28 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
           <>
             <button
               onClick={() => setActiveSubTab("worksheet")}
-              className={`pb-4 px-2 text-xs font-black uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5 ${
-                activeSubTab === "worksheet"
-                  ? "border-[#0071E3] text-[#0071E3]"
-                  : "border-transparent text-[#86868B] hover:text-black dark:hover:text-white"
-              }`}
+              className={`pb-4 px-2 text-xs font-black uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5 ${activeSubTab === "worksheet"
+                ? "border-[#0071E3] text-[#0071E3]"
+                : "border-transparent text-[#86868B] hover:text-black dark:hover:text-white"
+                }`}
             >
               <FileText size={14} />
               Grading Worksheets
             </button>
             <button
-              onClick={() => setActiveSubTab("analytics")}
-              className={`pb-4 px-2 text-xs font-black uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5 ${
-                activeSubTab === "analytics"
-                  ? "border-[#0071E3] text-[#0071E3]"
-                  : "border-transparent text-[#86868B] hover:text-black dark:hover:text-white"
-              }`}
+              onClick={() => {
+                setActiveSubTab("analytics");
+
+                if (courses.length > 0 && !analyticCourseId) {
+                  const firstCourseId = courses[0].id.toString();
+                  setAnalyticCourseId(firstCourseId);
+                  handleFetchAnalyticRoster(firstCourseId);
+                }
+              }}
+              className={`pb-4 px-2 text-xs font-black uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5 ${activeSubTab === "analytics"
+                ? "border-[#0071E3] text-[#0071E3]"
+                : "border-transparent text-[#86868B] hover:text-black dark:hover:text-white"
+                }`}
             >
               <BarChart2 size={14} />
               Batch Analytics
@@ -240,16 +237,15 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                   {/* Performance chart */}
                   <div className="lg:col-span-2">
-                    <PerformanceChart 
-                      data={studentGrades.gradeTrends || []} 
-                      darkMode={darkMode} 
+                    <PerformanceChart
+                      data={studentGrades.gradeTrends || []}
+                      darkMode={darkMode}
                     />
                   </div>
 
                   {/* Semesters list summarizer cards */}
-                  <div className={`p-6 rounded-[32px] border transition-colors duration-500 flex flex-col justify-between ${
-                    darkMode ? "bg-[#1D1D1F] border-white/10" : "bg-white border-black/[0.05] shadow-sm"
-                  }`}>
+                  <div className={`p-6 rounded-[32px] border transition-colors duration-500 flex flex-col justify-between ${darkMode ? "bg-[#1D1D1F] border-white/10" : "bg-white border-black/[0.05] shadow-sm"
+                    }`}>
                     <div className="space-y-4">
                       <h3 className="font-bold text-lg tracking-tight flex items-center gap-2">
                         <BookCheck className="text-[#0071E3]" size={18} />
@@ -257,11 +253,10 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                       </h3>
                       <div className="space-y-3 max-h-[220px] overflow-y-auto pr-1">
                         {studentGrades.semesters?.map((sem: any) => (
-                          <div 
+                          <div
                             key={sem.semester}
-                            className={`p-3 rounded-xl border flex items-center justify-between text-xs font-bold ${
-                              darkMode ? "bg-white/5 border-white/5 hover:bg-white/10" : "bg-[#F5F5F7] border-black/[0.03] hover:bg-black/5"
-                            }`}
+                            className={`p-3 rounded-xl border flex items-center justify-between text-xs font-bold ${darkMode ? "bg-white/5 border-white/5 hover:bg-white/10" : "bg-[#F5F5F7] border-black/[0.03] hover:bg-black/5"
+                              }`}
                           >
                             <span>Semester {sem.semester}</span>
                             <span className="text-[#86868B]">{sem.earnedCredits} hrs • GPA {sem.gpa.toFixed(2)}</span>
@@ -273,9 +268,8 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                 </div>
 
                 {/* Final Transcripts Detailed Table */}
-                <div className={`border rounded-[32px] overflow-hidden leading-normal transition-colors duration-500 ${
-                  darkMode ? "bg-[#1D1D1F] border-white/10" : "bg-white border-black/[0.05] shadow-sm"
-                }`}>
+                <div className={`border rounded-[32px] overflow-hidden leading-normal transition-colors duration-500 ${darkMode ? "bg-[#1D1D1F] border-white/10" : "bg-white border-black/[0.05] shadow-sm"
+                  }`}>
                   <div className="px-8 py-5 border-b border-black/[0.03] dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-black/[0.01]">
                     <div>
                       <h4 className="font-bold text-lg tracking-tight">Official Academic Transcript Sheets.</h4>
@@ -286,11 +280,10 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                     <div className="flex gap-2.5 overflow-x-auto select-none">
                       <button
                         onClick={() => setSemesterFilter("all")}
-                        className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-wider transition-all ${
-                          semesterFilter === "all"
-                            ? "bg-[#0071E3] text-white"
-                            : (darkMode ? "bg-white/5 text-[#86868B]" : "bg-black/5 text-[#86868B]")
-                        }`}
+                        className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-wider transition-all ${semesterFilter === "all"
+                          ? "bg-[#0071E3] text-white"
+                          : (darkMode ? "bg-white/5 text-[#86868B]" : "bg-black/5 text-[#86868B]")
+                          }`}
                       >
                         All Sems
                       </button>
@@ -298,11 +291,10 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                         <button
                           key={sm.semester}
                           onClick={() => setSemesterFilter(sm.semester)}
-                          className={`px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all whitespace-nowrap ${
-                            semesterFilter === sm.semester
-                              ? "bg-[#0071E3] text-white"
-                              : (darkMode ? "bg-white/5 text-[#86868B]" : "bg-black/5 text-[#86868B]")
-                          }`}
+                          className={`px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all whitespace-nowrap ${semesterFilter === sm.semester
+                            ? "bg-[#0071E3] text-white"
+                            : (darkMode ? "bg-white/5 text-[#86868B]" : "bg-black/5 text-[#86868B]")
+                            }`}
                         >
                           Sem {sm.semester}
                         </button>
@@ -313,9 +305,8 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                   <div className="overflow-x-auto select-none">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className={`text-[10px] font-black uppercase tracking-widest ${
-                          darkMode ? "text-white/40 bg-white/[0.01]" : "text-[#86868B] bg-[#F5F5F7]/30"
-                        }`}>
+                        <tr className={`text-[10px] font-black uppercase tracking-widest ${darkMode ? "text-white/40 bg-white/[0.01]" : "text-[#86868B] bg-[#F5F5F7]/30"
+                          }`}>
                           <th className="px-8 py-4 border-b border-black/[0.03] dark:border-white/5">Module Code</th>
                           <th className="px-6 py-4 border-b border-black/[0.03] dark:border-white/5">Course Name</th>
                           <th className="px-6 py-4 border-b border-black/[0.03] dark:border-white/5 text-center">Semester</th>
@@ -327,11 +318,10 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                       <tbody>
                         {filteredGrades.length > 0 ? (
                           filteredGrades.map((grade: any, idx: number) => (
-                            <tr 
-                              key={grade.enrollmentId} 
-                              className={`transition-colors border-b border-black/[0.02] dark:border-white/5 ${
-                                idx % 2 !== 0 ? (darkMode ? "bg-white/[0.01]" : "bg-[#FBFBFD]") : "hover:bg-black/[0.01]"
-                              }`}
+                            <tr
+                              key={grade.enrollmentId}
+                              className={`transition-colors border-b border-black/[0.02] dark:border-white/5 ${idx % 2 !== 0 ? (darkMode ? "bg-white/[0.01]" : "bg-[#FBFBFD]") : "hover:bg-black/[0.01]"
+                                }`}
                             >
                               <td className="px-8 py-4.5 font-mono text-xs text-[#0071E3] font-bold uppercase">{grade.courseCode}</td>
                               <td className="px-6 py-4.5 font-bold">{grade.courseName}</td>
@@ -339,13 +329,12 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                               <td className="px-6 py-4.5 text-center text-xs font-mono">{grade.credits} hrs</td>
                               <td className="px-6 py-4.5">
                                 <div className="flex justify-center items-center gap-1.5">
-                                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider leading-none ${
-                                    grade.gradeStatus === "approved"
-                                      ? "bg-emerald-500/10 text-emerald-500"
-                                      : grade.gradeStatus === "submitted"
+                                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider leading-none ${grade.gradeStatus === "approved"
+                                    ? "bg-emerald-500/10 text-emerald-500"
+                                    : grade.gradeStatus === "submitted"
                                       ? "bg-blue-500/10 text-blue-500"
                                       : "bg-black/[0.05] dark:bg-white/10 text-[#86868B]"
-                                  }`}>
+                                    }`}>
                                     {grade.grade || "-"}
                                   </span>
                                 </div>
@@ -401,9 +390,8 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                 className="space-y-6"
               >
                 {/* Course selector inside Analytics tab directly */}
-                <div className={`p-6 rounded-[32px] border transition-colors duration-500 flex flex-col sm:flex-row gap-4 items-center justify-between ${
-                  darkMode ? "bg-[#1D1D1F] border-white/10" : "bg-white border-black/[0.05] shadow-sm"
-                }`}>
+                <div className={`p-6 rounded-[32px] border transition-colors duration-500 flex flex-col sm:flex-row gap-4 items-center justify-between ${darkMode ? "bg-[#1D1D1F] border-white/10" : "bg-white border-black/[0.05] shadow-sm"
+                  }`}>
                   <div className="space-y-1">
                     <h3 className="font-bold text-lg tracking-tight">Performance Analytics Roster</h3>
                     <p className="text-xs text-[#86868B]">Choose cataloged courses to audit grade dispersions and risk scores.</p>
@@ -415,9 +403,8 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                       setAnalyticCourseId(e.target.value);
                       handleFetchAnalyticRoster(e.target.value);
                     }}
-                    className={`px-4 py-2.5 rounded-2xl border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#0071E3] transition-all min-w-[220px] ${
-                      darkMode ? "bg-[#2C2C2E] border-white/10 text-white" : "bg-[#F5F5F7] border-black/[0.05]"
-                    }`}
+                    className={`px-4 py-2.5 rounded-2xl border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#0071E3] transition-all min-w-[220px] ${darkMode ? "bg-[#2C2C2E] border-white/10 text-white" : "bg-[#F5F5F7] border-black/[0.05]"
+                      }`}
                   >
                     <option value="">-- Choose Course --</option>
                     {courses.map(crs => (
@@ -436,9 +423,8 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                     darkMode={darkMode}
                   />
                 ) : (
-                  <div className={`py-24 text-center rounded-[32px] border transition-colors duration-500 ${
-                    darkMode ? "bg-[#1D1D1F] border-white/10" : "bg-white border-black/[0.05]"
-                  }`}>
+                  <div className={`py-24 text-center rounded-[32px] border transition-colors duration-500 ${darkMode ? "bg-[#1D1D1F] border-white/10" : "bg-white border-black/[0.05]"
+                    }`}>
                     <BarChart2 className="mx-auto text-gray-400 opacity-20 mb-4" size={48} />
                     <p className="text-sm font-semibold text-[#86868B] uppercase tracking-wide leading-relaxed">
                       Choose Course Selection <br /> to Access Dynamic Batch Analytics.

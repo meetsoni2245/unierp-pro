@@ -4,8 +4,8 @@ import { FinanceCard } from "./FinanceCard";
 import { RevenueChart } from "./RevenueChart";
 import { FeeDefaulterTable, DefaulterStudent } from "./FeeDefaulterTable";
 import { PaymentHistoryTable, TransactionItem } from "./PaymentHistoryTable";
-import { 
-  CreditCard, Landmark, DollarSign, Users, TrendingUp, 
+import {
+  CreditCard, Landmark, DollarSign, Users, TrendingUp,
   AlertCircle, CheckCircle, Smartphone, Mail, ShieldAlert,
   Wallet, Sparkles, RefreshCw, Layers, Calendar
 } from "lucide-react";
@@ -37,7 +37,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
   const [loading, setLoading] = useState(true);
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [paymentSuccessMsg, setPaymentSuccessMsg] = useState("");
-  
+
   // Student specific parameters
   const [studentProps, setStudentProps] = useState<{
     outstandingBalance: number;
@@ -109,7 +109,11 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
   const [txnSuccess, setTxnSuccess] = useState<string>("");
   const [txnError, setTxnError] = useState<string>("");
   const [txnLoading, setTxnLoading] = useState<boolean>(false);
-
+  /**
+   * Initial data loading effect.
+   * Loads finance state and student roster when the authenticated
+   * user context becomes available.
+   */
   useEffect(() => {
     fetchFinanceState();
     if (user.role !== "student") {
@@ -174,7 +178,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
       setPaymentSuccessMsg(`✓ ₹${amountFloat.toLocaleString()} transferred successfully! Clearing ledger recalculation triggered.`);
       setCustomPaymentAmount("");
       setCustomPaymentDesc("");
-      
+
       // Reload financial records
       await fetchFinanceState();
     } catch (err: any) {
@@ -264,9 +268,8 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
             {/* PAYMENT CONSOLE FORM */}
             <div className="lg:col-span-1 space-y-6">
               <div
-                className={`p-6 border rounded-2xl ${
-                  darkMode ? "border-white/10 bg-neutral-900" : "border-black/[0.05] bg-white"
-                }`}
+                className={`p-6 border rounded-2xl ${darkMode ? "border-white/10 bg-neutral-900" : "border-black/[0.05] bg-white"
+                  }`}
               >
                 <div className="flex items-center space-x-2 pb-4 mb-4 border-b border-black/[0.04] dark:border-white/5">
                   <Wallet size={18} className="text-indigo-500" />
@@ -335,9 +338,8 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
 
               {/* UPCOMING DEADLINES PANEL */}
               <div
-                className={`p-6 border rounded-2xl ${
-                  darkMode ? "border-white/10 bg-neutral-900" : "border-black/[0.05] bg-white"
-                }`}
+                className={`p-6 border rounded-2xl ${darkMode ? "border-white/10 bg-neutral-900" : "border-black/[0.05] bg-white"
+                  }`}
               >
                 <div className="flex items-center space-x-2 pb-3 mb-3 border-b border-black/[0.04] dark:border-white/5">
                   <Calendar size={18} className="text-amber-500" />
@@ -364,11 +366,10 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
                             ₹{(dl?.amount || 0).toLocaleString()}
                           </p>
                           <span
-                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
-                              isPaid
+                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${isPaid
                                 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400"
                                 : "bg-amber-100 text-amber-800 dark:bg-amber-500/10 dark:text-amber-400"
-                            }`}
+                              }`}
                           >
                             {isPaid ? "CLEARED" : "PENDING"}
                           </span>
@@ -442,9 +443,8 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
               {/* REVENUE HIGHLIGHTING STATS PANEL */}
               <div className="lg:col-span-1">
                 <div
-                  className={`p-6 border rounded-2xl h-full flex flex-col justify-between ${
-                    darkMode ? "border-white/10 bg-neutral-900" : "border-black/[0.05] bg-white"
-                  }`}
+                  className={`p-6 border rounded-2xl h-full flex flex-col justify-between ${darkMode ? "border-white/10 bg-neutral-900" : "border-black/[0.05] bg-white"
+                    }`}
                 >
                   <div>
                     <div className="flex items-center space-x-2 pb-4 mb-4 border-b border-black/[0.04] dark:border-white/5">
@@ -492,9 +492,8 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
 
           {/* ADMINISTRATIVE MASTER LEDGER ADJUSTMENT CONSOLE */}
           <div
-            className={`p-6 border rounded-2xl ${
-              darkMode ? "border-white/10 bg-neutral-900 text-gray-100" : "border-black/[0.05] bg-white text-gray-900"
-            }`}
+            className={`p-6 border rounded-2xl ${darkMode ? "border-white/10 bg-neutral-900 text-gray-100" : "border-black/[0.05] bg-white text-gray-900"
+              }`}
           >
             <div className="flex items-center space-x-2 pb-4 mb-4 border-b border-black/[0.04] dark:border-white/5">
               <Sparkles className="text-amber-500" size={18} />
