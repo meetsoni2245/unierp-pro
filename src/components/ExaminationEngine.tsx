@@ -1,26 +1,26 @@
 import React, { useState, useEffect } from "react";
-import { 
-  Calendar, 
-  Search, 
-  MapPin, 
-  AlertTriangle, 
-  CheckCircle2, 
-  CreditCard, 
-  Award, 
-  BookOpen, 
-  ArrowRight, 
-  Layout, 
-  QrCode, 
-  User, 
-  PlusCircle, 
-  RefreshCw, 
+import {
+  Calendar,
+  Search,
+  MapPin,
+  AlertTriangle,
+  CheckCircle2,
+  CreditCard,
+  Award,
+  BookOpen,
+  ArrowRight,
+  Layout,
+  QrCode,
+  User,
+  PlusCircle,
+  RefreshCw,
   FileCheck,
   Building,
   Sliders,
   ChevronRight
 } from "lucide-react";
-import api from "../lib/api.ts"; 
-import { cn } from "../lib/utils.ts"; 
+import api from "../lib/api.ts";
+import { cn } from "../lib/utils.ts";
 
 interface ExaminationEngineProps {
   user: {
@@ -107,17 +107,17 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
         const rosterRes = await api.get("/examinations/admin-roster");
         if (rosterRes.data) {
           setAdminRoster(rosterRes.data);
-          
+
           // Re-sync selectedExamForMarks to pull the newest results inside rosterRes.data
           if (rosterRes.data.exams && rosterRes.data.exams.length > 0) {
             const preservedId = selectedExamForMarks?.id;
-            const resyncedObj = preservedId 
-              ? rosterRes.data.exams.find((x: any) => x.id === preservedId) 
+            const resyncedObj = preservedId
+              ? rosterRes.data.exams.find((x: any) => x.id === preservedId)
               : rosterRes.data.exams[0];
             setSelectedExamForMarks(resyncedObj || rosterRes.data.exams[0]);
           }
         }
-        
+
         // Load active courses for the creation picker
         const coursesRes = await api.get("/courses");
         if (coursesRes.data && Array.isArray(coursesRes.data)) {
@@ -294,6 +294,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
         <div className="flex gap-2">
           {(user.role === "admin" || user.role === "faculty") && (
             <button
+              type="button"
               onClick={handleAxiomAutoSeed}
               className="px-4 py-2 text-[11px] font-extrabold uppercase bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl transition-all shadow-sm cursor-pointer"
             >
@@ -301,6 +302,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
             </button>
           )}
           <button
+            type="button"
             onClick={loadExamOverviewData}
             className={cn(
               "p-2 rounded-2xl border flex items-center justify-center transition-all cursor-pointer",
@@ -332,6 +334,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                 {user.role === "student" ? (
                   <>
                     <button
+                      type="button"
                       onClick={() => setActiveSubTab("schedule")}
                       className={cn(
                         "w-full text-left px-4 py-3 rounded-2xl text-xs font-black flex items-center justify-between transition-all cursor-pointer",
@@ -347,6 +350,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => setActiveSubTab("admit_card")}
                       className={cn(
                         "w-full text-left px-4 py-3 rounded-2xl text-xs font-black flex items-center justify-between transition-all cursor-pointer",
@@ -362,6 +366,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => setActiveSubTab("seating")}
                       className={cn(
                         "w-full text-left px-4 py-3 rounded-2xl text-xs font-black flex items-center justify-between transition-all cursor-pointer",
@@ -377,6 +382,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => setActiveSubTab("results")}
                       className={cn(
                         "w-full text-left px-4 py-3 rounded-2xl text-xs font-black flex items-center justify-between transition-all cursor-pointer",
@@ -394,6 +400,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                 ) : (
                   <>
                     <button
+                      type="button"
                       onClick={() => setActiveSubTab("admin_schedule")}
                       className={cn(
                         "w-full text-left px-4 py-3 rounded-2xl text-xs font-black flex items-center justify-between transition-all cursor-pointer",
@@ -409,6 +416,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => setActiveSubTab("seating_chart")}
                       className={cn(
                         "w-full text-left px-4 py-3 rounded-2xl text-xs font-black flex items-center justify-between transition-all cursor-pointer",
@@ -424,6 +432,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => setActiveSubTab("gradings")}
                       className={cn(
                         "w-full text-left px-4 py-3 rounded-2xl text-xs font-black flex items-center justify-between transition-all cursor-pointer",
@@ -439,6 +448,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => setActiveSubTab("configure")}
                       className={cn(
                         "w-full text-left px-4 py-3 rounded-2xl text-xs font-black flex items-center justify-between transition-all cursor-pointer",
@@ -463,7 +473,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                 <span className="text-[10px] font-black uppercase text-[#86868B] tracking-wider block">
                   Registrar Standing
                 </span>
-                
+
                 <div className="flex justify-between items-center bg-black/[0.01] dark:bg-white/[0.01]">
                   <span className="text-[#86868B] font-bold">Academic Roll:</span>
                   <span className="font-mono font-black">{studentStatus.rollNumber}</span>
@@ -527,8 +537,8 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                       const isBarred = ex.eligibilityStatus.startsWith("barred_");
 
                       return (
-                        <div 
-                          key={ex.id} 
+                        <div
+                          key={ex.id}
                           className={cn(
                             "p-5 rounded-2xl border transition-all flex flex-col md:flex-row justify-between items-start md:items-center gap-4",
                             getSubCardBg()
@@ -542,7 +552,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                               <span className="text-[10px] font-semibold text-[#86868B] capitalize">{ex.examType} Exam</span>
                             </div>
                             <h4 className="font-extrabold text-base tracking-tight">{ex.courseName}</h4>
-                            
+
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1.5 font-mono text-[10px] text-[#86868B] font-bold">
                               <span className="flex items-center gap-1"><Calendar size={11} /> {ex.examDate}</span>
                               <span className="flex items-center gap-1">⏱️ {ex.startTime} - {ex.endTime}</span>
@@ -582,6 +592,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                                 </div>
                               ) : (
                                 <button
+                                  type="button"
                                   onClick={() => handleRegisterExam(ex.id)}
                                   className="w-full sm:w-auto px-4 py-2 bg-[#0071E3] hover:bg-[#0071E3]/80 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5"
                                 >
@@ -622,12 +633,12 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                   </div>
                 ) : (
                   studentStatus.examsList?.filter((ex: any) => ex.registration !== null).map((ex: any) => (
-                    <div 
+                    <div
                       key={ex.id}
                       className={cn(
                         "p-8 border-2 border-dashed rounded-[32px] relative overflow-hidden space-y-6 shadow-md transition-all select-none hover:shadow-lg",
-                        darkMode 
-                          ? "bg-neutral-950 border-[#0071E3]/35 text-white" 
+                        darkMode
+                          ? "bg-neutral-950 border-[#0071E3]/35 text-white"
                           : "bg-white border-[#0071E3]/15 text-black"
                       )}
                     >
@@ -703,7 +714,8 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                           </div>
                         </div>
 
-                        <button 
+                        <button
+                          type="button"
                           onClick={() => {
                             window.print();
                           }}
@@ -951,7 +963,8 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                       <h4 className="font-black text-[11px] uppercase tracking-wider text-indigo-500">
                         Adjust Seat Assignment & Supervisor
                       </h4>
-                      <button 
+                      <button
+                        type="button"
                         onClick={() => setEditingSeating(null)}
                         className="text-[10px] font-bold uppercase text-red-500 hover:underline cursor-pointer"
                       >
@@ -961,7 +974,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                     <form onSubmit={handleUpdateSeatingPlacement} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 text-xs">
                       <div className="space-y-1">
                         <label className="text-[9px] font-black uppercase text-[#86868B] block">Hall / Room:</label>
-                        <input 
+                        <input
                           type="text"
                           required
                           value={seatingForm.hallName}
@@ -971,7 +984,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                       </div>
                       <div className="space-y-1">
                         <label className="text-[9px] font-black uppercase text-[#86868B] block">Supervising Invigilator:</label>
-                        <input 
+                        <input
                           type="text"
                           required
                           value={seatingForm.invigilatorName}
@@ -981,7 +994,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                       </div>
                       <div className="space-y-1">
                         <label className="text-[9px] font-black uppercase text-[#86868B] block">Desk Identifier Code:</label>
-                        <input 
+                        <input
                           type="text"
                           required
                           value={seatingForm.deskCode}
@@ -992,16 +1005,16 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                       <div className="space-y-1">
                         <label className="text-[9px] font-black uppercase text-[#86868B] block">Row / Col:</label>
                         <div className="flex gap-1.5">
-                          <input 
-                            type="number" 
+                          <input
+                            type="number"
                             required
                             placeholder="Row"
                             value={seatingForm.rowNumber}
                             onChange={(e) => setSeatingForm({ ...seatingForm, rowNumber: e.target.value })}
                             className={`w-full text-center font-bold py-1.5 rounded-xl border outline-none ${darkMode ? "bg-neutral-900 border-white/10 text-white" : "bg-white border-black/10"}`}
                           />
-                          <input 
-                            type="number" 
+                          <input
+                            type="number"
                             required
                             placeholder="Col"
                             value={seatingForm.columnNumber}
@@ -1011,8 +1024,8 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                         </div>
                       </div>
                       <div className="flex items-end">
-                        <button 
-                          type="submit" 
+                        <button
+                          type="submit"
                           className="w-full py-2 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider rounded-xl cursor-pointer hover:bg-indigo-700 active:scale-95 transition-all shadow-sm"
                         >
                           Save Override
@@ -1076,6 +1089,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                                 </td>
                                 <td className="py-3 px-3 text-right">
                                   <button
+                                    type="button"
                                     onClick={() => {
                                       setEditingSeating(seat || { id: -1, examId: reg.examId, studentId: reg.studentId });
                                       setSeatingForm({
@@ -1147,20 +1161,20 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                           <div className="flex flex-wrap items-center gap-2">
                             <span className={cn(
                               "px-2.5 py-1 rounded-full text-[10px] font-black uppercase",
-                              isVerified 
-                                ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" 
-                                : (isLocked 
-                                    ? "bg-amber-500/10 text-amber-500 border border-amber-500/20" 
-                                    : "bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/15")
+                              isVerified
+                                ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                                : (isLocked
+                                  ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                                  : "bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/15")
                             )}>
                               {isVerified ? "Verified & Published" : (isLocked ? "Locked & Frozen" : "Draft / Entry Open")}
                             </span>
                             <span className="text-[10px] text-[#86868B] font-bold">
-                              {isVerified 
-                                ? "Grades propagated downstream & locked under official transcripts." 
-                                : (isLocked 
-                                    ? "Faculty entries frozen. Board verification pending." 
-                                    : "Ongoing entries permitted for authorized course faculty.")}
+                              {isVerified
+                                ? "Grades propagated downstream & locked under official transcripts."
+                                : (isLocked
+                                  ? "Faculty entries frozen. Board verification pending."
+                                  : "Ongoing entries permitted for authorized course faculty.")}
                             </span>
                           </div>
                         </div>
@@ -1168,6 +1182,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                         <div className="flex gap-2 w-full md:w-auto">
                           {!isLocked && (
                             <button
+                              type="button"
                               onClick={() => handleLockMarks(selectedExamForMarks.id)}
                               className="w-full md:w-auto px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm transition-all cursor-pointer"
                             >
@@ -1176,6 +1191,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                           )}
                           {isLocked && !isVerified && user.role === "admin" && (
                             <button
+                              type="button"
                               onClick={() => handlePublishResults(selectedExamForMarks.id)}
                               className="w-full md:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm transition-all cursor-pointer"
                             >
@@ -1208,7 +1224,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                       {/* Examinee scores lists */}
                       <div className="space-y-4">
                         <span className="text-[10px] font-black uppercase tracking-wider text-[#86868B] block">Examinee Candidate Registry list:</span>
-                        
+
                         {adminRoster.registrations?.filter((r: any) => r.examId === selectedExamForMarks.id).length === 0 ? (
                           <div className="py-8 text-center text-xs text-[#86868B] font-bold">
                             No students registered for this specific examination paper.
@@ -1249,6 +1265,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
                                           className={`w-28 text-xs font-bold rounded-xl px-3 py-1.5 border outline-none ${darkMode ? "bg-neutral-900 border-white/10 text-white" : "bg-white border-black/10"} disabled:opacity-50 disabled:cursor-not-allowed`}
                                         />
                                         <button
+                                          type="button"
                                           disabled={isLocked && user.role !== "admin"}
                                           onClick={() => {
                                             const inputEl = document.getElementById(`score-input-${reg.studentId}`) as HTMLInputElement;

@@ -3,18 +3,18 @@ import api from "../lib/api.ts";
 import { GraduationTracker } from "./GraduationTracker.tsx";
 import { RecommendationCard } from "./RecommendationCard.tsx";
 import { ForecastChart } from "./ForecastChart.tsx";
-import { 
-  Sparkles, 
-  HelpCircle, 
-  RefreshCw, 
-  TrendingUp, 
-  AlertTriangle, 
-  Users, 
-  DollarSign, 
-  Percent, 
-  BookOpen, 
-  GraduationCap, 
-  Layers 
+import {
+  Sparkles,
+  HelpCircle,
+  RefreshCw,
+  TrendingUp,
+  AlertTriangle,
+  Users,
+  DollarSign,
+  Percent,
+  BookOpen,
+  GraduationCap,
+  Layers
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -32,7 +32,7 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [plannerData, setPlannerData] = useState<any>(null);
-  
+
   // Faculty Specific Selected Instructor (Faculty or administrator can simulate student results if admin)
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [simulatedStudentUser, setSimulatedStudentUser] = useState<any | null>(null);
@@ -48,7 +48,7 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
       } else if (user.role === "admin") {
         endpoint = "/planner/admin";
       }
-      
+
       const response = await api.post(endpoint, {});
       setPlannerData(response.data);
     } catch (err: any) {
@@ -81,15 +81,14 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
   return (
     <div className="space-y-8">
       {/* Premium Modern Header Banner */}
-      <div className={`p-8 rounded-3xl border transition-all relative overflow-hidden ${
-        darkMode 
-          ? "bg-gradient-to-r from-[#2C2C2E] via-[#1C1C1E] to-[#2C2C2E] border-white/10 text-white" 
-          : "bg-gradient-to-r from-[#F5F5F7] via-white to-[#F5F5F7] border-[#E5E5EA] text-black"
-      }`}>
+      <div className={`p-8 rounded-3xl border transition-all relative overflow-hidden ${darkMode
+        ? "bg-gradient-to-r from-[#2C2C2E] via-[#1C1C1E] to-[#2C2C2E] border-white/10 text-white"
+        : "bg-gradient-to-r from-[#F5F5F7] via-white to-[#F5F5F7] border-[#E5E5EA] text-black"
+        }`}>
         <div className="absolute top-0 right-0 p-8 opacity-10">
           <Sparkles className="w-48 h-48 text-[#AF52DE]" />
         </div>
- 
+
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -105,22 +104,22 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
               Analyzing historical academic performances, attendance, action indicators, and registration balances to map graduation paths, estimate course outcomes, and clear administrative obstacles.
             </p>
           </div>
- 
+
           <button
+            type="button"
             onClick={fetchPlannerDetails}
             disabled={loading}
-            className={`px-5 py-3 rounded-full font-bold text-sm tracking-wide flex items-center gap-2 shadow-sm transition-all self-start md:self-center ${
-              darkMode 
-                ? "bg-[#AF52DE] hover:bg-[#AF52DE]/90 text-white" 
-                : "bg-black hover:bg-neutral-800 text-white"
-            } active:scale-95 disabled:opacity-50`}
+            className={`px-5 py-3 rounded-full font-bold text-sm tracking-wide flex items-center gap-2 shadow-sm transition-all self-start md:self-center ${darkMode
+              ? "bg-[#AF52DE] hover:bg-[#AF52DE]/90 text-white"
+              : "bg-black hover:bg-neutral-800 text-white"
+              } active:scale-95 disabled:opacity-50`}
           >
             <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
             Refresh Advising Report
           </button>
         </div>
       </div>
- 
+
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20 space-y-4">
           <div className="relative w-16 h-16">
@@ -132,14 +131,14 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
           </p>
         </div>
       ) : error ? (
-        <div className={`p-6 rounded-3xl border ${
-          darkMode ? "bg-red-500/10 border-red-500/20 text-red-400" : "bg-red-50 border-red-200 text-red-700"
-        } flex items-start gap-4`}>
+        <div className={`p-6 rounded-3xl border ${darkMode ? "bg-red-500/10 border-red-500/20 text-red-400" : "bg-red-50 border-red-200 text-red-700"
+          } flex items-start gap-4`}>
           <AlertTriangle className="shrink-0 mt-0.5" size={24} />
           <div>
             <h3 className="font-bold text-base">Advising Service Offline</h3>
             <p className="text-sm mt-1 leading-relaxed">{error}</p>
             <button
+              type="button"
               onClick={fetchPlannerDetails}
               className="mt-3 px-4 py-1.5 rounded-full text-xs font-bold leading-none bg-[#FF3B30] text-white hover:bg-[#FF3B30]/90 transition-all"
             >
@@ -185,9 +184,8 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
             >
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* Credit workload summaries */}
-                <div className={`p-6 rounded-3xl border transition-all ${
-                  darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-                }`}>
+                <div className={`p-6 rounded-3xl border transition-all ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+                  }`}>
                   <div className="flex items-center gap-3 mb-4">
                     <div className="p-2.5 rounded-xl bg-[#007AFF]/10 text-[#007AFF]">
                       <Users size={20} />
@@ -202,9 +200,8 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                   </p>
                 </div>
 
-                <div className={`p-6 rounded-3xl border transition-all ${
-                  darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-                }`}>
+                <div className={`p-6 rounded-3xl border transition-all ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+                  }`}>
                   <div className="flex items-center gap-3 mb-4">
                     <div className="p-2.5 rounded-xl bg-[#34C759]/10 text-[#34C759]">
                       <Percent size={20} />
@@ -221,9 +218,8 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                   </p>
                 </div>
 
-                <div className={`p-6 rounded-3xl border transition-all ${
-                  darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-                }`}>
+                <div className={`p-6 rounded-3xl border transition-all ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+                  }`}>
                   <div className="flex items-center gap-3 mb-4">
                     <div className="p-2.5 rounded-xl bg-[#AF52DE]/10 text-[#AF52DE]">
                       <Layers size={20} />
@@ -250,9 +246,8 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                 </div>
 
                 {/* Course Difficulty Side Bar cards */}
-                <div className={`p-6 rounded-3xl border ${
-                  darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-                }`}>
+                <div className={`p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+                  }`}>
                   <div className="flex items-center gap-2 mb-6">
                     <Layers className="text-[#FF9500]" size={18} />
                     <h3 className="text-base font-bold">Difficulty Analysis & Plans</h3>
@@ -263,9 +258,8 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                       <div key={idx} className="p-3.5 rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700">
                         <div className="flex justify-between items-center mb-1">
                           <p className="text-xs font-bold">{course.courseName}</p>
-                          <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
-                            course.difficultyLevel === "High" ? "bg-red-500/10 text-red-500" : "bg-blue-500/10 text-blue-500"
-                          }`}>{course.difficultyLevel}</span>
+                          <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${course.difficultyLevel === "High" ? "bg-red-500/10 text-red-500" : "bg-blue-500/10 text-blue-500"
+                            }`}>{course.difficultyLevel}</span>
                         </div>
                         <p className="text-[11px] text-[#86868B] font-mono leading-tight mb-2">
                           {course.bottleneckDescription}
@@ -400,9 +394,8 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                       <div key={idx} className={`p-4 rounded-2xl border ${darkMode ? "bg-white/5 border-white/10" : "bg-[#F5F5F7] border-[#E5E5EA]"}`}>
                         <div className="flex justify-between items-center mb-1">
                           <p className="font-bold text-xs">{cohort.cohortName}</p>
-                          <span className={`text-xs font-bold ${
-                            cohort.graduationChancePercentage >= 80 ? "text-[#34C759]" : cohort.graduationChancePercentage >= 50 ? "text-[#FF9500]" : "text-[#FF3B30]"
-                          }`}>{cohort.graduationChancePercentage}% Probability</span>
+                          <span className={`text-xs font-bold ${cohort.graduationChancePercentage >= 80 ? "text-[#34C759]" : cohort.graduationChancePercentage >= 50 ? "text-[#FF9500]" : "text-[#FF3B30]"
+                            }`}>{cohort.graduationChancePercentage}% Probability</span>
                         </div>
                         <p className="text-xs text-[#86868B] leading-tight mb-2 mt-1">
                           Bottleneck: <strong className="text-neutral-700 dark:text-neutral-300">{cohort.primaryBottleneck}</strong>
@@ -431,9 +424,8 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
               </div>
 
               {/* Admin Sandbox Tools (Simulate Student academic path) */}
-              <div className={`p-6 rounded-3xl border ${
-                darkMode ? "bg-neutral-900 border-white/10" : "bg-white border-[#E5E5EA]"
-              }`}>
+              <div className={`p-6 rounded-3xl border ${darkMode ? "bg-neutral-900 border-white/10" : "bg-white border-[#E5E5EA]"
+                }`}>
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h3 className="text-base font-bold flex items-center gap-2">
@@ -450,9 +442,8 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Enter Student User ID (e.g. 1, 2, ...)"
-                    className={`flex-1 px-4 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-[#AF52DE] ${
-                      darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
-                    }`}
+                    className={`flex-1 px-4 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-[#AF52DE] ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
+                      }`}
                   />
                   <button
                     type="submit"
@@ -475,6 +466,7 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                     <div className="flex items-center justify-between">
                       <span className="px-3 py-1 font-bold rounded-lg text-[10px] bg-[#007AFF]/10 text-[#007AFF] uppercase tracking-widest font-mono">Sandbox Sandbox Record</span>
                       <button
+                        type="button"
                         onClick={() => setSimulatedStudentUser(null)}
                         className="text-xs text-[#86868B] hover:text-[#FF3B30] transition-colors"
                       >

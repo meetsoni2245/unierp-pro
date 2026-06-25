@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from "react";
 import api from "../lib/api.ts";
-import { 
-  FileText, 
-  Download, 
-  Send, 
-  Calendar, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle, 
-  ShieldAlert, 
-  Mail, 
-  Play, 
-  Plus, 
+import {
+  FileText,
+  Download,
+  Send,
+  Calendar,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  ShieldAlert,
+  Mail,
+  Play,
+  Plus,
   X,
   FileSpreadsheet,
   TrendingUp,
@@ -203,10 +203,10 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
       const baseUrl = window.location.origin || "";
       const token = localStorage.getItem("token") || "";
       const url = `${baseUrl}/api/reports/export?type=${selectedReportId}&format=${exportFormat}&timeframe=${timeframe}&startDate=${encodeURIComponent(customStartDate)}&endDate=${encodeURIComponent(customEndDate)}&token=${encodeURIComponent(token)}`;
-      
+
       // Open in a new tab or trigger automatic layout download
       window.open(url, "_blank");
-      
+
       setSuccessMessage(`Dispatching ${exportFormat?.toUpperCase()} binary streaming request to server pipelines.`);
     } catch (err: any) {
       setError("Failed to initialize server-side download pipe.");
@@ -239,7 +239,7 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
   const handleAddSchedule = (e: React.FormEvent) => {
     e.preventDefault();
     if (deliverySchedule === "none") return;
-    
+
     const newSchedule = {
       id: Date.now(),
       type: reportTypes.find(r => r.id === selectedReportId)?.name || "Academic Report",
@@ -266,11 +266,10 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
   return (
     <div className="space-y-8">
       {/* Banner / Header */}
-      <div className={`p-8 rounded-3xl border transition-all relative overflow-hidden ${
-        darkMode 
-          ? "bg-gradient-to-r from-[#2C2C2E] via-[#1C1C1E] to-[#2C2C2E] border-white/10 text-white" 
-          : "bg-gradient-to-r from-[#F5F5F7] via-white to-[#F5F5F7] border-[#E5E5EA] text-black"
-      }`}>
+      <div className={`p-8 rounded-3xl border transition-all relative overflow-hidden ${darkMode
+        ? "bg-gradient-to-r from-[#2C2C2E] via-[#1C1C1E] to-[#2C2C2E] border-white/10 text-white"
+        : "bg-gradient-to-r from-[#F5F5F7] via-white to-[#F5F5F7] border-[#E5E5EA] text-black"
+        }`}>
         <div className="absolute top-0 right-0 p-8 opacity-10">
           <FileText className="w-48 h-48 text-[#007AFF]" />
         </div>
@@ -290,13 +289,13 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
 
           <div className="flex gap-2 self-start md:self-center">
             <button
+              type="button"
               onClick={handleGenerateReport}
               disabled={loading}
-              className={`px-5 py-3 rounded-full font-bold text-sm tracking-wide flex items-center gap-2 shadow-sm transition-all ${
-                darkMode 
-                  ? "bg-[#007AFF] hover:bg-[#007AFF]/90 text-white" 
-                  : "bg-black hover:bg-neutral-800 text-white"
-              } active:scale-95 disabled:opacity-50`}
+              className={`px-5 py-3 rounded-full font-bold text-sm tracking-wide flex items-center gap-2 shadow-sm transition-all ${darkMode
+                ? "bg-[#007AFF] hover:bg-[#007AFF]/90 text-white"
+                : "bg-black hover:bg-neutral-800 text-white"
+                } active:scale-95 disabled:opacity-50`}
             >
               <FileText size={16} className={loading ? "animate-spin" : ""} />
               Compile Live Preview
@@ -306,12 +305,11 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
       </div>
 
       {successMessage && (
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`p-4 rounded-2xl flex items-center gap-3 text-xs font-semibold ${
-            darkMode ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/20" : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-          }`}
+          className={`p-4 rounded-2xl flex items-center gap-3 text-xs font-semibold ${darkMode ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/20" : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+            }`}
         >
           <CheckCircle2 size={16} />
           <span>{successMessage}</span>
@@ -319,12 +317,11 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
       )}
 
       {error && (
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`p-4 rounded-2xl flex items-center gap-3 text-xs font-semibold ${
-            darkMode ? "bg-red-500/15 text-red-400 border border-red-500/20" : "bg-red-50 text-red-700 border border-red-200"
-          }`}
+          className={`p-4 rounded-2xl flex items-center gap-3 text-xs font-semibold ${darkMode ? "bg-red-500/15 text-red-400 border border-red-500/20" : "bg-red-50 text-red-700 border border-red-200"
+            }`}
         >
           <AlertCircle size={16} />
           <span>{error}</span>
@@ -332,14 +329,13 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
+
         {/* Left Options / Controls column */}
         <div className="lg:col-span-1 space-y-6">
-          
+
           {/* Report Selection Drawer */}
-          <div className={`p-6 rounded-3xl border transition-all ${
-            darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
-          }`}>
+          <div className={`p-6 rounded-3xl border transition-all ${darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
+            }`}>
             <h2 className="text-base font-bold mb-4 flex items-center gap-2">
               <Layers size={18} className="text-[#007AFF]" />
               Select Telemetry Focus
@@ -349,15 +345,14 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                 <button
                   key={report.id}
                   onClick={() => setSelectedReportId(report.id)}
-                  className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-start gap-3.5 group relative overflow-hidden ${
-                    selectedReportId === report.id
-                      ? darkMode
-                        ? "bg-white/10 border-[#007AFF] text-white shadow-lg"
-                        : "bg-neutral-100 border-[#007AFF] text-black shadow-sm"
-                      : darkMode
-                        ? "bg-transparent border-white/5 text-[#86868B] hover:bg-white/5 hover:text-white"
-                        : "bg-transparent border-neutral-200 text-neutral-600 hover:bg-neutral-50 hover:text-black"
-                  }`}
+                  className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-start gap-3.5 group relative overflow-hidden ${selectedReportId === report.id
+                    ? darkMode
+                      ? "bg-white/10 border-[#007AFF] text-white shadow-lg"
+                      : "bg-neutral-100 border-[#007AFF] text-black shadow-sm"
+                    : darkMode
+                      ? "bg-transparent border-white/5 text-[#86868B] hover:bg-white/5 hover:text-white"
+                      : "bg-transparent border-neutral-200 text-neutral-600 hover:bg-neutral-50 hover:text-black"
+                    }`}
                 >
                   <div className={`p-2.5 rounded-xl shrink-0 ${report.bgColor} ${report.color}`}>
                     {report.icon}
@@ -372,9 +367,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
           </div>
 
           {/* Timeframe & Param Filters */}
-          <div className={`p-6 rounded-3xl border transition-all ${
-            darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
-          }`}>
+          <div className={`p-6 rounded-3xl border transition-all ${darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
+            }`}>
             <h2 className="text-base font-bold mb-4 flex items-center gap-2">
               <Calendar size={18} className="text-[#34C759]" />
               Timeframe Parameters
@@ -387,9 +381,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                   <select
                     value={selectedSessionId}
                     onChange={(e) => setSelectedSessionId(e.target.value)}
-                    className={`w-full px-3 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-[#007AFF] font-sans ${
-                      darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-neutral-300 text-black"
-                    }`}
+                    className={`w-full px-3 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-[#007AFF] font-sans ${darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-neutral-300 text-black"
+                      }`}
                   >
                     <option value="">-- Active Academic Session --</option>
                     {academicSessionsList.map((s: any) => (
@@ -412,11 +405,10 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                     <button
                       key={x.id}
                       onClick={() => setTimeframe(x.id)}
-                      className={`py-2 px-3 text-xs font-bold rounded-xl border text-center transition-all ${
-                        timeframe === x.id
-                          ? darkMode ? "bg-white text-black border-white" : "bg-black text-white border-black"
-                          : darkMode ? "bg-transparent border-white/10 text-[#86868B]" : "bg-transparent border-neutral-200 text-neutral-600"
-                      }`}
+                      className={`py-2 px-3 text-xs font-bold rounded-xl border text-center transition-all ${timeframe === x.id
+                        ? darkMode ? "bg-white text-black border-white" : "bg-black text-white border-black"
+                        : darkMode ? "bg-transparent border-white/10 text-[#86868B]" : "bg-transparent border-neutral-200 text-neutral-600"
+                        }`}
                     >
                       {x.label}
                     </button>
@@ -425,7 +417,7 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
               </div>
 
               {timeframe === "custom" && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   className="grid grid-cols-2 gap-2 pt-2 border-t border-dashed border-neutral-200 dark:border-neutral-800"
@@ -436,9 +428,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                       type="date"
                       value={customStartDate}
                       onChange={(e) => setCustomStartDate(e.target.value)}
-                      className={`w-full px-3 py-1.5 text-xs rounded-xl border ${
-                        darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
-                      }`}
+                      className={`w-full px-3 py-1.5 text-xs rounded-xl border ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
+                        }`}
                     />
                   </div>
                   <div>
@@ -447,9 +438,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                       type="date"
                       value={customEndDate}
                       onChange={(e) => setCustomEndDate(e.target.value)}
-                      className={`w-full px-3 py-1.5 text-xs rounded-xl border ${
-                        darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
-                      }`}
+                      className={`w-full px-3 py-1.5 text-xs rounded-xl border ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
+                        }`}
                     />
                   </div>
                 </motion.div>
@@ -458,9 +448,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
           </div>
 
           {/* Download & Export Core */}
-          <div className={`p-6 rounded-3xl border transition-all ${
-            darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
-          }`}>
+          <div className={`p-6 rounded-3xl border transition-all ${darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
+            }`}>
             <h2 className="text-base font-bold mb-4 flex items-center gap-2">
               <Download size={18} className="text-[#AF52DE]" />
               Export & Delivery Pipeline
@@ -478,11 +467,10 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                     <button
                       key={x.id}
                       onClick={() => setExportFormat(x.id as any)}
-                      className={`py-2 px-3 text-xs font-bold rounded-xl border text-center transition-all ${
-                        exportFormat === x.id
-                          ? darkMode ? "bg-[#AF52DE] text-white border-transparent" : "bg-neutral-800 text-white border-transparent"
-                          : darkMode ? "bg-transparent border-white/10 text-[#86868B]" : "bg-transparent border-neutral-200 text-neutral-600"
-                      }`}
+                      className={`py-2 px-3 text-xs font-bold rounded-xl border text-center transition-all ${exportFormat === x.id
+                        ? darkMode ? "bg-[#AF52DE] text-white border-transparent" : "bg-neutral-800 text-white border-transparent"
+                        : darkMode ? "bg-transparent border-white/10 text-[#86868B]" : "bg-transparent border-neutral-200 text-neutral-600"
+                        }`}
                     >
                       {x.label}
                     </button>
@@ -491,6 +479,7 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
               </div>
 
               <button
+                type="button"
                 onClick={handleExportFile}
                 className="w-full py-3 bg-[#007AFF] hover:bg-[#007AFF]/90 active:scale-98 transition-all text-white font-bold text-xs rounded-2xl flex items-center justify-center gap-2"
               >
@@ -507,9 +496,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                     placeholder="management-lead@university.edu"
                     value={sendToEmail}
                     onChange={(e) => setSendToEmail(e.target.value)}
-                    className={`flex-1 px-3.5 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-[#007AFF] ${
-                      darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
-                    }`}
+                    className={`flex-1 px-3.5 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-[#007AFF] ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
+                      }`}
                   />
                   <button
                     type="submit"
@@ -529,9 +517,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
         <div className="lg:col-span-2 space-y-6">
 
           {/* Compilation Indicator */}
-          <div className={`p-6 rounded-3xl border transition-all ${
-            darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
-          }`}>
+          <div className={`p-6 rounded-3xl border transition-all ${darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
+            }`}>
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-neutral-200 dark:border-neutral-800">
               <div className="flex items-center gap-3">
                 <div className={`p-2.5 rounded-2xl shrink-0 ${activeRep?.bgColor} ${activeRep?.color}`}>
@@ -556,12 +543,12 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                 <p className="text-[10px] uppercase font-bold tracking-widest text-[#86868B]">Parsing database indexes...</p>
               </div>
             ) : reportData ? (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="space-y-6"
               >
-                
+
                 {/* Academic Preview details */}
                 {selectedReportId === "academic" && (
                   <div className="space-y-6">
@@ -672,9 +659,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                     <h4 className="text-xs font-bold uppercase tracking-wider text-[#86868B]">Department-Level Student Demographics</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {reportData.map((dept: any, idx: number) => (
-                        <div key={idx} className={`p-4 rounded-2xl border ${
-                          darkMode ? "bg-white/5 border-white/5" : "bg-[#F5F5F7] border-[#E5E5EA]"
-                        }`}>
+                        <div key={idx} className={`p-4 rounded-2xl border ${darkMode ? "bg-white/5 border-white/5" : "bg-[#F5F5F7] border-[#E5E5EA]"
+                          }`}>
                           <div className="flex justify-between items-start mb-2">
                             <h4 className="font-extrabold text-sm text-[#AF52DE]">{dept.departmentName}</h4>
                             <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#AF52DE]/10 text-[#AF52DE] font-bold">
@@ -827,9 +813,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                                 <td className="py-2 font-bold">{log.operatorName || "System Admin"}</td>
                                 <td className="py-2 text-neutral-600 dark:text-neutral-300 font-mono truncate max-w-[150px]">{log.actionName}</td>
                                 <td className="py-2">
-                                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
-                                    log.severity === "high" ? "bg-red-500/10 text-red-500" : log.severity === "medium" ? "bg-yellow-500/10 text-yellow-500" : "bg-blue-500/10 text-blue-500"
-                                  }`}>{log.severity}</span>
+                                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${log.severity === "high" ? "bg-red-500/10 text-red-500" : log.severity === "medium" ? "bg-yellow-500/10 text-yellow-500" : "bg-blue-500/10 text-blue-500"
+                                    }`}>{log.severity}</span>
                                 </td>
                                 <td className="py-2 text-right text-neutral-500 font-mono text-[10px]">
                                   {new Date(log.timestamp).toLocaleDateString()}
@@ -850,16 +835,15 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
           </div>
 
           {/* Scheduled Reports Config */}
-          <div className={`p-6 rounded-3xl border transition-all ${
-            darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
-          }`}>
+          <div className={`p-6 rounded-3xl border transition-all ${darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
+            }`}>
             <h2 className="text-base font-bold mb-4 flex items-center gap-2">
               <Clock size={18} className="text-[#FF9500]" />
               Automated Scheduler Logs
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              
+
               {/* Add schedule form */}
               <div className="md:col-span-1 space-y-3.5">
                 <h4 className="text-xs font-bold text-[#86868B] uppercase tracking-wider">Configure Trigger</h4>
@@ -869,9 +853,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                     <select
                       value={deliverySchedule}
                       onChange={(e) => setDeliverySchedule(e.target.value as any)}
-                      className={`w-full px-3 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-[#007AFF] ${
-                        darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
-                      }`}
+                      className={`w-full px-3 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-[#007AFF] ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
+                        }`}
                     >
                       <option value="none">Choose interval...</option>
                       <option value="daily">Daily Cron Trigger</option>
@@ -888,9 +871,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                       value={sendToEmail}
                       onChange={(e) => setSendToEmail(e.target.value)}
                       placeholder="compliance-officer@unierp.edu"
-                      className={`w-full px-3 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-[#007AFF] ${
-                        darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
-                      }`}
+                      className={`w-full px-3 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-[#007AFF] ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
+                        }`}
                     />
                   </div>
 
@@ -909,11 +891,10 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                 <h4 className="text-xs font-bold text-[#86868B] uppercase tracking-wider">Active Automated Delivery Roster</h4>
                 <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
                   {scheduledReports.map((sched) => (
-                    <div 
+                    <div
                       key={sched.id}
-                      className={`p-3 rounded-2xl flex items-center justify-between border ${
-                        darkMode ? "bg-white/5 border-white/5" : "bg-[#F5F5F7] border-neutral-200"
-                      } text-xs`}
+                      className={`p-3 rounded-2xl flex items-center justify-between border ${darkMode ? "bg-white/5 border-white/5" : "bg-[#F5F5F7] border-neutral-200"
+                        } text-xs`}
                     >
                       <div>
                         <div className="flex items-center gap-2">
@@ -927,16 +908,17 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
 
                       <div className="flex items-center gap-2">
                         <button
+                          type="button"
                           onClick={() => handleToggleSchedule(sched.id)}
-                          className={`font-semibold text-[10px] px-2.5 py-1 rounded-full transition-all ${
-                            sched.active
-                              ? "bg-[#34C759]/10 text-[#34C759]"
-                              : "bg-neutral-500/10 text-neutral-500"
-                          }`}
+                          className={`font-semibold text-[10px] px-2.5 py-1 rounded-full transition-all ${sched.active
+                            ? "bg-[#34C759]/10 text-[#34C759]"
+                            : "bg-neutral-500/10 text-neutral-500"
+                            }`}
                         >
                           {sched.active ? "Active" : "Paused"}
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDeleteSchedule(sched.id)}
                           className="p-1 hover:text-[#FF3B30] transition-colors rounded"
                         >

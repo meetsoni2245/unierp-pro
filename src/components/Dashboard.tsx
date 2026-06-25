@@ -111,14 +111,6 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
   const [tempEmail, setTempEmail] = useState(user?.email || "");
   const [savingProfile, setSavingProfile] = useState(false);
 
-  useEffect(() => {
-    if (user) {
-      setTempProfilePicture(user.profilePicture || "");
-      setTempFullName(user.fullName || "");
-      setTempEmail(user.email || "");
-    }
-  }, [user]);
-
   const handleProfilePictureUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -262,13 +254,6 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     const interval = setInterval(fetchUnreadCount, 25000); // Poll every 25s
     return () => clearInterval(interval);
   }, []);
-
-  // Also refresh unread count whenever notifications dropdown closes
-  useEffect(() => {
-    if (!showNotifications) {
-      fetchUnreadCount();
-    }
-  }, [showNotifications]);
 
   const notifiedRef = useRef(false);
 
@@ -898,49 +883,45 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     exportToCSV(courseAnalytics, columns, `Academic_Insights_Report_${new Date().toISOString().slice(0, 10)}`);
     showNotify("Academic insights report exported successfully!");
   };
-
-  // Multi-tab effect triggers
-  useEffect(() => {
-    if (activeTab === "timetable") {
-      setTimetableLoading(true);
-      if (user.role === "student") {
-        api.get("/me/student").then(res => {
-          setStudentDetails(res.data);
-          const bid = res.data.batchId;
-          setSelectedTimetableBatchId(String(bid));
-          return api.get(`/timetable/batch/${bid}`);
-        }).then(res => {
-          if (res) setTimetableSlots(res.data);
-        }).catch(err => {
-          console.error(err);
-          showNotify("Failed to fetch student timetable.", "error");
-        }).finally(() => {
-          setTimetableLoading(false);
-        });
-      } else {
-        Promise.all([
-          api.get("/batches"),
-          api.get("/courses?limit=100")
-        ]).then(([batchesRes, coursesRes]) => {
-          setBatchesList(batchesRes.data || []);
-          setCoursesList(coursesRes.data.results || []);
-          if (batchesRes.data && batchesRes.data.length > 0) {
-            const firstBatchId = batchesRes.data[0].id;
-            setSelectedTimetableBatchId(String(firstBatchId));
-            return api.get(`/timetable/batch/${firstBatchId}`);
-          }
-        }).then(res => {
-          if (res) setTimetableSlots(res.data);
-        }).catch(err => {
-          console.error(err);
-          showNotify("Failed to load scheduler resources.", "error");
-        }).finally(() => {
-          setTimetableLoading(false);
-        });
-      }
+  const loadTimetableData = async () => {
+    setTimetableLoading(true);
+    if (user.role === "student") {
+      api.get("/me/student").then(res => {
+        setStudentDetails(res.data);
+        const bid = res.data.batchId;
+        setSelectedTimetableBatchId(String(bid));
+        return api.get(`/timetable/batch/${bid}`);
+      }).then(res => {
+        if (res) setTimetableSlots(res.data);
+      }).catch(err => {
+        console.error(err);
+        showNotify("Failed to fetch student timetable.", "error");
+      }).finally(() => {
+        setTimetableLoading(false);
+      });
+    } else {
+      Promise.all([
+        api.get("/batches"),
+        api.get("/courses?limit=100")
+      ]).then(([batchesRes, coursesRes]) => {
+        setBatchesList(batchesRes.data || []);
+        setCoursesList(coursesRes.data.results || []);
+        if (batchesRes.data && batchesRes.data.length > 0) {
+          const firstBatchId = batchesRes.data[0].id;
+          setSelectedTimetableBatchId(String(firstBatchId));
+          return api.get(`/timetable/batch/${firstBatchId}`);
+        }
+      }).then(res => {
+        if (res) setTimetableSlots(res.data);
+      }).catch(err => {
+        console.error(err);
+        showNotify("Failed to load scheduler resources.", "error");
+      }).finally(() => {
+        setTimetableLoading(false);
+      });
     }
-  }, [activeTab]);
-
+  };
+  // Multi-tab effect triggers
   const handleBatchFilterChange = (batchId: string) => {
     setSelectedTimetableBatchId(batchId);
     if (!batchId) return;
@@ -1283,37 +1264,41 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeTab]);
 
-  useEffect(() => {
-    if (activeTab === "attendance" && (user.role === "faculty" || user.role === "admin") && selectedCourseForAttendance) {
+  const loadCourseAttendanceRoster = async (courseId: string) => {
+    if (!courseId) return;
+
+    try {
       setCourseRosterLoading(true);
-      api.get(`/attendance/course/${selectedCourseForAttendance}`)
-        .then(res => {
-          setCourseRosterData(res.data);
-          // Pre-populate attendanceMarks mapping
-          const initialMarks: Record<number, string> = {};
-          if (res.data && res.data.students) {
-            res.data.students.forEach((s: any) => {
-              initialMarks[s.studentId] = "present";
-            });
-          }
-          setAttendanceMarks(initialMarks);
-        })
-        .catch(err => {
-          console.error(err);
-          showNotify("Failed to fetch course attendance roster.", "error");
-        })
-        .finally(() => setCourseRosterLoading(false));
-    }
-  }, [selectedCourseForAttendance, activeTab, user?.role]);
 
-  useEffect(() => {
-    if (showEnrollModal) {
-      api.get("/courses?limit=100").then(res => {
-        setAvailableCourses(res.data.results || []);
-      }).catch(console.error);
-    }
-  }, [showEnrollModal]);
+      const res = await api.get(`/attendance/course/${courseId}`);
 
+      setCourseRosterData(res.data);
+
+      const initialMarks: Record<number, string> = {};
+
+      if (res.data?.students) {
+        res.data.students.forEach((s: any) => {
+          initialMarks[s.studentId] = "present";
+        });
+      }
+
+      setAttendanceMarks(initialMarks);
+    } catch (err) {
+      console.error(err);
+      showNotify("Failed to fetch course attendance roster.", "error");
+    } finally {
+      setCourseRosterLoading(false);
+    }
+  };
+
+
+  /**
+   * Intentional debounced search effect.
+   * Searches students after the user pauses typing in the
+   * enrollment modal and cancels pending searches on further
+   * input changes. This debounce logic is intentionally managed
+   * in an effect with cleanup.
+   */
   useEffect(() => {
     if (showEnrollModal && enrollModalSearchQuery.trim().length >= 2) {
       const delayDebounce = setTimeout(() => {
@@ -1663,6 +1648,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
               </p>
               <div className="flex flex-col space-y-3">
                 <button
+                  type="button"
                   onClick={() => showConfirmModal.batchId && handlePromoteBatch(showConfirmModal.batchId)}
                   disabled={loading}
                   className="apple-button w-full h-12 flex items-center justify-center"
@@ -1670,6 +1656,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                   {loading ? <Clock className="animate-spin" size={18} /> : <span>Confirm Promotion</span>}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowConfirmModal({ show: false, batchId: null })}
                   disabled={loading}
                   className={cn(
@@ -2323,7 +2310,14 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
             <div className="relative">
               <button
                 id="btn-bell-toggle"
-                onClick={() => setShowNotifications(!showNotifications)}
+                onClick={() => {
+                  const next = !showNotifications;
+                  setShowNotifications(next);
+
+                  if (!next) {
+                    fetchUnreadCount();
+                  }
+                }}
                 className="text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white transition-colors relative p-2 rounded-full cursor-pointer flex items-center justify-center"
               >
                 <Bell size={20} />
@@ -2492,6 +2486,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
             {activeWorkspace === "academics" && (
               <>
                 <button
+                  type="button"
                   onClick={() => { trackUxClick("Navigate: Academics (Courses)"); setActiveTab("courses"); }}
                   className={cn(
                     "text-xs font-semibold px-4 py-1.5 rounded-full transition-all cursor-pointer",
@@ -2503,6 +2498,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                   Courses
                 </button>
                 <button
+                  type="button"
                   onClick={() => { trackUxClick("Navigate: Academics (Attendance)"); setActiveTab("attendance"); }}
                   className={cn(
                     "text-xs font-semibold px-4 py-1.5 rounded-full transition-all cursor-pointer",
@@ -2514,6 +2510,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                   Attendance Tracker
                 </button>
                 <button
+                  type="button"
                   onClick={() => { trackUxClick("Navigate: Academics (Grades)"); setActiveTab("grades"); }}
                   className={cn(
                     "text-xs font-semibold px-4 py-1.5 rounded-full transition-all cursor-pointer",
@@ -2538,6 +2535,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => { trackUxClick("Navigate: Academics (Examinations)"); setActiveTab("examinations"); }}
                   className={cn(
                     "text-xs font-semibold px-4 py-1.5 rounded-full transition-all cursor-pointer",
@@ -2549,6 +2547,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                   Examinations
                 </button>
                 <button
+                  type="button"
                   onClick={() => { trackUxClick("Navigate: Academics (Completion)"); setActiveTab("completion"); }}
                   className={cn(
                     "text-xs font-semibold px-4 py-1.5 rounded-full transition-all cursor-pointer",
@@ -2760,6 +2759,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => { trackUxClick("Navigate: Administration (Settings)"); setActiveTab("settings"); }}
                   className={cn(
                     "text-xs font-semibold px-4 py-1.5 rounded-full transition-all cursor-pointer",
@@ -3027,7 +3027,10 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                           <div className="mt-4 pt-4 border-t border-black/[0.05] dark:border-white/5 flex gap-2 justify-between items-center text-xs text-neutral-400">
                             <span>Today's timetable logs contain {todayClasses?.length || 0} scheduled session lectures.</span>
                             <button
-                              onClick={() => setActiveTab("timetable")}
+                              onClick={() => {
+                                setActiveTab("timetable");
+                                loadTimetableData();
+                              }}
                               className="text-blue-500 hover:underline font-bold text-[11px] shrink-0 inline-flex items-center gap-1 cursor-pointer"
                             >
                               View Timetable <ChevronRight size={12} />
@@ -3427,9 +3430,14 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                             {facultyCoursesList && facultyCoursesList.length > 0 ? (
                               <button
                                 onClick={() => {
-                                  setSelectedCourseForAttendance(String(facultyCoursesList[0].id || facultyCoursesList[0].code));
+                                  const courseId = String(
+                                    facultyCoursesList[0].id || facultyCoursesList[0].code
+                                  );
+
+                                  setSelectedCourseForAttendance(courseId);
                                   setActiveTab("attendance");
                                   setFacultyAttendanceTab("mark");
+                                  loadCourseAttendanceRoster(courseId);
                                 }}
                                 className="w-full py-1.5 text-center bg-blue-600 text-white rounded-lg text-[10px] font-bold hover:bg-blue-700 transition-colors cursor-pointer"
                               >
@@ -3532,9 +3540,12 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                                           <div className="flex items-center space-x-2">
                                             <button
                                               onClick={() => {
-                                                setSelectedCourseForAttendance(String(lecture.id || lecture.code));
+                                                const courseId = String(lecture.id || lecture.code);
+
+                                                setSelectedCourseForAttendance(courseId);
                                                 setActiveTab("attendance");
                                                 setFacultyAttendanceTab("mark");
+                                                loadCourseAttendanceRoster(courseId);
                                               }}
                                               className="px-2.5 py-1 bg-black text-white dark:bg-white dark:text-black rounded-lg text-[10px] font-bold hover:opacity-85 transition-opacity cursor-pointer"
                                             >
@@ -4225,6 +4236,13 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                           setEnrollModalSearchQuery("");
                           setEnrollModalCourseId("");
                           setEnrollModalSemester("Fall 2026");
+
+                          api.get("/courses?limit=100")
+                            .then((res) => {
+                              setAvailableCourses(res.data.results || []);
+                            })
+                            .catch(console.error);
+
                           setShowEnrollModal(true);
                         }}
                         className="apple-button !bg-blue-600 !text-white hover:!bg-blue-700 flex items-center space-x-2 transition-all shadow-md shadow-blue-600/10"
@@ -5316,7 +5334,11 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                         <label className="text-xs font-bold uppercase tracking-widest text-[#86868B]">Course Assignment</label>
                         <select
                           value={selectedCourseForAttendance}
-                          onChange={(e) => setSelectedCourseForAttendance(e.target.value)}
+                          onChange={(e) => {
+                            const courseId = e.target.value;
+                            setSelectedCourseForAttendance(courseId);
+                            loadCourseAttendanceRoster(courseId);
+                          }}
                           className={cn(
                             "w-full px-4 py-3 rounded-2xl border text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#0071E3] transition-all",
                             darkMode ? "bg-[#2C2C2E] border-white/10 text-white" : "bg-[#F5F5F7] border-black/[0.05]"
@@ -5695,7 +5717,11 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                         <label className="text-xs font-bold uppercase tracking-widest text-[#86868B]">Course Audit Select</label>
                         <select
                           value={selectedCourseForAttendance}
-                          onChange={(e) => setSelectedCourseForAttendance(e.target.value)}
+                          onChange={(e) => {
+                            const courseId = e.target.value;
+                            setSelectedCourseForAttendance(courseId);
+                            loadCourseAttendanceRoster(courseId);
+                          }}
                           className={cn(
                             "w-full px-4 py-3 rounded-2xl border text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#0071E3] transition-all",
                             darkMode ? "bg-[#2C2C2E] border-white/10 text-white" : "bg-[#F5F5F7] border-black/[0.05]"
@@ -7581,7 +7607,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                     </p>
                   </div>
                 </div>
-                <button onClick={() => setChatOpen(false)} className="text-[#86868B] hover:text-black dark:hover:text-white transition-colors cursor-pointer">
+                <button type="button" onClick={() => setChatOpen(false)} className="text-[#86868B] hover:text-black dark:hover:text-white transition-colors cursor-pointer">
                   ✕
                 </button>
               </div>
@@ -7719,7 +7745,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
 function NavItem({ icon, label, active, onClick, className, darkMode }: any) {
   return (
-    <button onClick={onClick} className={cn(
+    <button type="button" onClick={onClick} className={cn(
       "w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200",
       active ? "bg-[#0071E3] text-white shadow-[0_4px_12px_rgba(0,113,227,0.3)]" : (darkMode ? "text-white/60 hover:bg-white/5" : "text-[#1D1D1F] hover:bg-black/[0.05] opacity-70"),
       className
@@ -7991,21 +8017,23 @@ function StudentRow({ dbId, isExpanded, onToggleExpand, name, id, email, phone, 
   const [copied, setCopied] = useState(false);
   const [financeInfo, setFinanceInfo] = useState<any | null>(null);
   const [loadingFinance, setLoadingFinance] = useState(false);
-
+  /**
+   * Intentional synchronization effect.
+   * Finance details are lazily loaded when the row becomes
+   * expanded. `isExpanded` is controlled externally via props,
+   * so this component reacts to prop changes rather than owning
+   * the expansion event itself.
+   */
   useEffect(() => {
-    if (isExpanded && dbId) {
-      setLoadingFinance(true);
-      api.get(`/students/${dbId}/finance`)
-        .then(res => {
-          setFinanceInfo(res.data);
-        })
-        .catch(err => {
-          console.error("Error fetching student finance details:", err);
-        })
-        .finally(() => {
-          setLoadingFinance(false);
-        });
-    }
+    if (!isExpanded || !dbId) return;
+
+    api.get(`/students/${dbId}/finance`)
+      .then(res => {
+        setFinanceInfo(res.data);
+      })
+      .catch(err => {
+        console.error("Error fetching student finance details:", err);
+      });
   }, [isExpanded, dbId]);
 
   const handleCopy = () => {
@@ -8142,6 +8170,7 @@ function StudentRow({ dbId, isExpanded, onToggleExpand, name, id, email, phone, 
                   {tempPassword}
                 </span>
                 <button
+                  type="button"
                   onClick={handleCopy}
                   className="text-[#0071E3] hover:underline hover:text-blue-700 text-[10px] font-semibold flex items-center"
                   title="Copy Password"

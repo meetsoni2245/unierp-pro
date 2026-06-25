@@ -1,24 +1,24 @@
 import React, { useState, useMemo } from "react";
-import { 
-  ResponsiveContainer, 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ReferenceLine,
   Legend
 } from "recharts";
 import { motion } from "motion/react";
-import { 
-  Sparkles, 
-  TrendingUp, 
-  Info, 
-  GraduationCap, 
-  BookOpen, 
-  Check, 
-  Plus, 
+import {
+  Sparkles,
+  TrendingUp,
+  Info,
+  GraduationCap,
+  BookOpen,
+  Check,
+  Plus,
   Trash2,
   Sliders,
   Award,
@@ -111,7 +111,7 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
 
   // Track user-adjustable target GPA
   const [targetGpa, setTargetGpa] = useState<number>(3.70);
-  
+
   // Custom course creation details
   const [newCourseName, setNewCourseName] = useState("");
   const [newCourseCode, setNewCourseCode] = useState("");
@@ -129,7 +129,7 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
 
     const newId = `custom_${Date.now()}`;
     const code = newCourseCode.trim() || `ELEC-${Math.floor(100 + Math.random() * 800)}`;
-    
+
     setCurrentCourses(prev => [
       ...prev,
       {
@@ -141,7 +141,7 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
         isCustom: true
       }
     ]);
-    
+
     setNewCourseName("");
     setNewCourseCode("");
   };
@@ -163,13 +163,13 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
     if (currentCourses.length === 0) return 0;
     let weightedPoints = 0;
     let totalCredits = 0;
-    
+
     currentCourses.forEach(c => {
       const gp = GRADE_POINTS[c.grade] ?? 3.0; // default to B
       weightedPoints += gp * c.creditHours;
       totalCredits += c.creditHours;
     });
-    
+
     return totalCredits > 0 ? parseFloat((weightedPoints / totalCredits).toFixed(2)) : 0;
   }, [currentCourses]);
 
@@ -189,7 +189,7 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
 
     // Add current semester projection
     const nextSemIndex = totalHistoricalSemesters + 1;
-    
+
     // Connect the line smoothly by putting the last historical value as the start point for projections
     if (data.length > 0) {
       data[data.length - 1].projectedGpa = data[data.length - 1].historicalGpa;
@@ -219,11 +219,11 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
     const totalSemesters = totalHistoricalSemesters + 1;
     // targetPointNeeded = targetGpa * totalSemesters
     const neededpoints = (targetGpa * totalSemesters) - historicalTotalPoints;
-    
+
     if (neededpoints <= 0) {
       return { possible: true, text: "Your target is already met based on historical performance! Keep it up." };
     }
-    
+
     if (neededpoints > 4.0) {
       return { possible: false, text: `A target of ${targetGpa.toFixed(2)} cumulative GPA is mathematically out of reach this term (requires a ${neededpoints.toFixed(2)} term average).` };
     }
@@ -231,7 +231,7 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
     // Map GPA back to approximate letter grades
     let closestGrade = "A+";
     let minDiff = 4.0;
-    
+
     Object.entries(GRADE_POINTS).forEach(([grade, gpaVal]) => {
       const diff = Math.abs(gpaVal - neededpoints);
       if (diff < minDiff) {
@@ -240,9 +240,9 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
       }
     });
 
-    return { 
-      possible: true, 
-      text: `To secure a cumulative GPA of ${targetGpa.toFixed(2)}, you must achieve an average of at least ${neededpoints.toFixed(2)} (${closestGrade === 'A+' ? 'A' : closestGrade}) in this term's courses.` 
+    return {
+      possible: true,
+      text: `To secure a cumulative GPA of ${targetGpa.toFixed(2)}, you must achieve an average of at least ${neededpoints.toFixed(2)} (${closestGrade === 'A+' ? 'A' : closestGrade}) in this term's courses.`
     };
   }, [currentCumulativeGpa, totalHistoricalSemesters, targetGpa]);
 
@@ -284,7 +284,7 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
 
       {/* Main Grid: Chart and What-IF simulator */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
-        
+
         {/* GPA Projections Line Chart Block - col-span-7 */}
         <div className={cn(
           "xl:col-span-7 bento-card flex flex-col justify-between h-[450px] overflow-hidden",
@@ -307,76 +307,76 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
           {/* Line Chart Component container */}
           <div className="flex-1 w-full min-h-[250px] relative">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart 
-                data={chartData} 
+              <LineChart
+                data={chartData}
                 margin={{ top: 20, right: 30, left: -10, bottom: 10 }}
               >
-                <CartesianGrid 
-                  strokeDasharray="3 3" 
-                  vertical={false} 
-                  stroke={darkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)"} 
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke={darkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)"}
                 />
-                <XAxis 
-                  dataKey="name" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fill: '#86868B', fontSize: 11, fontWeight: 500 }} 
+                <XAxis
+                  dataKey="name"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#86868B', fontSize: 11, fontWeight: 500 }}
                 />
-                <YAxis 
-                  domain={[2.0, 4.0]} 
+                <YAxis
+                  domain={[2.0, 4.0]}
                   allowDecimals={true}
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fill: '#86868B', fontSize: 11, fontWeight: 500 }} 
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#86868B', fontSize: 11, fontWeight: 500 }}
                 />
-                <Tooltip 
-                  contentStyle={{ 
-                    borderRadius: '20px', 
-                    border: 'none', 
-                    boxShadow: '0 15px 30px rgba(0,0,0,0.15)', 
-                    background: darkMode ? '#2C2C2E' : '#FFFFFF', 
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: '20px',
+                    border: 'none',
+                    boxShadow: '0 15px 30px rgba(0,0,0,0.15)',
+                    background: darkMode ? '#2C2C2E' : '#FFFFFF',
                     color: darkMode ? '#FFFFFF' : '#1D1D1F',
                     fontSize: '12px',
                     padding: '12px 16px'
                   }}
                   itemStyle={{ margin: 2 }}
                 />
-                
+
                 {/* Horizontal target guide line */}
-                <ReferenceLine 
-                  y={targetGpa} 
-                  stroke="#FF9500" 
-                  strokeDasharray="4 4" 
+                <ReferenceLine
+                  y={targetGpa}
+                  stroke="#FF9500"
+                  strokeDasharray="4 4"
                   strokeWidth={2}
-                  label={{ 
-                    value: `Target (${targetGpa.toFixed(2)})`, 
-                    fill: '#FF9500', 
-                    fontSize: 10, 
-                    fontWeight: 700, 
-                    position: 'top' 
-                  }} 
+                  label={{
+                    value: `Target (${targetGpa.toFixed(2)})`,
+                    fill: '#FF9500',
+                    fontSize: 10,
+                    fontWeight: 700,
+                    position: 'top'
+                  }}
                 />
 
                 {/* Historical data spline curve */}
-                <Line 
-                  type="monotone" 
-                  dataKey="historicalGpa" 
-                  stroke="#0071E3" 
-                  strokeWidth={3} 
-                  dot={{ r: 5, strokeWidth: 2, fill: darkMode ? '#1D1D1F' : '#FFFFFF' }} 
+                <Line
+                  type="monotone"
+                  dataKey="historicalGpa"
+                  stroke="#0071E3"
+                  strokeWidth={3}
+                  dot={{ r: 5, strokeWidth: 2, fill: darkMode ? '#1D1D1F' : '#FFFFFF' }}
                   activeDot={{ r: 7 }}
                   name="Verified Term GPA"
                   connectNulls={true}
                 />
 
                 {/* Projected data spline curve */}
-                <Line 
-                  type="monotone" 
-                  dataKey="projectedGpa" 
-                  stroke="#0071E3" 
-                  strokeWidth={3} 
+                <Line
+                  type="monotone"
+                  dataKey="projectedGpa"
+                  stroke="#0071E3"
+                  strokeWidth={3}
                   strokeDasharray="6 6"
-                  dot={{ r: 5, stroke: '#0071E3', fill: '#0071E3', strokeWidth: 2 }} 
+                  dot={{ r: 5, stroke: '#0071E3', fill: '#0071E3', strokeWidth: 2 }}
                   activeDot={{ r: 7 }}
                   name="Projected Term GPA"
                 />
@@ -403,7 +403,7 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
 
         {/* Interactive Grade simulator / course builder - col-span-5 */}
         <div className="xl:col-span-5 space-y-6 flex flex-col justify-between">
-          
+
           {/* Target GPA Selector */}
           <div className={cn(
             "p-6 rounded-[32px] border",
@@ -413,16 +413,16 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
               <Sliders size={18} className="text-amber-500" />
               <h3 className="font-semibold text-sm">Target GPA Benchmarking</h3>
             </div>
-            
+
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className={cn("text-xs tracking-tight", darkMode ? "text-white/70" : "text-gray-600")}>Your Cumulative Goal:</span>
                 <span className="font-black text-amber-500 text-lg">{targetGpa.toFixed(2)} GPA</span>
               </div>
-              <input 
-                type="range" 
-                min="3.0" 
-                max="4.0" 
+              <input
+                type="range"
+                min="3.0"
+                max="4.0"
                 step="0.05"
                 value={targetGpa}
                 onChange={(e) => setTargetGpa(parseFloat(e.target.value))}
@@ -430,8 +430,8 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
               />
               <div className={cn(
                 "p-3 rounded-2xl text-[11px] leading-relaxed flex items-start space-x-2.5 border transition-colors",
-                requiredGradeAnalysis.possible 
-                  ? (darkMode ? "bg-amber-500/5 text-amber-400 border-amber-500/10" : "bg-amber-500/[0.03] text-amber-800 border-amber-500/10") 
+                requiredGradeAnalysis.possible
+                  ? (darkMode ? "bg-amber-500/5 text-amber-400 border-amber-500/10" : "bg-amber-500/[0.03] text-amber-800 border-amber-500/10")
                   : (darkMode ? "bg-red-500/5 text-red-400 border-red-500/10" : "bg-red-500/[0.03] text-red-800 border-red-500/10")
               )}>
                 <Info size={14} className="shrink-0 mt-0.5 text-amber-500" />
@@ -457,8 +457,8 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
 
             <div className="space-y-3.5 max-h-[190px] overflow-y-auto pr-1">
               {currentCourses.map((c) => (
-                <div 
-                  key={c.id} 
+                <div
+                  key={c.id}
                   className={cn(
                     "p-3 rounded-2xl flex items-center justify-between border group transition-all duration-300",
                     darkMode ? "bg-white/[0.01] border-white/5 hover:bg-white/[0.03]" : "bg-[#FBFBFD] border-black/[0.02] hover:bg-gray-50"
@@ -485,8 +485,8 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
                       onChange={(e) => handleGradeChange(c.id, e.target.value)}
                       className={cn(
                         "p-1.5 px-3 text-xs font-bold rounded-xl transition-all border outline-none cursor-pointer",
-                        darkMode 
-                          ? "bg-[#2C2C2E] text-white border-white/10 hover:border-white/30" 
+                        darkMode
+                          ? "bg-[#2C2C2E] text-white border-white/10 hover:border-white/30"
                           : "bg-white text-black border-black/[0.08] hover:border-black/[0.15]"
                       )}
                     >
@@ -497,12 +497,13 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
 
                     {/* Delete for virtual course scenario */}
                     {c.isCustom && (
-                      <button 
+                      <button
+                        type="button"
                         onClick={() => handleDeleteCourse(c.id)}
                         className={cn(
                           "w-8 h-8 rounded-xl flex items-center justify-center transition-colors border",
-                          darkMode 
-                            ? "bg-red-500/10 hover:bg-red-500/20 text-red-400 border-red-500/20" 
+                          darkMode
+                            ? "bg-red-500/10 hover:bg-red-500/20 text-red-400 border-red-500/20"
                             : "bg-red-500/5 hover:bg-red-500/10 text-red-600 border-red-500/10"
                         )}
                         title="Remove custom virtual module"
@@ -517,31 +518,31 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
 
             {/* Virtual courses quick form */}
             <form onSubmit={handleAddCourse} className="mt-5 pt-4 border-t border-black/[0.05] dark:border-white/5 flex gap-2">
-              <input 
+              <input
                 type="text"
                 placeholder="Course code (e.g. CS-452)"
                 value={newCourseCode}
                 onChange={(e) => setNewCourseCode(e.target.value)}
                 className={cn(
                   "flex-1 p-2 px-3 text-xs rounded-xl border outline-none",
-                  darkMode 
-                    ? "bg-[#2B2B2C]/50 text-white border-white/10 focus:border-blue-500 focus:bg-[#2B2B2C]" 
+                  darkMode
+                    ? "bg-[#2B2B2C]/50 text-white border-white/10 focus:border-blue-500 focus:bg-[#2B2B2C]"
                     : "bg-gray-50 text-black border-black/[0.08] focus:border-blue-500 focus:bg-white"
                 )}
               />
-              <input 
+              <input
                 type="text"
                 placeholder="Course name"
                 value={newCourseName}
                 onChange={(e) => setNewCourseName(e.target.value)}
                 className={cn(
                   "flex-[2_2_0%] p-2 px-3 text-xs rounded-xl border outline-none",
-                  darkMode 
-                    ? "bg-[#2B2B2C]/50 text-white border-white/10 focus:border-blue-500 focus:bg-[#2B2B2C]" 
+                  darkMode
+                    ? "bg-[#2B2B2C]/50 text-white border-white/10 focus:border-blue-500 focus:bg-[#2B2B2C]"
                     : "bg-gray-50 text-black border-black/[0.08] focus:border-blue-500 focus:bg-white"
                 )}
               />
-              <button 
+              <button
                 type="submit"
                 className="p-2 px-3 bg-blue-500 text-white text-xs font-bold rounded-xl hover:bg-blue-600 transition-colors shrink-0 flex items-center space-x-1"
               >

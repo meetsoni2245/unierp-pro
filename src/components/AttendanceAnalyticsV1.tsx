@@ -1,33 +1,33 @@
 import { useState, useEffect, useMemo } from "react";
-import { 
-  AlertTriangle, 
-  TrendingUp, 
-  Calculator, 
-  AlertCircle, 
-  CheckCircle2, 
-  Award, 
-  BookOpen, 
-  Users, 
-  CheckSquare, 
-  Building2, 
-  ChevronRight, 
-  Search, 
+import {
+  AlertTriangle,
+  TrendingUp,
+  Calculator,
+  AlertCircle,
+  CheckCircle2,
+  Award,
+  BookOpen,
+  Users,
+  CheckSquare,
+  Building2,
+  ChevronRight,
+  Search,
   BarChart2,
   Calendar,
   Layers,
   Sparkles
 } from "lucide-react";
-import { 
-  ResponsiveContainer, 
-  AreaChart, 
-  Area, 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  Cell, 
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Cell,
   Legend,
   PieChart,
   Pie
@@ -48,6 +48,7 @@ interface AttendanceAnalyticsV1Props {
 export default function AttendanceAnalyticsV1({ user, darkMode = false, showNotify }: AttendanceAnalyticsV1Props) {
   // Global View States
   const [activeSubTab, setActiveSubTab] = useState<"student" | "faculty" | "hod" | "admin">("student");
+  const [prevRole, setPrevRole] = useState(user.role);
   const [loading, setLoading] = useState(true);
   const [analyticsData, setAnalyticsData] = useState<any>(null);
 
@@ -55,7 +56,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
   const [selectedSessionId, setSelectedSessionId] = useState<string>("");
   const [selectedCourseId, setSelectedCourseId] = useState<string>("");
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>("");
-  
+
   // Search Filter for Compliance & Defaulters list
   const [complianceSearch, setComplianceSearch] = useState("");
   const [defaulterSearch, setDefaulterSearch] = useState("");
@@ -64,7 +65,9 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
   const [sessionsList, setSessionsList] = useState<any[]>([]);
 
   // Auto route the initial tab based on role permissions
-  useEffect(() => {
+  if (user.role !== prevRole) {
+    setPrevRole(user.role);
+
     if (user.role === "student") {
       setActiveSubTab("student");
     } else if (user.role === "faculty") {
@@ -72,7 +75,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
     } else {
       setActiveSubTab("admin");
     }
-  }, [user.role]);
+  }
 
   // Fetch available academic sessions to toggle history
   useEffect(() => {
@@ -88,23 +91,27 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
       .catch((err) => console.error("Failed to load sessions list", err));
   }, []);
 
-  // Primary Data Fetch Loop
-  const fetchAnalytics = () => {
+  // Primary Data Fetch Loop with parameter overrides
+  const fetchAnalytics = (
+    sessionId = selectedSessionId,
+    courseId = selectedCourseId,
+    departmentId = selectedDepartmentId
+  ) => {
     setLoading(true);
     let url = `/attendance/analytics/detailed?`;
-    if (selectedSessionId) url += `sessionId=${selectedSessionId}&`;
-    if (selectedCourseId) url += `courseId=${selectedCourseId}&`;
-    if (selectedDepartmentId) url += `departmentId=${selectedDepartmentId}&`;
+    if (sessionId) url += `sessionId=${sessionId}&`;
+    if (courseId) url += `courseId=${courseId}&`;
+    if (departmentId) url += `departmentId=${departmentId}&`;
 
     api.get(url)
       .then((res) => {
         setAnalyticsData(res.data);
         // Pre-fill dropdown selections if not already selected
         if (res.data) {
-          if (!selectedDepartmentId && res.data.departmentsList?.length > 0) {
+          if (!departmentId && res.data.departmentsList?.length > 0) {
             setSelectedDepartmentId(String(res.data.departmentsList[0].id));
           }
-          if (!selectedCourseId && res.data.facultyCoursesList?.length > 0) {
+          if (!courseId && res.data.facultyCoursesList?.length > 0) {
             setSelectedCourseId(String(res.data.facultyCoursesList[0].id));
           }
         }
@@ -117,11 +124,26 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
         setLoading(false);
       });
   };
-
+  /**
+   * Intentional cascading initialization:
+   * Department selection determines available courses,
+   * and course selection determines analytics scope.
+   * Auto-selection is required for Attendance Analytics UX.
+   */
   // Re-run whenever filters change
   useEffect(() => {
-    fetchAnalytics();
-  }, [selectedSessionId, selectedCourseId, selectedDepartmentId]);
+    if (
+      selectedSessionId ||
+      selectedCourseId ||
+      selectedDepartmentId
+    ) {
+      fetchAnalytics();
+    }
+  }, [
+    selectedSessionId,
+    selectedCourseId,
+    selectedDepartmentId,
+  ]);
 
   // Handle Event Bus Trigger Simulation (Refreshes metrics)
   const handleSimulateRefresh = () => {
@@ -134,8 +156,8 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
   const getSubCardBg = () => darkMode ? "bg-white/[0.02]" : "bg-neutral-50";
 
   // Compute calculated metrics
-  const displaySessionName = analyticsData?.activeSession 
-    ? `${analyticsData.activeSession.semesterName} (${analyticsData.activeSession.academicYear})` 
+  const displaySessionName = analyticsData?.activeSession
+    ? `${analyticsData.activeSession.semesterName} (${analyticsData.activeSession.academicYear})`
     : "No active session loaded";
 
   return (
@@ -160,7 +182,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
         {/* Action controls & Filters */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Simulation Event trigger representing event bus */}
-          <button 
+          <button
             onClick={handleSimulateRefresh}
             className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0071E3] hover:bg-blue-600 text-white transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
           >
@@ -172,7 +194,11 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
             <label className="text-[10px] uppercase font-black text-[#86868B] leading-none">Session:</label>
             <select
               value={selectedSessionId}
-              onChange={(e) => setSelectedSessionId(e.target.value)}
+              onChange={(e) => {
+                const nextSessionId = e.target.value;
+                setSelectedSessionId(nextSessionId);
+                fetchAnalytics(nextSessionId, selectedCourseId, selectedDepartmentId);
+              }}
               className={`text-xs font-bold rounded-xl px-3 py-2 border outline-none ${darkMode ? "bg-neutral-900 border-white/10 text-white" : "bg-white border-black/[0.08]"}`}
             >
               {sessionsList.map((s: any) => (
@@ -258,7 +284,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                     <div>
                       <h3 className="text-3xl font-extrabold tracking-tight">{analyticsData.student.overallPercentage}%</h3>
                       <div className="w-full bg-black/[0.05] dark:bg-white/[0.05] h-1.5 rounded-full mt-2 overflow-hidden">
-                        <div 
+                        <div
                           className={`h-full rounded-full ${analyticsData.student.overallPercentage >= 75 ? "bg-[#34C759]" : "bg-[#FF3B30]"}`}
                           style={{ width: `${analyticsData.student.overallPercentage}%` }}
                         />
@@ -292,10 +318,9 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] uppercase font-black ${
-                          analyticsData.student.risk.level === "CRITICAL" ? "bg-red-500/15 text-red-500" :
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] uppercase font-black ${analyticsData.student.risk.level === "CRITICAL" ? "bg-red-500/15 text-red-500" :
                           analyticsData.student.risk.level === "CAUTION" ? "bg-amber-500/15 text-amber-500" : "bg-emerald-500/15 text-emerald-500"
-                        }`}>
+                          }`}>
                           {analyticsData.student.risk.level}
                         </span>
                       </div>
@@ -327,7 +352,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                           </div>
 
                           <div className="w-full bg-black/[0.05] dark:bg-white/[0.05] h-1.5 rounded-full overflow-hidden">
-                            <div 
+                            <div
                               className={`h-full rounded-full ${sub.percentage >= 75 ? "bg-emerald-500" : "bg-red-500"}`}
                               style={{ width: `${sub.percentage}%` }}
                             />
@@ -354,9 +379,8 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                               <span className="text-[10px] font-black uppercase text-[#86868B]">Target Rate</span>
                               <h4 className="text-sm font-black text-[#1D1D1F] dark:text-white">{rec.target}% Limit</h4>
                             </div>
-                            <span className={`text-[11px] font-black uppercase px-2.5 py-1 rounded-lg ${
-                              rec.requiredClasses === 0 ? "bg-emerald-500/10 text-emerald-500" : "bg-[#0071E3]/10 text-[#0071E3]"
-                            }`}>
+                            <span className={`text-[11px] font-black uppercase px-2.5 py-1 rounded-lg ${rec.requiredClasses === 0 ? "bg-emerald-500/10 text-emerald-500" : "bg-[#0071E3]/10 text-[#0071E3]"
+                              }`}>
                               {rec.requiredClasses === 0 ? "Achieved" : `+ ${rec.requiredClasses} Classes`}
                             </span>
                           </div>
@@ -383,8 +407,8 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                         <AreaChart data={analyticsData.student.trend}>
                           <defs>
                             <linearGradient id="studentGrad" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#0071E3" stopOpacity={0.25}/>
-                              <stop offset="95%" stopColor="#0071E3" stopOpacity={0}/>
+                              <stop offset="5%" stopColor="#0071E3" stopOpacity={0.25} />
+                              <stop offset="95%" stopColor="#0071E3" stopOpacity={0} />
                             </linearGradient>
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" opacity={darkMode ? 0.05 : 0.1} />
@@ -425,7 +449,9 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                     <span className="text-xs font-bold text-[#86868B] uppercase tracking-wider block">Assigned Catalog Toggle:</span>
                     <select
                       value={selectedCourseId}
-                      onChange={(e) => setSelectedCourseId(e.target.value)}
+                      onChange={(e) => {
+                        setSelectedCourseId(e.target.value);
+                      }}
                       className={`text-xs font-bold rounded-xl px-3 py-1.5 border outline-none ${darkMode ? "bg-neutral-900 border-white/10 text-white" : "bg-white border-black/[0.08]"}`}
                     >
                       {analyticsData.facultyCoursesList?.map((cr: any) => (
@@ -599,7 +625,9 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                     <span className="text-xs font-bold text-[#86868B] uppercase tracking-wider block">Inspecting Department:</span>
                     <select
                       value={selectedDepartmentId}
-                      onChange={(e) => setSelectedDepartmentId(e.target.value)}
+                      onChange={(e) => {
+                        setSelectedDepartmentId(e.target.value);
+                      }}
                       className={`text-xs font-bold rounded-xl px-3 py-1.5 border outline-none ${darkMode ? "bg-neutral-900 border-white/10 text-white" : "bg-white border-black/[0.08]"}`}
                     >
                       {analyticsData.departmentsList?.map((dp: any) => (
@@ -609,7 +637,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                       ))}
                     </select>
                   </div>
-                  
+
                   <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-extrabold uppercase">
                     HOD Operational Clearance Platform
                   </span>
@@ -771,8 +799,8 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                     <div>
                       <h3 className="text-3xl font-extrabold tracking-tight">{analyticsData.admin.overallAverage}%</h3>
                       <div className="w-full bg-black/[0.05] dark:bg-white/[0.05] h-1 rounded-full mt-2.5">
-                        <div 
-                          className="bg-emerald-500 h-full rounded-full" 
+                        <div
+                          className="bg-emerald-500 h-full rounded-full"
                           style={{ width: `${analyticsData.admin.overallAverage}%` }}
                         />
                       </div>
@@ -869,9 +897,8 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                                 {co.name}
                               </td>
                               <td className="py-2.5 text-center">
-                                <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase ${
-                                  co.isCompliant ? "bg-emerald-500/15 text-emerald-500" : "bg-red-400/15 text-red-500"
-                                }`}>
+                                <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase ${co.isCompliant ? "bg-emerald-500/15 text-emerald-500" : "bg-red-400/15 text-red-500"
+                                  }`}>
                                   {co.isCompliant ? "Compliant" : "Deficit"}
                                 </span>
                               </td>

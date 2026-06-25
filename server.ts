@@ -9,7 +9,7 @@ import { parse } from "csv-parse/sync";
 import { randomUUID, randomInt } from "crypto";
 import QRCode from "qrcode";
 import { db, USE_POSTGRES } from "./src/db/index.ts";
-import { users, students, departments, batches, courses, enrollments, transactions, timetables, attendance, feeStructures, auditLogs, notifications, applications, academicSessions, exams, examRegistrations, examSeating, examResults, gradeScales, resultRevisions, semesterGpa, cumulativeGpa, transcripts, transcriptSnapshots, graduationStatus, guardians, studentGuardians, degreeVerifications, verificationAuditLogs, transcriptVerifications, campuses, campusSettings } from "./src/db/schema.ts";
+import { users, students, departments, batches, courses, enrollments, transactions, timetables, attendance, feeStructures, auditLogs, notifications, applications, academicSessions, exams, examRegistrations, examSeating, examResults, gradeScales, resultRevisions, semesterGpa, cumulativeGpa, transcripts, transcriptSnapshots, graduationStatus, guardians, studentGuardians, degreeVerifications, verificationAuditLogs, transcriptVerifications, campuses, campusSettings } from "./src/db/schema-sqlite.ts";
 import { eq, and, asc, desc, count, ne, inArray, notInArray, or, like, sql, sum, avg, lt } from "drizzle-orm";
 import PDFDocument from "pdfkit";
 import { Type } from "@google/genai";
@@ -32,7 +32,13 @@ import { drawMarksheetPdf, drawIdCardPdf } from "./server/modules/pdf/pdf.servic
 
 dotenv.config();
 
-const JWT_SECRET = process.env.JWT_SECRET || "unierp-pro-secret-development";
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  throw new Error(
+    "JWT_SECRET environment variable is required."
+  );
+}
 
 const SECURE_MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB Limit
 
@@ -696,15 +702,20 @@ async function startServer() {
     const [adminUser] = await db.select().from(users).where(eq(users.email, "admin@university.edu")).limit(1).all();
     if (!adminUser) {
       console.log("Creating default admin...");
+      
       const hashedPassword = await bcrypt.hash("admin123", 12);
-      await db.insert(users).values({
+      console.log("About to insert admin...");
+      const query = db.insert(users).values({
         email: "admin@university.edu",
         password: hashedPassword,
         fullName: "System Admin",
         role: "admin",
         verificationHash: randomUUID(),
         isEmailVerified: true,
-      }).run();
+      });
+      console.log(query.toSQL());
+      await query.run();
+      console.log("✅ Admin created");
       console.log("Default admin created: admin@university.edu / admin123");
     }
 
@@ -712,6 +723,7 @@ async function startServer() {
     const [studentUser] = await db.select().from(users).where(eq(users.email, "student@university.edu")).limit(1).all();
     if (!studentUser) {
       console.log("Creating default student user...");
+      console.log("➡️ About to insert student user");
       const hashedPassword = await bcrypt.hash("student123", 12);
       const [newStuUser] = await db.insert(users).values({
         email: "student@university.edu",
@@ -722,6 +734,8 @@ async function startServer() {
         isEmailVerified: true,
         isOnboarded: false, // Default onboarding behavior
       }).returning().all();
+
+      console.log("✅ Student user created");
 
       const defaultBatch = activeBatches[0];
       const defaultDept = activeDepts[0];

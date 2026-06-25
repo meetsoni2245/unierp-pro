@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { 
-  Building, 
-  Users, 
-  BookOpen, 
-  ArrowLeftRight, 
-  Settings, 
-  Plus, 
-  GraduationCap, 
+import {
+  Building,
+  Users,
+  BookOpen,
+  ArrowLeftRight,
+  Settings,
+  Plus,
+  GraduationCap,
   CreditCard,
   ShieldCheck,
   Activity,
@@ -72,7 +72,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
 
   // Transfer Forms
   const [activeSubTab, setActiveSubTab] = useState<"overview" | "transfers" | "settings">("overview");
-  
+
   // Student Transfer State
   const [studentId, setStudentId] = useState("");
   const [selectedStudentTargetCampus, setSelectedStudentTargetCampus] = useState("");
@@ -111,7 +111,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
       if (data.success) {
         setAnalytics(data.analytics);
         setIsSuper(data.isSuper);
-        
+
         // Auto-select settings campus if not super
         if (!data.isSuper && data.analytics.length > 0) {
           const homeCap = data.analytics[0];
@@ -360,7 +360,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
 
   return (
     <div className="w-full max-w-7xl mx-auto space-y-8" id="campus-dashboard-module">
-      
+
       {/* Header Banner */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between border-b pb-6 border-gray-200 dark:border-zinc-800">
         <div>
@@ -376,7 +376,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
             Multi-Campus Infrastructure
           </h1>
           <p className="text-sm text-[#86868B] mt-1">
-            {isSuper 
+            {isSuper
               ? "Super Admin Console: Central management of campuses, network settings, and smart transfer engines."
               : "Campus Administrator: Complete settings isolation, attendance boundaries, local rosters and finances."
             }
@@ -385,6 +385,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
 
         {isSuper && (
           <button
+            type="button"
             onClick={() => { trackUxClick("Campus: Click Create New Campus Modal"); setShowCreateModal(true); }}
             className="mt-4 md:mt-0 px-4 py-2 bg-black hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-black rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-sm"
           >
@@ -396,16 +397,17 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
       {/* Sub tabs hierarchy */}
       <div className="flex items-center gap-2 border-b border-gray-100 dark:border-zinc-900 pb-2">
         <button
+          type="button"
           onClick={() => setActiveSubTab("overview")}
-          className={`px-4 py-2 text-xs font-medium rounded-lg transition-all ${
-            activeSubTab === "overview" 
-              ? "bg-gray-100 dark:bg-zinc-800 text-black dark:text-white font-bold" 
-              : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
-          }`}
+          className={`px-4 py-2 text-xs font-medium rounded-lg transition-all ${activeSubTab === "overview"
+            ? "bg-gray-100 dark:bg-zinc-800 text-black dark:text-white font-bold"
+            : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+            }`}
         >
           Campuses Network Nodes
         </button>
         <button
+          type="button"
           onClick={() => {
             setActiveSubTab("settings");
             // Setup pre-fills
@@ -418,21 +420,20 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
               }
             }
           }}
-          className={`px-4 py-2 text-xs font-medium rounded-lg transition-all ${
-            activeSubTab === "settings" 
-              ? "bg-gray-100 dark:bg-zinc-800 text-black dark:text-white font-bold" 
-              : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
-          }`}
+          className={`px-4 py-2 text-xs font-medium rounded-lg transition-all ${activeSubTab === "settings"
+            ? "bg-gray-100 dark:bg-zinc-800 text-black dark:text-white font-bold"
+            : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+            }`}
         >
           Campus Rules & Policy Boundaries
         </button>
         <button
+          type="button"
           onClick={() => setActiveSubTab("transfers")}
-          className={`px-4 py-2 text-xs font-medium rounded-lg transition-all ${
-            activeSubTab === "transfers" 
-              ? "bg-gray-100 dark:bg-zinc-800 text-black dark:text-white font-bold" 
-              : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
-          }`}
+          className={`px-4 py-2 text-xs font-medium rounded-lg transition-all ${activeSubTab === "transfers"
+            ? "bg-gray-100 dark:bg-zinc-800 text-black dark:text-white font-bold"
+            : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+            }`}
         >
           Transfer & Reassignment Engine
         </button>
@@ -483,7 +484,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
             {/* Campus individual list */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {analytics.map((node) => (
-                <div 
+                <div
                   key={node.campusId}
                   className="p-6 border border-gray-100 dark:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-950 flex flex-col justify-between hover:shadow-md transition-all space-y-4"
                 >
@@ -507,6 +508,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
                       {isSuper && (
                         <div className="flex items-center gap-1.5">
                           <button
+                            type="button"
                             onClick={() => {
                               setSelectedEditCampus({
                                 id: node.campusId,
@@ -525,6 +527,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
                           </button>
                           {node.status !== "archived" && (
                             <button
+                              type="button"
                               onClick={() => handleArchiveCampus(node.campusId)}
                               className="p-1 bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/40 text-red-600 rounded"
                               title="Archive Campus Node"
@@ -614,11 +617,10 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
                       setEditingGradingScheme(node.settings.gradingScheme);
                       setEditingThreshold(node.settings.attendanceThreshold);
                     }}
-                    className={`w-full text-left p-3.5 rounded-xl border transition-all text-xs flex items-center justify-between cursor-pointer ${
-                      selectedSettingCampus === node.campusId 
-                        ? "border-black dark:border-white bg-[#F5F5F7] dark:bg-zinc-900 font-semibold"
-                        : "border-gray-100 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-900/50"
-                    }`}
+                    className={`w-full text-left p-3.5 rounded-xl border transition-all text-xs flex items-center justify-between cursor-pointer ${selectedSettingCampus === node.campusId
+                      ? "border-black dark:border-white bg-[#F5F5F7] dark:bg-zinc-900 font-semibold"
+                      : "border-gray-100 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-900/50"
+                      }`}
                   >
                     <div>
                       <p className="font-sans font-medium text-gray-900 dark:text-white">{node.name}</p>
@@ -768,7 +770,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
                   disabled={transferringStudent}
                   className="w-full md:w-auto px-5 py-2.5 bg-black hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-black rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-sm"
                 >
-                  <ArrowLeftRight className="w-4 h-4" /> 
+                  <ArrowLeftRight className="w-4 h-4" />
                   {transferringStudent ? "Executing reassignment..." : "Reassign Student Node"}
                 </button>
               </div>
@@ -843,7 +845,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
                   disabled={transferringFaculty || !isSuper}
                   className="w-full md:w-auto px-5 py-2.5 bg-black hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-black rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-sm disabled:opacity-50"
                 >
-                  <ArrowLeftRight className="w-4 h-4" /> 
+                  <ArrowLeftRight className="w-4 h-4" />
                   {!isSuper ? "Super Admin Reassignment Only" : transferringFaculty ? "Executing reassignment..." : "Reassign Faculty Node"}
                 </button>
               </div>
@@ -855,7 +857,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
       {/* --- Edit campus and merges modal --- */}
       {selectedEditCampus && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <motion.div 
+          <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="w-full max-w-md p-6 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl border border-gray-100 dark:border-zinc-800 space-y-4 text-black dark:text-white"
@@ -864,7 +866,8 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
               <h3 className="text-base font-sans font-bold flex items-center gap-2">
                 <Settings className="w-4 h-4 text-green-500" /> Configure Node: {selectedEditCampus.code}
               </h3>
-              <button 
+              <button
+                type="button"
                 onClick={() => setSelectedEditCampus(null)}
                 className="text-gray-400 hover:text-black dark:hover:text-white text-sm font-bold font-mono"
               >
@@ -938,7 +941,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
       {/* --- Create Campus Modal --- */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <motion.div 
+          <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="w-full max-w-md p-6 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl border border-gray-100 dark:border-zinc-800 space-y-4 text-black dark:text-white"
@@ -947,7 +950,8 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
               <h3 className="text-base font-sans font-bold flex items-center gap-2">
                 <Plus className="w-5 h-5 text-green-500" /> Create Campus Node
               </h3>
-              <button 
+              <button
+                type="button"
                 onClick={() => setShowCreateModal(false)}
                 className="text-gray-400 hover:text-black dark:hover:text-white text-sm font-bold font-mono"
               >
@@ -982,7 +986,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
 
               <div className="p-3 bg-gray-50 dark:bg-zinc-900/60 rounded-xl space-y-2">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#86868B]">Initial Boundaries Setup</span>
-                
+
                 <div>
                   <label className="block text-[10px] font-mono font-semibold text-gray-550 mb-1">Grading Scheme</label>
                   <select

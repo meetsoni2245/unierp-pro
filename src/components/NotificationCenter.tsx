@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useToast } from "../context/ToastContext.tsx";
-import { 
-  Bell, 
-  Check, 
-  Clock, 
-  BookOpen, 
-  AlertTriangle, 
-  Megaphone, 
-  CheckCircle2, 
-  Trash2, 
-  X, 
-  Play, 
+import {
+  Bell,
+  Check,
+  Clock,
+  BookOpen,
+  AlertTriangle,
+  Megaphone,
+  CheckCircle2,
+  Trash2,
+  X,
+  Play,
   RotateCcw,
   Settings,
   Send,
@@ -50,14 +50,14 @@ interface NotificationCenterProps {
 export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: NotificationCenterProps) {
   const toast = useToast();
   const menuRef = useRef<HTMLDivElement>(null);
-  
+
   // State
   const [activeTab, setActiveTab] = useState<"alerts" | "broadcast" | "settings">("alerts");
   const [filterType, setFilterType] = useState<string>("ALL");
   const [severityFilter, setSeverityFilter] = useState<"ALL" | "CRITICAL" | "WARNING" | "INFORMATIONAL">("ALL");
   const [notifications, setNotifications] = useState<DatabaseNotification[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  
+
   // Broadcast fields
   const [bcTitle, setBcTitle] = useState("");
   const [bcMessage, setBcMessage] = useState("");
@@ -69,7 +69,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
   // Settings preferences (stored in localStorage)
   const [silencedCategories, setSilencedCategories] = useState<Record<string, boolean>>(() => {
     try {
-      const saved = localStorage.getItem("uni_notification_settings_silenced");
+      const saved = localStorage.getItem("uni_notification_settings_silenced:v1");
       return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
@@ -78,7 +78,10 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
 
   // Save settings preferences
   useEffect(() => {
-    localStorage.setItem("uni_notification_settings_silenced", JSON.stringify(silencedCategories));
+    localStorage.setItem(
+      "uni_notification_settings_silenced:v1",
+      JSON.stringify(silencedCategories)
+    );
   }, [silencedCategories]);
 
   // Click outside detection to close dropdown
@@ -261,11 +264,11 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
   const sortedNotifications = [...filteredNotifications].sort((a, b) => {
     const aW = (a.severity === "CRITICAL") ? 3 : (a.severity === "WARNING" ? 2 : 1);
     const bW = (b.severity === "CRITICAL") ? 3 : (b.severity === "WARNING" ? 2 : 1);
-    
+
     // Unread items within high weight come first
     const aUr = !a.isRead ? 1 : 0;
     const bUr = !b.isRead ? 1 : 0;
-    
+
     if (aUr !== bUr) return bUr - aUr;
     if (aW !== bW) return bW - aW;
     return (b.createdAt || 0) - (a.createdAt || 0);
@@ -305,7 +308,8 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                 </div>
                 <p className="text-[10px] text-[#86868B] mt-0.5">Real-time persistence terminal</p>
               </div>
-              <button 
+              <button
+                type="button"
                 onClick={onClose}
                 className={cn("p-1.5 rounded-full transition-colors", darkMode ? "hover:bg-white/5 text-gray-400 hover:text-white" : "hover:bg-black/5 text-[#86868B] hover:text-black")}
               >
@@ -316,6 +320,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
             {/* Navigation Tabs */}
             <div className="flex bg-black/[0.02] dark:bg-white/[0.02] p-1 rounded-xl gap-1 border border-black/[0.03] dark:border-white/[0.03]">
               <button
+                type="button"
                 onClick={() => setActiveTab("alerts")}
                 className={cn(
                   "flex-1 text-center py-1.5 text-xs font-semibold rounded-lg transition-all",
@@ -328,6 +333,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
               </button>
               {(userRole === "admin" || userRole === "faculty") && (
                 <button
+                  type="button"
                   onClick={() => setActiveTab("broadcast")}
                   className={cn(
                     "flex-1 text-center py-1.5 text-xs font-semibold rounded-lg transition-all",
@@ -340,6 +346,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                 </button>
               )}
               <button
+                type="button"
                 onClick={() => setActiveTab("settings")}
                 className={cn(
                   "flex-1 text-center py-1.5 text-xs font-semibold rounded-lg transition-all",
@@ -358,7 +365,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
           {/* Tab 1: Live Alerts Feed */}
           {activeTab === "alerts" && (
             <div className="flex flex-col min-h-0">
-              
+
               {/* Prioritization Model Audits (Mitigates Alert Fatigue) */}
               <div className="p-3 px-5 border-b border-black/[0.04] dark:border-white/5 bg-[#F5F5F7] dark:bg-white/[0.02] space-y-2">
                 <div className="flex items-center justify-between">
@@ -376,11 +383,12 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                   ].map((tier) => (
                     <button
                       key={tier.id}
+                      type="button"
                       onClick={() => setSeverityFilter(tier.id as any)}
                       className={cn(
                         "p-1 rounded-lg flex flex-col items-center justify-center transition-all cursor-pointer border border-transparent",
-                        severityFilter === tier.id 
-                          ? tier.activeBg 
+                        severityFilter === tier.id
+                          ? tier.activeBg
                           : `${tier.defaultBg}`
                       )}
                     >
@@ -396,14 +404,15 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                 {["ALL", "ACADEMIC", "ATTENDANCE", "GRADE", "FINANCE", "SECURITY", "SYSTEM"].map((opt) => (
                   <button
                     key={opt}
+                    type="button"
                     onClick={() => setFilterType(opt)}
                     className={cn(
                       "text-[9px] font-bold p-1 px-2.5 rounded-full transition-all tracking-tight",
                       filterType === opt
                         ? "bg-blue-500 text-white shadow-sm"
-                        : (darkMode 
-                           ? "bg-white/5 text-gray-400 hover:text-white hover:bg-white/10"
-                           : "bg-black/[0.03] text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/[0.06]")
+                        : (darkMode
+                          ? "bg-white/5 text-gray-400 hover:text-white hover:bg-white/10"
+                          : "bg-black/[0.03] text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/[0.06]")
                     )}
                   >
                     {opt}
@@ -414,6 +423,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
               {/* Bulk operations row */}
               <div className="p-2.5 px-5 flex items-center justify-between border-b text-[10px] text-[#86868B] font-bold tracking-tight bg-black/[0.01] dark:bg-white/[0.01]">
                 <button
+                  type="button"
                   onClick={fetchNotifications}
                   className="hover:text-blue-500 flex items-center gap-1 cursor-pointer"
                 >
@@ -422,6 +432,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                 </button>
                 {unreadCount > 0 && (
                   <button
+                    type="button"
                     onClick={handleMarkAllRead}
                     className="text-blue-500 hover:text-blue-600 flex items-center gap-1 cursor-pointer"
                   >
@@ -451,7 +462,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                       bg: "bg-blue-500/10 text-blue-500",
                       icon: <Info size={12} />
                     };
-                    
+
                     if (notif.type === "SECURITY") {
                       theme = {
                         bg: "bg-red-500/10 text-red-500",
@@ -483,7 +494,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                     const notifSeverity = notif.severity || "INFORMATIONAL";
                     let severityBorderClass = "";
                     let severityIndicatorTag = null;
-                    
+
                     if (notifSeverity === "CRITICAL") {
                       severityBorderClass = "border-l-4 border-l-rose-500 bg-rose-500/[0.03] dark:bg-rose-500/[0.05]";
                       severityIndicatorTag = (
@@ -507,7 +518,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                         className={cn(
                           "p-4 flex items-start gap-3 transition-all cursor-pointer relative group",
                           severityBorderClass,
-                          notif.isRead 
+                          notif.isRead
                             ? (darkMode ? "hover:bg-white/[0.01]" : "hover:bg-gray-50")
                             : (darkMode ? "bg-white/[0.02]" : "bg-blue-500/[0.01] hover:bg-blue-500/[0.02]")
                         )}
@@ -533,14 +544,14 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                               {formatTimestamp(notif.createdAt)}
                             </span>
                           </div>
-                          
+
                           <h5 className={cn(
                             "text-xs font-bold truncate mt-0.5",
                             notif.isRead ? "text-[#86868B]" : (darkMode ? "text-white" : "text-black")
                           )}>
                             {notif.title}
                           </h5>
-                          
+
                           <p className={cn(
                             "text-[11px] leading-relaxed mt-1 line-clamp-3",
                             darkMode ? "text-[#86868B]" : "text-gray-500"
@@ -551,6 +562,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
 
                         {/* Flush and delete icon */}
                         <button
+                          type="button"
                           onClick={(e) => handleDelete(notif.id, e)}
                           className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg shrink-0 text-[#86868B] hover:text-red-500 hover:bg-red-500/10 self-center"
                           title="Erase notification log"
@@ -691,13 +703,13 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                 ].map((item) => {
                   const isSilenced = silencedCategories[item.key] || false;
                   return (
-                    <div 
+                    <div
                       key={item.key}
                       onClick={() => toggleCategorySilence(item.key)}
                       className={cn(
                         "p-3 rounded-xl border transition-all flex items-center justify-between cursor-pointer",
-                        darkMode 
-                          ? "bg-white/[0.01] border-white/5 hover:bg-white/[0.03]" 
+                        darkMode
+                          ? "bg-white/[0.01] border-white/5 hover:bg-white/[0.03]"
                           : "bg-[#FBFBFD] border-black/[0.03] hover:bg-gray-50"
                       )}
                     >
@@ -747,7 +759,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
 // -------------------------------------------------------------
 export function DeadlinesWidget({ darkMode }: { darkMode: boolean }) {
   const toast = useToast();
-  
+
   // High fidelity default assignments list
   const [deadlines, setDeadlines] = useState([
     {
@@ -830,12 +842,12 @@ export function DeadlinesWidget({ darkMode }: { darkMode: boolean }) {
                   {dl.title}
                 </h4>
               </div>
-              
+
               <div className="text-right shrink-0">
                 <span className={cn(
                   "p-1 px-2 text-[10px] font-bold rounded-lg shrink-0",
-                  dl.hoursLeft <= 24 
-                    ? "bg-[#FF3B30]/10 text-[#FF3B30] animate-pulse" 
+                  dl.hoursLeft <= 24
+                    ? "bg-[#FF3B30]/10 text-[#FF3B30] animate-pulse"
                     : (darkMode ? "bg-white/5 text-[#86868B]" : "bg-black/5 text-[#1D1D1F]")
                 )}>
                   {dl.hoursLeft}h Left
@@ -850,31 +862,33 @@ export function DeadlinesWidget({ darkMode }: { darkMode: boolean }) {
                 <span>{dl.totalProgress}%</span>
               </div>
               <div className={cn("h-1 w-full rounded-full overflow-hidden", darkMode ? "bg-white/5" : "bg-black/5")}>
-                <div 
+                <div
                   className={cn(
                     "height-full h-1 rounded-full transition-all duration-700",
                     dl.hoursLeft <= 24 ? "bg-amber-500" : "bg-blue-500"
-                  )} 
-                  style={{ width: `${dl.totalProgress}%` }} 
+                  )}
+                  style={{ width: `${dl.totalProgress}%` }}
                 />
               </div>
             </div>
 
             {/* Quick interactive actions */}
             <div className="mt-4 pt-3 border-t border-black/[0.04] dark:border-white/5 flex justify-end gap-2 text-[10px] font-bold uppercase tracking-wider">
-              <button 
+              <button
+                type="button"
                 onClick={() => handleSnooze(dl.id, dl.title)}
                 className={cn(
                   "px-2.5 py-1.5 rounded-lg border cursor-pointer",
-                  darkMode 
-                    ? "bg-white/[0.02] border-white/10 hover:bg-white/10 text-white/80" 
+                  darkMode
+                    ? "bg-white/[0.02] border-white/10 hover:bg-white/10 text-white/80"
                     : "bg-white border-black/[0.06] hover:bg-gray-50 text-gray-700"
                 )}
               >
                 Snooze 12h
               </button>
-              
-              <button 
+
+              <button
+                type="button"
                 onClick={() => handleSimulateReminder(dl.id, dl.title)}
                 className="px-2.5 py-1.5 bg-[#0071E3] hover:bg-[#0071E3]/90 text-white rounded-lg cursor-pointer"
               >

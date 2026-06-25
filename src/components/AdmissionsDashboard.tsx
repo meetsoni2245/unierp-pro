@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import api from "../lib/api.ts";
 import { useToast } from "../context/ToastContext.tsx";
-import { 
-  Search, Filter, CheckCircle2, XCircle, GraduationCap, 
-  User, Phone, Mail, FileText, Check, Loader2, Calendar, 
-  DollarSign, Copy, ExternalLink, Lock, AlertCircle 
+import {
+  Search, Filter, CheckCircle2, XCircle, GraduationCap,
+  User, Phone, Mail, FileText, Check, Loader2, Calendar,
+  DollarSign, Copy, ExternalLink, Lock, AlertCircle
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -85,7 +85,7 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
 
       // Refresh applications list
       fetchApplications();
-      
+
       // Keep modal details open if approved so we show credentials, else close it
       if (action === "reject") {
         setSelectedApp(null);
@@ -122,7 +122,7 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
 
   // Filters
   const filteredApps = applicationsList.filter(app => {
-    const matchesSearch = 
+    const matchesSearch =
       app.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       app.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
       app.phone.includes(searchQuery) ||
@@ -191,15 +191,15 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
 
       {/* Roster Area */}
       <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.03] dark:border-white/5 rounded-[32px] p-6 shadow-sm space-y-6">
-        
+
         {/* Search & Action Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
           <div className="relative flex-1 max-w-md">
             <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-[#86868B]">
               <Search size={18} />
             </span>
-            <input 
-              type="text" 
+            <input
+              type="text"
               placeholder="Search by name, email, roll number..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -221,11 +221,10 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
               <button
                 key={tab.id}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`text-xs px-3 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap font-semibold ${
-                  statusFilter === tab.id 
-                    ? "bg-slate-900 text-white dark:bg-white dark:text-black" 
-                    : "bg-[#F5F5F7] dark:bg-white/5 text-[#86868B] hover:text-black dark:hover:text-white"
-                }`}
+                className={`text-xs px-3 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap font-semibold ${statusFilter === tab.id
+                  ? "bg-slate-900 text-white dark:bg-white dark:text-black"
+                  : "bg-[#F5F5F7] dark:bg-white/5 text-[#86868B] hover:text-black dark:hover:text-white"
+                  }`}
               >
                 {tab.label}
               </button>
@@ -262,8 +261,8 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
               </thead>
               <tbody className="divide-y divide-[#F5F5F7] dark:divide-white/5">
                 {filteredApps.map(app => (
-                  <tr 
-                    key={app.id} 
+                  <tr
+                    key={app.id}
                     className="hover:bg-neutral-50 dark:hover:bg-white/[0.01] transition-colors text-xs"
                   >
                     <td className="py-4 px-6">
@@ -303,15 +302,14 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
                     </td>
                     <td className="py-4 px-4">
                       <div className="flex flex-col items-start gap-1">
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                          app.status === "enrolled" ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400" :
+                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${app.status === "enrolled" ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400" :
                           app.status === "reviewing" ? "bg-amber-500/10 text-amber-500" :
-                          app.status === "rejected" ? "bg-rose-500/10 text-rose-500" :
-                          "bg-zinc-100 dark:bg-white/5 text-[#86868B]"
-                        }`}>
-                          {app.status === "enrolled" ? "Activated & Enrolled" : 
-                           app.status === "reviewing" ? "Awaiting Screening" : 
-                           app.status === "rejected" ? "Rejected" : "Draft Staged"}
+                            app.status === "rejected" ? "bg-rose-500/10 text-rose-500" :
+                              "bg-zinc-100 dark:bg-white/5 text-[#86868B]"
+                          }`}>
+                          {app.status === "enrolled" ? "Activated & Enrolled" :
+                            app.status === "reviewing" ? "Awaiting Screening" :
+                              app.status === "rejected" ? "Rejected" : "Draft Staged"}
                         </span>
                         {app.rollNumberGenerated && (
                           <span className="text-[10px] font-bold font-mono text-[#0071E3] bg-[#0071E3]/5 px-2 py-0.5 rounded">
@@ -372,7 +370,7 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
 
               {/* Scrolling Content */}
               <div className="p-6 overflow-y-auto space-y-6 flex-1">
-                
+
                 {/* Applicant Bio Card */}
                 <div className="bg-[#F5F5F7] dark:bg-white/5 border border-black/[0.01] dark:border-white/5 rounded-2xl p-5 grid grid-cols-2 gap-4">
                   <div>
@@ -461,7 +459,11 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
                         <span className="text-neutral-400 font-medium">Student Roll Number</span>
                         <div className="flex items-center gap-1.5 font-bold font-mono text-[#0071E3]">
                           <span>{credentialsGenerated.rollNumber}</span>
-                          <button onClick={() => copyToClipboard(credentialsGenerated.rollNumber, "School roll ID")} className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer">
+                          <button
+                            type="button"
+                            onClick={() => copyToClipboard(credentialsGenerated.rollNumber, "School roll ID")}
+                            className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer"
+                          >
                             <Copy size={12} />
                           </button>
                         </div>
@@ -470,7 +472,11 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
                         <span className="text-neutral-400 font-medium">Core Enrollment Email</span>
                         <div className="flex items-center gap-1.5 font-bold font-mono">
                           <span>{credentialsGenerated.email}</span>
-                          <button onClick={() => copyToClipboard(credentialsGenerated.email, "Student email")} className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer">
+                          <button
+                            type="button"
+                            onClick={() => copyToClipboard(credentialsGenerated.email, "Student email")}
+                            className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer"
+                          >
                             <Copy size={12} />
                           </button>
                         </div>
@@ -479,7 +485,11 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
                         <span className="text-neutral-400 font-medium">Temporary Activation Password</span>
                         <div className="flex items-center gap-1.5 font-bold font-mono text-pink-600">
                           <span>{credentialsGenerated.pass}</span>
-                          <button onClick={() => copyToClipboard(credentialsGenerated.pass, "Temporaries Password")} className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer">
+                          <button
+                            type="button"
+                            onClick={() => copyToClipboard(credentialsGenerated.pass, "Temporaries Password")}
+                            className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer"
+                          >
                             <Copy size={12} />
                           </button>
                         </div>
