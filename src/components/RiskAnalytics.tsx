@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { RiskCard } from "./RiskCard";
 import { RiskTable, StudentRiskItem } from "./RiskTable";
 import { RiskBadge } from "./RiskBadge";
-import { 
-  AlertTriangle, ShieldAlert, Cpu, CheckCircle2, 
+import {
+  AlertTriangle, ShieldAlert, Cpu, CheckCircle2,
   HelpCircle, UserCheck, ArrowLeft, RefreshCw, BarChart2,
   Users, TrendingUp, ChevronRight, Landmark, Layers
 } from "lucide-react";
@@ -20,17 +20,10 @@ interface RiskAnalyticsProps {
 }
 
 const api = axios.create({
-  baseURL: "/api"
+  baseURL: "...",
+  withCredentials: true,
 });
 
-// Set up JWT auth token on every api request
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
 
 export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) => {
   const [loading, setLoading] = useState(true);
@@ -38,11 +31,11 @@ export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) 
   const [studentRiskData, setStudentRiskData] = useState<any>(null);
   const [selectedStudentDetail, setSelectedStudentDetail] = useState<any>(null);
   const [selectedStudentLoading, setSelectedStudentLoading] = useState(false);
-  
+
   // Faculty course filter state
   const [facultyCourses, setFacultyCourses] = useState<any[]>([]);
 
-  const fetchRiskData = async () => {
+  const fetchRiskData = useCallback(async () => {
     setLoading(true);
     try {
       if (user.role === "student") {
@@ -69,11 +62,11 @@ export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) 
     } finally {
       setLoading(false);
     }
-  };
+  }, [user.role, user.id]);
 
   useEffect(() => {
     fetchRiskData();
-  }, [user]);
+  }, [fetchRiskData]);
 
   const viewStudentReport = async (studentId: number) => {
     setSelectedStudentLoading(true);
@@ -274,7 +267,7 @@ export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) 
             <div className={`p-6 border rounded-2xl ${darkMode ? "border-white/10 bg-neutral-950" : "border-black/[0.05] bg-gray-50/40"}`}>
               <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">My Risk Status</h3>
               <p className="text-xs text-gray-500 mt-1 font-mono">Personal workstation diagnostics scorecard query matching live administrative audits.</p>
-              
+
               {studentRiskData && (
                 <div className="mt-4 flex items-center justify-between border-t border-black/[0.04] dark:border-white/5 pt-4 text-xs font-mono text-gray-500">
                   <span>Current Standing:</span>
@@ -426,9 +419,9 @@ export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) 
                           <span className="font-mono font-semibold text-red-500">{pct}% At-Risk (CRIT/HIGH)</span>
                         </div>
                         <div className="w-full bg-gray-200 dark:bg-neutral-800 rounded-full h-2 overflow-hidden mt-1.5">
-                          <div 
-                            className="bg-red-500 h-2 rounded-full" 
-                            style={{ width: `${Math.max(4, pct)}%` }} 
+                          <div
+                            className="bg-red-500 h-2 rounded-full"
+                            style={{ width: `${Math.max(4, pct)}%` }}
                           />
                         </div>
                         <div className="flex space-x-4 mt-2 text-[10px] font-mono text-gray-400">
@@ -568,8 +561,8 @@ export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) 
           )}
 
           {/* MASTER DETAILED RISK DATABASE TABLE */}
-          <RiskTable 
-            data={allRiskData} 
+          <RiskTable
+            data={allRiskData}
             onSelectStudent={viewStudentReport}
             darkMode={darkMode}
           />

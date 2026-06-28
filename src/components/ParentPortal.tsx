@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   BookOpen,
   Calendar,
@@ -82,25 +82,8 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
       }
     }
     fetchChildren();
-  }, []);
-  /**
-   * Intentional coordination effect.
-   * Tab-specific data depends on both the active tab and the
-   * currently selected child. Centralizing fetch routing here
-   * avoids duplicating tab-loading logic across tab buttons and
-   * child selection handlers.
-   */
-  // Fetch tab-specific details when selecting a new tab or child
-  useEffect(() => {
-    if (selectedChild) {
-      if (activeTab === "attendance") fetchAttendanceData();
-      else if (activeTab === "results") fetchResultsData();
-      else if (activeTab === "examinations") fetchExamsData();
-      else if (activeTab === "finance") fetchFinanceData();
-      else if (activeTab === "graduation") fetchGraduationData();
-      else if (activeTab === "notifications") fetchNotifications();
-    }
-  }, [activeTab, selectedChild]);
+  }, [toast]);
+
 
   const fetchDashboardData = async () => {
     try {
@@ -114,7 +97,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
     }
   };
 
-  const fetchAttendanceData = async () => {
+  const fetchAttendanceData = useCallback(async () => {
     try {
       setTabLoading(true);
       const res = await api.get(`/parent/attendance?studentId=${selectedChild.studentId}`);
@@ -124,9 +107,9 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
     } finally {
       setTabLoading(false);
     }
-  };
+  }, [selectedChild?.studentId, toast]);
 
-  const fetchResultsData = async () => {
+  const fetchResultsData = useCallback(async () => {
     try {
       setTabLoading(true);
       const res = await api.get(`/parent/results?studentId=${selectedChild.studentId}`);
@@ -136,9 +119,9 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
     } finally {
       setTabLoading(false);
     }
-  };
+  }, [selectedChild?.studentId, toast]);
 
-  const fetchExamsData = async () => {
+  const fetchExamsData = useCallback(async () => {
     try {
       setTabLoading(true);
       const res = await api.get(`/parent/examinations?studentId=${selectedChild.studentId}`);
@@ -148,9 +131,9 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
     } finally {
       setTabLoading(false);
     }
-  };
+  }, [selectedChild?.studentId, toast]);
 
-  const fetchFinanceData = async () => {
+  const fetchFinanceData = useCallback(async () => {
     try {
       setTabLoading(true);
       const res = await api.get(`/parent/finance?studentId=${selectedChild.studentId}`);
@@ -160,9 +143,9 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
     } finally {
       setTabLoading(false);
     }
-  };
+  }, [selectedChild?.studentId, toast]);
 
-  const fetchGraduationData = async () => {
+  const fetchGraduationData = useCallback(async () => {
     try {
       setTabLoading(true);
       const res = await api.get(`/parent/graduation?studentId=${selectedChild.studentId}`);
@@ -172,9 +155,9 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
     } finally {
       setTabLoading(false);
     }
-  };
+  }, [selectedChild?.studentId, toast]);
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     try {
       setTabLoading(true);
       const res = await api.get("/parent/notifications");
@@ -184,8 +167,52 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
     } finally {
       setTabLoading(false);
     }
-  };
+  }, [toast]);
 
+  /**
+   * Intentional coordination effect.
+   * Tab-specific data depends on both the active tab and the
+   * currently selected child. Centralizing fetch routing here
+   * avoids duplicating tab-loading logic across tab buttons and
+   * child selection handlers.
+   */
+  // Fetch tab-specific details when selecting a new tab or child
+  const loadTabData = useCallback(() => {
+    if (!selectedChild) return;
+
+    switch (activeTab) {
+      case "dashboard":
+        fetchDashboardData();
+        break;
+      case "attendance":
+        fetchAttendanceData();
+        break;
+      case "results":
+        fetchResultsData();
+        break;
+      case "examinations":
+        fetchExamsData();
+        break;
+      case "finance":
+        fetchFinanceData();
+        break;
+      case "graduation":
+        fetchGraduationData();
+        break;
+      case "notifications":
+        fetchNotifications();
+        break;
+    }
+  }, [
+    activeTab,
+    selectedChild,
+    fetchAttendanceData,
+    fetchResultsData,
+    fetchExamsData,
+    fetchFinanceData,
+    fetchGraduationData,
+    fetchNotifications,
+  ]);
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[80vh] space-y-4">
@@ -266,7 +293,6 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                   if (child) {
                     setSelectedChild(child);
                     setActiveTab("dashboard");
-                    fetchDashboardData();
                   }
                 }}
                 className="appearance-none bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-lg px-4 py-2 pr-10 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900 transition cursor-pointer"
@@ -348,7 +374,10 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
           ].filter(t => t.show).map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => {
+                setActiveTab(tab.id);
+                loadTabData();
+              }}
               className={`pb-4 px-1 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${activeTab === tab.id
                 ? "border-slate-900 text-slate-900 dark:border-neutral-100 dark:text-neutral-100"
                 : "border-transparent text-[#86868B] hover:text-slate-600 dark:hover:text-neutral-300"

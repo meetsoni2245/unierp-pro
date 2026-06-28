@@ -17,21 +17,23 @@ interface RecommendationCardProps {
   darkMode?: boolean;
 }
 
+const EMPTY_WEAK_SUBJECTS: any[] = [];
+const EMPTY_STUDY_STRATEGIES: string[] = [];
+
 export const RecommendationCard: React.FC<RecommendationCardProps> = ({
   recommendedCreditLoad = 18,
   recommendedCourseLoadText = "",
-  weakSubjects = [],
-  studyStrategies = [],
+  weakSubjects = EMPTY_WEAK_SUBJECTS,
+  studyStrategies = EMPTY_STUDY_STRATEGIES,
   darkMode = false,
 }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {/* Subject Weak Areas Alert Hub */}
-      <div className={`p-6 rounded-3xl border transition-all ${
-        darkMode 
-          ? "bg-[#1C1C1E] border-white/10 text-white" 
-          : "bg-white border-[#E5E5EA] text-black"
-      }`}>
+      <div className={`p-6 rounded-3xl border transition-all ${darkMode
+        ? "bg-[#1C1C1E] border-white/10 text-white"
+        : "bg-white border-[#E5E5EA] text-black"
+        }`}>
         <div className="flex items-center gap-3 mb-6">
           <div className="p-2 bg-[#FF9500]/10 text-[#FF9500] rounded-xl">
             <AlertTriangle size={20} />
@@ -49,27 +51,25 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
         ) : (
           <div className="space-y-4">
             {weakSubjects.map((subject, idx) => (
-              <motion.div 
+              <motion.div
                 key={idx}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: idx * 0.1 }}
-                className={`p-4 rounded-2xl border ${
-                  darkMode ? "bg-white/5 border-white/5" : "bg-[#F5F5F7] border-[#E5E5EA]"
-                }`}
+                className={`p-4 rounded-2xl border ${darkMode ? "bg-white/5 border-white/5" : "bg-[#F5F5F7] border-[#E5E5EA]"
+                  }`}
               >
                 <div className="flex justify-between items-start mb-2">
                   <h4 className="font-bold flex items-center gap-2 text-sm">
                     <BookOpen size={16} className="text-[#007AFF]" />
                     {subject.courseName}
                   </h4>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                    subject.estimatedRisk === "High" 
-                      ? "bg-[#FF3B30]/10 text-[#FF3B30] border border-[#FF3B30]/30" 
-                      : subject.estimatedRisk === "Medium"
-                        ? "bg-[#FF9500]/10 text-[#FF9500] border border-[#FF9500]/30"
-                        : "bg-[#34C759]/10 text-[#34C759] border border-[#34C759]/30"
-                  }`}>
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${subject.estimatedRisk === "High"
+                    ? "bg-[#FF3B30]/10 text-[#FF3B30] border border-[#FF3B30]/30"
+                    : subject.estimatedRisk === "Medium"
+                      ? "bg-[#FF9500]/10 text-[#FF9500] border border-[#FF9500]/30"
+                      : "bg-[#34C759]/10 text-[#34C759] border border-[#34C759]/30"
+                    }`}>
                     {subject.estimatedRisk} Risk
                   </span>
                 </div>
@@ -83,11 +83,10 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
       </div>
 
       {/* Recommended Strategy Guidance */}
-      <div className={`p-6 rounded-3xl border transition-all ${
-        darkMode 
-          ? "bg-[#1C1C1E] border-white/10 text-white" 
-          : "bg-white border-[#E5E5EA] text-black"
-      }`}>
+      <div className={`p-6 rounded-3xl border transition-all ${darkMode
+        ? "bg-[#1C1C1E] border-white/10 text-white"
+        : "bg-white border-[#E5E5EA] text-black"
+        }`}>
         <div className="flex items-center gap-3 mb-6">
           <div className="p-2 bg-[#AF52DE]/10 text-[#AF52DE] rounded-xl">
             <Brain size={20} />

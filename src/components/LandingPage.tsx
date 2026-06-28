@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
-import { 
-  ArrowRight, 
-  Sparkles, 
-  GraduationCap, 
-  Clock, 
-  Check, 
-  ChevronRight, 
-  Lock, 
-  Menu, 
+import {
+  ArrowRight,
+  Sparkles,
+  GraduationCap,
+  Clock,
+  Check,
+  ChevronRight,
+  Lock,
+  Menu,
   X,
   Activity,
   Users,
@@ -36,7 +36,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
 
   return (
     <div className="min-h-screen bg-[#FBFBFD] text-[#1D1D1F] overflow-x-hidden selection:bg-blue-500/10 selection:text-blue-600 font-sans antialiased">
-      
+
       {/* GLOBAL BANNER ADDRESSING THE BUYER */}
       <div className="bg-[#1D1D1F] text-[#FFF] py-2.5 px-6 text-center text-[11px] font-medium tracking-wide">
         <span className="text-blue-400 font-semibold uppercase mr-1.5 font-mono">Institutional Strategy</span>
@@ -49,7 +49,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
       {/* NAVBAR */}
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-black/[0.03]">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          
+
           <div className="flex items-center space-x-2 cursor-pointer" onClick={() => navigate("/")} id="nav-logo">
             <div className="w-8 h-8 bg-[#1D1D1F] rounded-lg flex items-center justify-center">
               <GraduationCap className="text-white w-4.5 h-4.5" />
@@ -69,14 +69,14 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
           <div className="hidden md:flex items-center space-x-4">
             {user ? (
               <>
-                <Link 
-                  to="/portal" 
+                <Link
+                  to="/portal"
                   id="nav-portal-btn"
                   className="px-4 py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-xs font-semibold tracking-tight transition-all"
                 >
                   Enter Portal
                 </Link>
-                <button 
+                <button
                   onClick={onLogout}
                   id="nav-signout-btn"
                   className="text-slate-500 hover:text-black text-xs font-medium cursor-pointer"
@@ -86,15 +86,15 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
               </>
             ) : (
               <>
-                <Link 
-                  to="/login" 
+                <Link
+                  to="/login"
                   id="nav-signin-link"
                   className="text-slate-500 hover:text-black text-xs font-semibold transition-colors"
                 >
                   Sign In
                 </Link>
-                <Link 
-                  to="/login" 
+                <Link
+                  to="/login"
                   id="nav-getstarted-btn"
                   className="px-4 py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-xs font-semibold tracking-tight transition-all shadow-sm"
                 >
@@ -105,7 +105,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
           </div>
 
           {/* MOBILE TOGGLE */}
-          <button 
+          <button
             className="md:hidden p-2 text-slate-600 hover:text-black cursor-pointer"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             id="mobile-menu-toggle"
@@ -127,7 +127,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
             {user ? (
               <>
                 <Link to="/portal" onClick={() => setMobileMenuOpen(false)} className="text-center py-2 bg-black text-white rounded-lg text-xs font-semibold">Enter Portal</Link>
-                <button onClick={() => { onLogout(); setMobileMenuOpen(false); }} className="text-center text-slate-500 text-xs">Sign Out</button>
+                <button type="button" onClick={() => { onLogout(); setMobileMenuOpen(false); }} className="text-center text-slate-500 text-xs">Sign Out</button>
               </>
             ) : (
               <>
@@ -141,7 +141,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
 
       {/* HERO SECTION */}
       <section className="relative pt-16 md:pt-28 pb-20 bg-gradient-to-b from-white to-[#FBFBFD]" id="hero-section">
-        
+
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[400px] bg-gradient-to-b from-blue-500/[0.03] to-transparent blur-[120px] rounded-full" />
         </div>
@@ -164,14 +164,14 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
-            <Link 
+            <Link
               to="/login"
               id="hero-cta-primary"
               className="w-full sm:w-auto px-8 py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-xs font-semibold tracking-tight transition-all shadow-md"
             >
               Get Started with UniERP Pro
             </Link>
-            <a 
+            <a
               href="#why-institutions-switch"
               id="hero-cta-secondary"
               className="w-full sm:w-auto px-8 py-3 rounded-full bg-white hover:bg-slate-50 text-[#1D1D1F] text-xs font-semibold border border-slate-200 tracking-tight transition-all flex items-center justify-center space-x-2"
@@ -185,7 +185,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
         {/* HERO VISUAL: TRUE STUDENT ENGAGEMENT MEETS EXECUTIVE HEADLIGHTS */}
         <div className="mt-16 md:mt-24 max-w-4xl mx-auto px-6" id="hero-visual">
           <div className="bg-white rounded-[24px] border border-black/[0.04] shadow-[0_32px_64px_rgba(0,0,0,0.04)] p-6 md:p-8 space-y-8 relative overflow-hidden">
-            
+
             {/* Visual top bar */}
             <div className="flex justify-between items-center border-b border-slate-150 pb-5">
               <div className="flex items-center space-x-2">
@@ -204,7 +204,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
 
             {/* Core Outcome Visuals */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-              
+
               {/* Box 1 (6 Columns): Next Class */}
               <div className="md:col-span-6 p-6 rounded-2xl bg-[#FCFCFD] border border-slate-100 flex flex-col justify-between h-[160px]" id="outcome-next-class">
                 <div className="space-y-2">
@@ -261,7 +261,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
                   </div>
                   <span className="text-[10px] text-slate-400 font-mono">Status: On Track for Graduation</span>
                 </div>
-                
+
                 <p className="text-xs text-slate-600 leading-relaxed font-sans">
                   "You are only one class away from fulfilling your Computer Systems focus. Enrolling in <span className="text-blue-600 font-bold">Distributed Architectures (CS-410)</span> next quarter keeps you perfectly scheduled for graduation."
                 </p>
@@ -285,7 +285,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
       {/* WHY INSTITUTIONS SWITCH SECTION (THE STRONGEST STATEMENT OF WHY UniERP PRO REPLACES LEGACY ERPs) */}
       <section className="py-24 bg-white border-y border-black/[0.03]" id="why-institutions-switch">
         <div className="max-w-5xl mx-auto px-6">
-          
+
           <div className="text-center max-w-3xl mx-auto space-y-4 mb-20">
             <span className="text-blue-600 font-mono text-[10px] font-bold uppercase tracking-[0.2em]">The Business Case</span>
             <h2 className="text-3xl sm:text-4xl font-display font-medium tracking-tight text-[#1D1D1F] leading-tight">
@@ -298,7 +298,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
+
             {/* Value Block 1: User Adoption */}
             <div className="p-8 rounded-3xl bg-[#FBFBFD] border border-slate-100 flex flex-col justify-between h-[340px]">
               <div className="space-y-4">
@@ -392,7 +392,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            
+
             {/* Before Column */}
             <div className="p-8 rounded-3xl bg-slate-50/50 border border-slate-100 space-y-6">
               <h3 className="font-display text-lg font-bold text-red-600 flex items-center space-x-2">
@@ -401,7 +401,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
               <p className="text-xs text-slate-450 h-10">
                 When basic systems ignore student daily friction, deans face declining attendance and drop-out spikes.
               </p>
-              
+
               <div className="space-y-4 pt-4 border-t border-slate-100">
                 <div className="flex items-start space-x-3 text-slate-500 text-xs leading-relaxed">
                   <span className="text-red-500 font-bold mt-0.5">✕</span>
@@ -502,14 +502,13 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center bg-white border border-slate-100 rounded-[28px] p-6 md:p-8 shadow-sm">
-            
+
             {/* Tab Controls (4 Columns) */}
             <div className="md:col-span-5 space-y-3">
-              <button 
+              <button
                 onClick={() => setAiSelectedOutcome("advisor")}
-                className={`w-full text-left p-5 rounded-2xl transition-all cursor-pointer ${
-                  aiSelectedOutcome === "advisor" ? "bg-[#1D1D1F] text-white" : "hover:bg-slate-50 bg-[#FBFBFD] border border-slate-100"
-                }`}
+                className={`w-full text-left p-5 rounded-2xl transition-all cursor-pointer ${aiSelectedOutcome === "advisor" ? "bg-[#1D1D1F] text-white" : "hover:bg-slate-50 bg-[#FBFBFD] border border-slate-100"
+                  }`}
                 id="ai-tab-advisor"
               >
                 <div className="flex items-center space-x-2">
@@ -521,11 +520,10 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
                 </p>
               </button>
 
-              <button 
+              <button
                 onClick={() => setAiSelectedOutcome("intervention")}
-                className={`w-full text-left p-5 rounded-2xl transition-all cursor-pointer ${
-                  aiSelectedOutcome === "intervention" ? "bg-[#1D1D1F] text-white" : "hover:bg-slate-50 bg-[#FBFBFD] border border-slate-100"
-                }`}
+                className={`w-full text-left p-5 rounded-2xl transition-all cursor-pointer ${aiSelectedOutcome === "intervention" ? "bg-[#1D1D1F] text-white" : "hover:bg-slate-50 bg-[#FBFBFD] border border-slate-100"
+                  }`}
                 id="ai-tab-atrisk"
               >
                 <div className="flex items-center space-x-2">
@@ -537,11 +535,10 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
                 </p>
               </button>
 
-              <button 
+              <button
                 onClick={() => setAiSelectedOutcome("retention")}
-                className={`w-full text-left p-5 rounded-2xl transition-all cursor-pointer ${
-                  aiSelectedOutcome === "retention" ? "bg-[#1D1D1F] text-white" : "hover:bg-slate-50 bg-[#FBFBFD] border border-slate-100"
-                }`}
+                className={`w-full text-left p-5 rounded-2xl transition-all cursor-pointer ${aiSelectedOutcome === "retention" ? "bg-[#1D1D1F] text-white" : "hover:bg-slate-50 bg-[#FBFBFD] border border-slate-100"
+                  }`}
                 id="ai-tab-retention"
               >
                 <div className="flex items-center space-x-2">
@@ -556,7 +553,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
 
             {/* Outcome Display (7 Columns) */}
             <div className="md:col-span-7 bg-[#FCFCFD] border border-slate-150 rounded-2xl p-6 h-[280px] flex flex-col justify-between">
-              
+
               {aiSelectedOutcome === "advisor" && (
                 <div className="space-y-4" id="ai-outcome-display-advisor">
                   <div className="pb-3 border-b border-slate-200/60 flex justify-between items-center text-xs">
@@ -626,7 +623,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
+
             {/* Students */}
             <div className="p-8 bg-[#FBFBFD] border border-slate-100 rounded-3xl flex flex-col justify-between h-[280px]">
               <div className="space-y-4">
@@ -671,7 +668,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
       <section className="py-24 bg-[#FAFAFC] border-y border-black/[0.03]" id="identity">
         <div className="max-w-5xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
-            
+
             {/* Left Content */}
             <div className="md:col-span-6 space-y-6">
               <span className="text-blue-600 font-mono text-[10px] font-bold uppercase tracking-[0.2em]">Institutional Trust & Security</span>
@@ -789,14 +786,14 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link 
+            <Link
               to="/login"
               id="footer-cta-primary"
               className="w-full sm:w-auto px-10 py-3.5 rounded-full bg-black text-white text-xs font-semibold tracking-tight transition-all shadow-md cursor-pointer hover:bg-slate-900"
             >
               Start With UniERP Pro
             </Link>
-            <Link 
+            <Link
               to="/login"
               id="footer-cta-secondary"
               className="w-full sm:w-auto px-10 py-3.5 rounded-full bg-slate-100 text-slate-800 text-xs font-semibold hover:bg-slate-200 tracking-tight transition-all text-center"
@@ -815,7 +812,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
       {/* FOOTER */}
       <footer className="bg-[#1D1D1F] text-slate-400 py-16 text-[11px] font-sans">
         <div className="max-w-5xl mx-auto px-6 space-y-12">
-          
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-left">
             <div className="space-y-4">
               <div className="flex items-center space-x-2">
@@ -854,9 +851,9 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
             </p>
 
             <div className="flex space-x-4 font-semibold">
-              <a href="#" className="hover:text-white transition-colors">Privacy</a>
-              <a href="#" className="hover:text-white transition-colors font-sans">Security</a>
-              <a href="#" className="hover:text-white transition-colors">Terms</a>
+              <a href="/privacy" className="hover:text-white transition-colors">Privacy</a>
+              <a href="/security" className="hover:text-white transition-colors font-sans">Security</a>
+              <a href="/terms" className="hover:text-white transition-colors">Terms</a>
             </div>
           </div>
 

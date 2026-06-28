@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useReducer } from "react";
 import api from "../lib/api.ts";
 import { GraduationTracker } from "./GraduationTracker.tsx";
 import { RecommendationCard } from "./RecommendationCard.tsx";
@@ -28,20 +28,75 @@ interface AcademicPlannerProps {
   darkMode?: boolean;
 }
 
+type AcademicPlannerState = {
+  loading: boolean;
+  error: string | null;
+  plannerData: any;
+  searchTerm: string;
+  simulatedStudentUser: any | null;
+  simulatingLoading: boolean;
+};
+
+const initialAcademicPlannerState: AcademicPlannerState = {
+  loading: true,
+  error: null,
+  plannerData: null,
+  searchTerm: "",
+  simulatedStudentUser: null,
+  simulatingLoading: false,
+};
+
+type AcademicPlannerAction =
+  | { type: "SET_LOADING"; payload: boolean }
+  | { type: "SET_ERROR"; payload: string | null }
+  | { type: "SET_PLANNER_DATA"; payload: any }
+  | { type: "SET_SEARCH_TERM"; payload: string }
+  | { type: "SET_SIMULATED_STUDENT"; payload: any | null }
+  | { type: "SET_SIMULATING_LOADING"; payload: boolean };
+
+function academicPlannerReducer(
+  state: AcademicPlannerState,
+  action: AcademicPlannerAction
+): AcademicPlannerState {
+  switch (action.type) {
+    case "SET_LOADING":
+      return { ...state, loading: action.payload };
+
+    case "SET_ERROR":
+      return { ...state, error: action.payload };
+
+    case "SET_PLANNER_DATA":
+      return { ...state, plannerData: action.payload };
+
+    case "SET_SEARCH_TERM":
+      return { ...state, searchTerm: action.payload };
+
+    case "SET_SIMULATED_STUDENT":
+      return { ...state, simulatedStudentUser: action.payload };
+
+    case "SET_SIMULATING_LOADING":
+      return { ...state, simulatingLoading: action.payload };
+
+    default:
+      return state;
+  }
+}
+
 export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode = false }) => {
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [plannerData, setPlannerData] = useState<any>(null);
+  const [state, dispatch] = useReducer(academicPlannerReducer, initialAcademicPlannerState);
+  const {
+    loading,
+    error,
+    plannerData,
+    searchTerm,
+    simulatedStudentUser,
+    simulatingLoading,
+  } = state;
 
-  // Faculty Specific Selected Instructor (Faculty or administrator can simulate student results if admin)
-  const [searchTerm, setSearchTerm] = useState<string>("");
-  const [simulatedStudentUser, setSimulatedStudentUser] = useState<any | null>(null);
-  const [simulatingLoading, setSimulatingLoading] = useState<boolean>(false);
 
-  const fetchPlannerDetails = async () => {
-    setLoading(true);
-    setError(null);
-    try {
+  const fetchPlannerDetails = useCallback(async () => {
+    dispatch({ type: "SET_LOADING", payload: true });
+    dispatch({ type: "SET_ERROR", payload: null }); try {
       let endpoint = "/planner/student";
       if (user.role === "faculty") {
         endpoint = "/planner/faculty";
@@ -50,31 +105,46 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
       }
 
       const response = await api.post(endpoint, {});
-      setPlannerData(response.data);
+      dispatch({ type: "SET_PLANNER_DATA", payload: response.data });
     } catch (err: any) {
       console.error("AI Planner Loading Error:", err);
-      setError(err.response?.data?.message || err.message || "Failed to contact predictive AI modeling nodes.");
+      dispatch({ type: "SET_ERROR", payload: err.response?.data?.message || err.message || "Failed to contact predictive AI modeling nodes." });
     } finally {
-      setLoading(false);
+      dispatch({ type: "SET_LOADING", payload: false });
     }
-  };
+  }, [user.role]);
 
   useEffect(() => {
     fetchPlannerDetails();
-  }, [user.role]);
+  }, [fetchPlannerDetails]);
 
   const handleSimulateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchTerm.trim()) return;
-    setSimulatingLoading(true);
-    setError(null);
+    dispatch({
+      type: "SET_SIMULATING_LOADING",
+      payload: true,
+    });
+    dispatch({
+      type: "SET_ERROR",
+      payload: null,
+    });
     try {
       const response = await api.post("/planner/student", { userId: parseInt(searchTerm) });
-      setSimulatedStudentUser(response.data);
+      dispatch({
+        type: "SET_SIMULATED_STUDENT",
+        payload: response.data,
+      });
     } catch (err: any) {
-      setError("Unable to simulate academic planning matrix for that user ID. Ensure ID is valid.");
+      dispatch({
+        type: "SET_ERROR",
+        payload: "Unable to simulate academic planning matrix for that user ID. Ensure ID is valid.",
+      });
     } finally {
-      setSimulatingLoading(false);
+      dispatch({
+        type: "SET_SIMULATING_LOADING",
+        payload: false,
+      });
     }
   };
 
@@ -440,7 +510,12 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                   <input
                     type="number"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) =>
+                      dispatch({
+                        type: "SET_SEARCH_TERM",
+                        payload: e.target.value,
+                      })
+                    }
                     placeholder="Enter Student User ID (e.g. 1, 2, ...)"
                     className={`flex-1 px-4 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-[#AF52DE] ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
                       }`}
@@ -467,7 +542,12 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                       <span className="px-3 py-1 font-bold rounded-lg text-[10px] bg-[#007AFF]/10 text-[#007AFF] uppercase tracking-widest font-mono">Sandbox Sandbox Record</span>
                       <button
                         type="button"
-                        onClick={() => setSimulatedStudentUser(null)}
+                        onClick={() =>
+                          dispatch({
+                            type: "SET_SIMULATED_STUDENT",
+                            payload: null,
+                          })
+                        }
                         className="text-xs text-[#86868B] hover:text-[#FF3B30] transition-colors"
                       >
                         Reset Simulator

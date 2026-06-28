@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { GraduationCap, ArrowRight, Loader2, KeyRound, Mail, CheckCircle2, ShieldCheck, RefreshCw, Undo2, Lock, Phone, User, Search, CreditCard, AlertCircle, Calendar } from "lucide-react";
 import api from "../lib/api.ts";
@@ -9,6 +9,11 @@ import { requestNotificationPermission } from "../lib/notificationService.ts";
 type AuthMode = "login" | "forgot" | "reset" | "verify" | "force-reset" | "admission-portal";
 
 export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
+
+  const initialDraft = safeSessionStorage.getItem<any>(
+    STORAGE_KEYS.ADMISSIONS_DRAFT,
+    null
+  );
   const toast = useToast();
   const [mode, setMode] = useState<AuthMode>("login");
   const [loading, setLoading] = useState(false);
@@ -25,10 +30,18 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
 
   // Integrated Admission Portal States
   const [depts, setDepts] = useState<any[]>([]);
-  const [selectedDept, setSelectedDept] = useState("");
-  const [applicantName, setApplicantName] = useState("");
-  const [applicantEmail, setApplicantEmail] = useState("");
-  const [applicantPhone, setApplicantPhone] = useState("");
+  const [selectedDept, setSelectedDept] = useState(
+    () => initialDraft?.selectedDept ?? ""
+  );
+  const [applicantName, setApplicantName] = useState(
+    () => initialDraft?.applicantName ?? ""
+  );
+  const [applicantEmail, setApplicantEmail] = useState(
+    () => initialDraft?.applicantEmail ?? ""
+  );
+  const [applicantPhone, setApplicantPhone] = useState(
+    () => initialDraft?.applicantPhone ?? ""
+  );
   const [isSubmitSuccess, setIsSubmitSuccess] = useState(false);
   const [activeApplication, setActiveApplication] = useState<any>(null);
 
@@ -39,20 +52,19 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
   const [isSearchingTrack, setIsSearchingTrack] = useState(false);
   const [showStatusCheck, setShowStatusCheck] = useState(false);
 
+  const isRestoringDraft = useRef(true);
+
   // Restore Admissions draft on mount
   useEffect(() => {
     try {
       const draft = safeSessionStorage.getItem<any>(STORAGE_KEYS.ADMISSIONS_DRAFT, null);
       if (draft) {
-        if (draft.applicantName) setApplicantName(draft.applicantName);
-        if (draft.applicantEmail) setApplicantEmail(draft.applicantEmail);
-        if (draft.applicantPhone) setApplicantPhone(draft.applicantPhone);
-        if (draft.selectedDept) setSelectedDept(draft.selectedDept);
         console.log("[Admissions] Saved application form progress restored successfully.");
       }
     } catch (e) {
       console.warn("Failed to restore admissions progress template draft:", e);
     }
+    isRestoringDraft.current = false;
   }, []);
   /**
    * Intentional autosave effect.
@@ -62,6 +74,7 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
    */
   // Save Admissions draft automatically as fields work
   useEffect(() => {
+    if (isRestoringDraft.current) return;
     if (applicantName || applicantEmail || applicantPhone || selectedDept) {
       safeSessionStorage.setItem(STORAGE_KEYS.ADMISSIONS_DRAFT, {
         applicantName,
@@ -104,9 +117,13 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
     setError("");
 
     try {
-      const res = await api.post("/auth/login", { email, password });
-
-      localStorage.setItem("token", res.data.token);
+      const res = await api.post(
+        "/auth/login",
+        { email, password },
+        {
+          withCredentials: true,
+        }
+      );
 
       if (res.data.user.mustChangePassword) {
         setNewPassword("");

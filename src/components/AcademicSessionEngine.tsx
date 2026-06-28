@@ -1,20 +1,20 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useReducer } from "react";
 import api from "../lib/api.ts";
 import { useToast } from "../context/ToastContext.tsx";
-import { 
-  Layers, 
-  Calendar, 
-  Loader2, 
-  Plus, 
-  CheckCircle2, 
-  AlertTriangle, 
-  ChevronRight, 
+import {
+  Layers,
+  Calendar,
+  Loader2,
+  Plus,
+  CheckCircle2,
+  AlertTriangle,
+  ChevronRight,
   ArrowRight,
-  TrendingUp, 
-  Activity, 
+  TrendingUp,
+  Activity,
   Sparkles,
-  BookOpen, 
-  DollarSign, 
+  BookOpen,
+  DollarSign,
   ShieldCheck,
   UserCheck,
   DollarSign as MoneyIcon,
@@ -58,16 +58,66 @@ interface AcademicSessionEngineProps {
   darkMode?: boolean;
 }
 
+type EngineState = {
+  sessions: AcademicSession[];
+  batches: Batch[];
+  engineStatus: EngineStatus | null;
+  loading: boolean;
+  actionLoading: boolean;
+};
+
+const initialEngineState: EngineState = {
+  sessions: [],
+  batches: [],
+  engineStatus: null,
+  loading: true,
+  actionLoading: false,
+};
+
+type EngineAction =
+  | { type: "SET_LOADING"; payload: boolean }
+  | { type: "SET_SESSIONS"; payload: AcademicSession[] }
+  | { type: "SET_BATCHES"; payload: Batch[] }
+  | { type: "SET_ENGINE_STATUS"; payload: EngineStatus | null }
+  | { type: "SET_ACTION_LOADING"; payload: boolean };
+
+function engineReducer(state: EngineState, action: EngineAction): EngineState {
+  switch (action.type) {
+    case "SET_LOADING":
+      return { ...state, loading: action.payload };
+
+    case "SET_SESSIONS":
+      return { ...state, sessions: action.payload };
+
+    case "SET_BATCHES":
+      return { ...state, batches: action.payload };
+
+    case "SET_ENGINE_STATUS":
+      return { ...state, engineStatus: action.payload };
+
+    case "SET_ACTION_LOADING":
+      return { ...state, actionLoading: action.payload };
+
+    default:
+      return state;
+  }
+}
+
 export default function AcademicSessionEngine({ darkMode = false }: AcademicSessionEngineProps) {
   const { addToast } = useToast();
-  
+  const [engineState, dispatchEngine] = useReducer(
+    engineReducer,
+    initialEngineState
+  );
+  const { loading } = engineState;
+
   // States
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
   const [batches, setBatches] = useState<Batch[]>([]);
   const [engineStatus, setEngineStatus] = useState<EngineStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
-  
+
   // Create New Session Form States
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newYear, setNewYear] = useState("2026-2027");
@@ -86,7 +136,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
   const [isPromoting, setIsPromoting] = useState(false);
 
   // Initialize and load
-  const loadEngineData = async () => {
+  const loadEngineData = useCallback(async () => {
     setLoading(true);
     try {
       const [sessionsRes, batchesRes, statusRes] = await Promise.all([
@@ -97,7 +147,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
       setSessions(sessionsRes.data);
       setBatches(batchesRes.data);
       setEngineStatus(statusRes.data);
-      
+
       // Auto-select first batch and upcoming session if relevant
       if (batchesRes.data.length > 0 && !selectedBatchId) {
         setSelectedBatchId(batchesRes.data[0].id.toString());
@@ -114,11 +164,11 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadEngineData();
-  }, []);
+  }, [loadEngineData]);
 
   const handleCreateSession = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -263,10 +313,10 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         {/* LEFT TWO COLUMNS: SESSION CONTROL + PROMOTION CONSOLE */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           {/* HIGH-INTEGRITY PROMOTION CYCLE WIZARD */}
           <div className="bg-white dark:bg-zinc-900 border border-neutral-200/50 dark:border-white/5 rounded-3xl p-6 shadow-sm">
             <div className="flex justify-between items-center mb-6">
@@ -277,7 +327,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
                 <h3 className="text-lg font-extrabold text-[#1D1D1F] dark:text-white">Batch Cohort Promotion Engine</h3>
                 <p className="text-xs text-[#86868B]">Process structural student transitions and automatically generate required tuition billing ledger records.</p>
               </div>
-              <button 
+              <button
                 onClick={loadEngineData}
                 type="button"
                 className="p-2 bg-[#F5F5F7] dark:bg-white/5 rounded-xl text-neutral-500 hover:text-black dark:hover:text-white cursor-pointer"
@@ -335,10 +385,10 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
                 <span className="block text-[10px] font-bold text-[#86868B] uppercase tracking-wider mb-1">
                   Engine Protection Governance & Gates
                 </span>
-                
+
                 <div className="space-y-2">
                   <label className="flex items-start gap-2.5 cursor-pointer text-xs group">
-                    <input 
+                    <input
                       type="checkbox"
                       checked={overrideFinancials}
                       onChange={(e) => setOverrideFinancials(e.target.checked)}
@@ -355,7 +405,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
                   </label>
 
                   <label className="flex items-start gap-2.5 cursor-pointer text-xs group pt-2.5 border-t border-neutral-200/50 dark:border-white/5">
-                    <input 
+                    <input
                       type="checkbox"
                       checked={overrideAcademics}
                       onChange={(e) => setOverrideAcademics(e.target.checked)}
@@ -413,33 +463,33 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
 
                   {promotionResult.flaggedStudents?.length > 0 && (
                     <div className="space-y-2">
-                       <span className="block text-[10px] uppercase font-bold text-rose-500 tracking-wider flex items-center gap-1">
-                         <AlertTriangle size={11} /> Flagged Accounts Requiring Vetting Clearance ({promotionResult.flaggedStudents.length})
-                       </span>
-                       <div className="border border-neutral-200/50 dark:border-white/5 bg-[#F5F5F7]/30 dark:bg-black/20 rounded-2xl overflow-hidden max-h-60 overflow-y-auto">
-                         <table className="w-full text-left border-collapse text-xs">
-                           <thead>
-                             <tr className="bg-neutral-150/50 dark:bg-white/5 text-[#86868B] font-bold text-[10px] uppercase tracking-wider">
-                               <th className="p-3">Roll Number</th>
-                               <th className="p-3">Student Name</th>
-                               <th className="p-3">Prior Term</th>
-                               <th className="p-3 text-right">Reason for Lock/Hold</th>
-                             </tr>
-                           </thead>
-                           <tbody className="divide-y divide-neutral-100 dark:divide-white/5">
-                             {promotionResult.flaggedStudents.map((flagged: any) => (
-                               <tr key={flagged.id} className="hover:bg-neutral-100/30 dark:hover:bg-white/5">
-                                 <td className="p-3 font-mono font-bold text-[#0071E3]">{flagged.rollNumber}</td>
-                                 <td className="p-3 font-bold text-[#1D1D1F] dark:text-neutral-200">{flagged.name}</td>
-                                 <td className="p-3">Semester {flagged.currentSemester}</td>
-                                 <td className="p-3 text-right text-rose-500 font-medium">
-                                   {flagged.reasons.join(", ")}
-                                 </td>
-                               </tr>
-                             ))}
-                           </tbody>
-                         </table>
-                       </div>
+                      <span className="block text-[10px] uppercase font-bold text-rose-500 tracking-wider flex items-center gap-1">
+                        <AlertTriangle size={11} /> Flagged Accounts Requiring Vetting Clearance ({promotionResult.flaggedStudents.length})
+                      </span>
+                      <div className="border border-neutral-200/50 dark:border-white/5 bg-[#F5F5F7]/30 dark:bg-black/20 rounded-2xl overflow-hidden max-h-60 overflow-y-auto">
+                        <table className="w-full text-left border-collapse text-xs">
+                          <thead>
+                            <tr className="bg-neutral-150/50 dark:bg-white/5 text-[#86868B] font-bold text-[10px] uppercase tracking-wider">
+                              <th className="p-3">Roll Number</th>
+                              <th className="p-3">Student Name</th>
+                              <th className="p-3">Prior Term</th>
+                              <th className="p-3 text-right">Reason for Lock/Hold</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-neutral-100 dark:divide-white/5">
+                            {promotionResult.flaggedStudents.map((flagged: any) => (
+                              <tr key={flagged.id} className="hover:bg-neutral-100/30 dark:hover:bg-white/5">
+                                <td className="p-3 font-mono font-bold text-[#0071E3]">{flagged.rollNumber}</td>
+                                <td className="p-3 font-bold text-[#1D1D1F] dark:text-neutral-200">{flagged.name}</td>
+                                <td className="p-3">Semester {flagged.currentSemester}</td>
+                                <td className="p-3 text-right text-rose-500 font-medium">
+                                  {flagged.reasons.join(", ")}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   )}
 
@@ -464,7 +514,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
 
         {/* RIGHT COLUMN: LIST OF TERMS + CREATE TERM */}
         <div className="space-y-6">
-          
+
           {/* DEFINED ACADEMIC SESSIONS PANEL */}
           <div className="bg-white dark:bg-zinc-900 border border-neutral-200/50 dark:border-white/5 rounded-3xl p-6 shadow-sm space-y-4">
             <div className="flex justify-between items-center">
@@ -497,7 +547,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
 
                   <div>
                     <label className="block text-[9px] font-bold text-[#86868B] mb-1">Academic Calendar Year Range</label>
-                    <input 
+                    <input
                       type="text"
                       value={newYear}
                       onChange={(e) => setNewYear(e.target.value)}
@@ -509,7 +559,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
 
                   <div>
                     <label className="block text-[9px] font-bold text-[#86868B] mb-1">Semester/Term Screen Title</label>
-                    <input 
+                    <input
                       type="text"
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
@@ -522,7 +572,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-[9px] font-bold text-[#86868B] mb-1">Semester Value</label>
-                      <input 
+                      <input
                         type="number"
                         value={newValue}
                         onChange={(e) => setNewValue(parseInt(e.target.value) || 1)}
@@ -534,7 +584,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
                     </div>
                     <div>
                       <label className="block text-[9px] font-bold text-[#86868B] mb-1">Tuition Dues</label>
-                      <input 
+                      <input
                         type="number"
                         value={newFee}
                         onChange={(e) => setNewFee(parseFloat(e.target.value) || 0)}
@@ -548,7 +598,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-[9px] font-bold text-[#86868B] mb-1">Start Date</label>
-                      <input 
+                      <input
                         type="date"
                         value={newStartDate}
                         onChange={(e) => setNewStartDate(e.target.value)}
@@ -557,7 +607,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
                     </div>
                     <div>
                       <label className="block text-[9px] font-bold text-[#86868B] mb-1">End Date</label>
-                      <input 
+                      <input
                         type="date"
                         value={newEndDate}
                         onChange={(e) => setNewEndDate(e.target.value)}
@@ -582,15 +632,14 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
               {sessions.map((s) => {
                 const isActive = s.status === "active";
                 return (
-                  <div 
-                    key={s.id} 
-                    className={`p-3.5 rounded-2xl border transition-all text-xs text-left ${
-                      isActive 
-                        ? "bg-[#0071E3]/5 border-[#0071E3]/20" 
-                        : s.status === "archived" 
-                          ? "bg-neutral-50/50 dark:bg-black/10 border-neutral-200/50 dark:border-white/5 opacity-70"
-                          : "bg-white dark:bg-zinc-900 border-neutral-200/50 dark:border-white/5"
-                    }`}
+                  <div
+                    key={s.id}
+                    className={`p-3.5 rounded-2xl border transition-all text-xs text-left ${isActive
+                      ? "bg-[#0071E3]/5 border-[#0071E3]/20"
+                      : s.status === "archived"
+                        ? "bg-neutral-50/50 dark:bg-black/10 border-neutral-200/50 dark:border-white/5 opacity-70"
+                        : "bg-white dark:bg-zinc-900 border-neutral-200/50 dark:border-white/5"
+                      }`}
                   >
                     <div className="flex justify-between items-start">
                       <div className="space-y-0.5">
@@ -601,19 +650,18 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
                           <span className="font-mono">Value: {s.semesterValue}</span>
                         </div>
                       </div>
-                      
-                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold tracking-wider ${
-                        isActive ? "bg-[#34C759]/10 text-[#30B651]" :
+
+                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold tracking-wider ${isActive ? "bg-[#34C759]/10 text-[#30B651]" :
                         s.status === "archived" ? "bg-neutral-100 text-neutral-400" :
-                        "bg-blue-500/10 text-blue-600"
-                      }`}>
+                          "bg-blue-500/10 text-blue-600"
+                        }`}>
                         {s.status.toUpperCase()}
                       </span>
                     </div>
 
                     <div className="mt-3 flex justify-between items-center text-[10px] text-neutral-400 border-t border-dashed border-neutral-100 dark:border-white/5 pt-2">
                       <span>Baseline tuition: <strong>${s.totalTuitionFee}</strong></span>
-                      
+
                       {!isActive && (
                         <button
                           type="button"

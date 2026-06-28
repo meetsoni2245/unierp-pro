@@ -126,8 +126,7 @@ export default function App() {
       document.documentElement.classList.remove("dark");
     }
 
-    const token = safeLocalStorage.getItem<string | null>(STORAGE_KEYS.AUTH_TOKEN, null);
-    if (token) {
+    {
       console.log("[Auth] Validating resident token on app startup...");
       api.get("/auth/profile")
         .then((res) => {
@@ -145,11 +144,6 @@ export default function App() {
           safeLocalStorage.removeItem(STORAGE_KEYS.USER_ROLE);
           setLoading(false);
         });
-    } else {
-      setUser(null);
-      safeLocalStorage.removeItem(STORAGE_KEYS.USER_CACHE);
-      safeLocalStorage.removeItem(STORAGE_KEYS.USER_ROLE);
-      setLoading(false);
     }
   }, []);
 

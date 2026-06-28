@@ -1,24 +1,24 @@
-import React, { useState, useEffect } from "react";
-import { 
-  GraduationCap, 
-  Award, 
-  FileCheck, 
-  History, 
-  Lock, 
-  Unlock, 
-  Download, 
-  Search, 
-  AlertTriangle, 
-  FileText, 
-  CheckCircle2, 
-  Ban, 
-  DollarSign, 
+import React, { useState, useEffect, useCallback } from "react";
+import {
+  GraduationCap,
+  Award,
+  FileCheck,
+  History,
+  Lock,
+  Unlock,
+  Download,
+  Search,
+  AlertTriangle,
+  FileText,
+  CheckCircle2,
+  Ban,
+  DollarSign,
   AlertCircle,
-  Plus, 
-  RefreshCw, 
-  Sliders, 
-  Database, 
-  TrendingUp, 
+  Plus,
+  RefreshCw,
+  Sliders,
+  Database,
+  TrendingUp,
   Sparkles,
   ShieldCheck,
   UserCheck,
@@ -73,17 +73,10 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
   const [revokeReason, setRevokeReason] = useState("");
   const [showRevokeModal, setShowRevokeModal] = useState(false);
 
-  useEffect(() => {
-    if (user.role === "student") {
-      fetchStudentData();
-    } else {
-      fetchAnalytics();
-      fetchRoster();
-    }
-  }, [user.role]);
+
 
   // Fetch Student Dashboard Information
-  const fetchStudentData = async () => {
+  const fetchStudentData = useCallback(async () => {
     try {
       setLoadingStudentData(true);
       const [gradRes, transListRes, latestTransRes] = await Promise.all([
@@ -101,10 +94,10 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
     } finally {
       setLoadingStudentData(false);
     }
-  };
+  }, [toast]);
 
   // Fetch Admin Analytics
-  const fetchAnalytics = async () => {
+  const fetchAnalytics = useCallback(async () => {
     try {
       setLoadingAnalytics(true);
       const res = await api.get("/graduation/analytics");
@@ -115,10 +108,10 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
     } finally {
       setLoadingAnalytics(false);
     }
-  };
+  }, [toast]);
 
   // Fetch Student Roster for Faculty/Admin Selection
-  const fetchRoster = async () => {
+  const fetchRoster = useCallback(async () => {
     try {
       // Fetch matching courses / students list. For simplicity we look up all students
       const res = await api.get("/students");
@@ -126,7 +119,16 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
     } catch (err: any) {
       console.error(err);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (user.role === "student") {
+      fetchStudentData();
+    } else {
+      fetchAnalytics();
+      fetchRoster();
+    }
+  }, [user.role, fetchStudentData, fetchAnalytics, fetchRoster]);
 
   // Load Particular Student Folio
   const handleSelectStudent = async (student: any) => {
@@ -134,7 +136,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
       setLoadingSelectedStudent(true);
       setSelectedStudent(student);
       setRevokeReason("");
-      
+
       const [gradRes, transRes] = await Promise.all([
         api.get(`/graduation/student/${student.id}`),
         api.get(`/transcripts/student/${student.id}`)
@@ -162,7 +164,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
       });
 
       toast.success(`Completed evaluation check. Eligibility status is: ${res.data.statusRecord.status.toUpperCase()}`);
-      
+
       // Refresh current folio background stats
       if (selectedStudent && selectedStudent.id === studentId) {
         await handleSelectStudent(selectedStudent);
@@ -184,7 +186,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
       setActionLoading(true);
       const res = await api.post("/transcripts/generate", { studentId, status });
       toast.success(res.data.message);
-      
+
       if (selectedStudent && selectedStudent.id === studentId) {
         await handleSelectStudent(selectedStudent);
       } else {
@@ -205,7 +207,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
       setActionLoading(true);
       const res = await api.post("/transcripts/regenerate", { studentId });
       toast.success(res.data.message);
-      
+
       if (selectedStudent && selectedStudent.id === studentId) {
         await handleSelectStudent(selectedStudent);
       }
@@ -225,7 +227,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
       setActionLoading(true);
       const res = await api.post("/transcripts/archive", { transcriptId });
       toast.success(res.data.message);
-      
+
       if (selectedStudent) {
         await handleSelectStudent(selectedStudent);
       } else {
@@ -247,7 +249,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
       setActionLoading(true);
       const res = await api.post("/graduation/approve", { studentId });
       toast.success(res.data.message);
-      
+
       if (selectedStudent && selectedStudent.id === studentId) {
         await handleSelectStudent(selectedStudent);
       }
@@ -290,7 +292,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
     try {
       setDownloading(true);
       const url = studentId ? `/transcripts/download?studentId=${studentId}` : `/transcripts/download`;
-      
+
       // Perform response blob fetch mapping through axios
       const response = await api.get(url, { responseType: "blob" });
       const blob = new Blob([response.data], { type: "application/pdf" });
@@ -310,18 +312,17 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
     }
   };
 
-  const filteredRoster = studentRoster.filter(s => 
+  const filteredRoster = studentRoster.filter(s =>
     s.rollNumber?.toLowerCase().includes(searchQuery.toLowerCase()) ||
     s.email?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
     <div id="unierp-completion-module-wrapper" className="space-y-6 w-full max-w-7xl mx-auto px-4 sm:px-6">
-      
+
       {/* Title Header Hero Banner */}
-      <div id="completion-header" className={`p-6 rounded-3xl border transition-all ${
-        darkMode ? "bg-gradient-to-r from-[#1C1C1E] to-[#2C2C2E] border-white/10" : "bg-white border-[#E5E5EA]"
-      } flex flex-col md:flex-row items-start md:items-center justify-between gap-4`}>
+      <div id="completion-header" className={`p-6 rounded-3xl border transition-all ${darkMode ? "bg-gradient-to-r from-[#1C1C1E] to-[#2C2C2E] border-white/10" : "bg-white border-[#E5E5EA]"
+        } flex flex-col md:flex-row items-start md:items-center justify-between gap-4`}>
         <div className="flex items-center gap-4">
           <div className="p-3.5 bg-gradient-to-br from-[#AF52DE] to-[#007AFF] rounded-2xl text-white shadow-lg">
             <GraduationCap size={28} />
@@ -338,21 +339,19 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             <>
               <button
                 onClick={() => setActiveTab3("graduation")}
-                className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === "graduation"
-                    ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
-                    : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
-                }`}
+                className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${activeTab === "graduation"
+                  ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
+                  : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+                  }`}
               >
                 Graduation Review
               </button>
               <button
                 onClick={() => setActiveTab3("transcripts")}
-                className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === "transcripts"
-                    ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
-                    : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
-                }`}
+                className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${activeTab === "transcripts"
+                  ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
+                  : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+                  }`}
               >
                 Official Transcripts
               </button>
@@ -361,21 +360,19 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             <>
               <button
                 onClick={() => setActiveTab3("analytics")}
-                className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === "analytics"
-                    ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
-                    : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
-                }`}
+                className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${activeTab === "analytics"
+                  ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
+                  : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+                  }`}
               >
                 Completion Stats & Analytics
               </button>
               <button
                 onClick={() => setActiveTab3("graduation")}
-                className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === "graduation"
-                    ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
-                    : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
-                }`}
+                className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${activeTab === "graduation"
+                  ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
+                  : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+                  }`}
               >
                 Registrar Audit Desks & Roster
               </button>
@@ -394,24 +391,22 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             className="grid grid-cols-1 lg:grid-cols-3 gap-6"
           >
             {/* Eligibility Progress Indicator */}
-            <div className={`col-span-1 lg:col-span-2 p-6 rounded-3xl border ${
-              darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-            } space-y-6`}>
+            <div className={`col-span-1 lg:col-span-2 p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+              } space-y-6`}>
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-xs font-black tracking-widest text-[#86868B] uppercase">Student Degree Audit matrix</h3>
                   <h2 className="text-lg font-bold">Graduation Clearance Checklist</h2>
                 </div>
                 {studentGradRecord?.statusRecord?.status && (
-                  <span className={`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase ${
-                    studentGradRecord.statusRecord.status === "graduated"
-                      ? "bg-[#34C759]/20 text-[#34C759] border border-[#34C759]/30"
-                      : studentGradRecord.statusRecord.status === "eligible"
-                        ? "bg-[#007AFF]/20 text-[#007AFF] border border-[#007AFF]/30"
-                        : studentGradRecord.statusRecord.status === "on_hold"
-                          ? "bg-[#FF9500]/20 text-[#FF9500] border border-[#FF9500]/30"
-                          : "bg-[#FF3B30]/20 text-[#FF3B30] border border-[#FF3B30]/30"
-                  }`}>
+                  <span className={`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase ${studentGradRecord.statusRecord.status === "graduated"
+                    ? "bg-[#34C759]/20 text-[#34C759] border border-[#34C759]/30"
+                    : studentGradRecord.statusRecord.status === "eligible"
+                      ? "bg-[#007AFF]/20 text-[#007AFF] border border-[#007AFF]/30"
+                      : studentGradRecord.statusRecord.status === "on_hold"
+                        ? "bg-[#FF9500]/20 text-[#FF9500] border border-[#FF9500]/30"
+                        : "bg-[#FF3B30]/20 text-[#FF3B30] border border-[#FF3B30]/30"
+                    }`}>
                     {studentGradRecord.statusRecord.status.replace("_", " ")}
                   </span>
                 )}
@@ -426,7 +421,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                   </span>
                 </div>
                 <div className="w-full h-3 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
-                  <div 
+                  <div
                     className="h-full bg-gradient-to-r from-[#007AFF] to-[#AF52DE] rounded-full transition-all duration-1000"
                     style={{ width: `${Math.min(100, ((studentGradRecord?.statusRecord?.earnedCredits || 0) / 20) * 100)}%` }}
                   />
@@ -435,13 +430,12 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
 
               {/* Grid of exact rules */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                
+
                 {/* Rule CGPA */}
-                <div className={`p-4 rounded-2xl border flex items-center justify-between ${
-                  studentGradRecord?.requirements?.cgpaCleared
-                    ? "bg-[#34C759]/5 border-[#34C759]/20"
-                    : "bg-[#FF3B30]/5 border-[#FF3B30]/20"
-                }`}>
+                <div className={`p-4 rounded-2xl border flex items-center justify-between ${studentGradRecord?.requirements?.cgpaCleared
+                  ? "bg-[#34C759]/5 border-[#34C759]/20"
+                  : "bg-[#FF3B30]/5 border-[#FF3B30]/20"
+                  }`}>
                   <div className="flex items-center gap-3">
                     <TrendingUp className={studentGradRecord?.requirements?.cgpaCleared ? "text-[#34C759]" : "text-[#FF3B30]"} size={22} />
                     <div>
@@ -457,11 +451,10 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                 </div>
 
                 {/* Rule Credits */}
-                <div className={`p-4 rounded-2xl border flex items-center justify-between ${
-                  studentGradRecord?.requirements?.creditsCleared
-                    ? "bg-[#34C759]/5 border-[#34C759]/20"
-                    : "bg-[#FF3B30]/5 border-[#FF3B30]/20"
-                }`}>
+                <div className={`p-4 rounded-2xl border flex items-center justify-between ${studentGradRecord?.requirements?.creditsCleared
+                  ? "bg-[#34C759]/5 border-[#34C759]/20"
+                  : "bg-[#FF3B30]/5 border-[#FF3B30]/20"
+                  }`}>
                   <div className="flex items-center gap-3">
                     <Award className={studentGradRecord?.requirements?.creditsCleared ? "text-[#34C759]" : "text-[#FF3B30]"} size={22} />
                     <div>
@@ -477,11 +470,10 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                 </div>
 
                 {/* Core Courses Check */}
-                <div className={`p-4 rounded-2xl border flex items-center justify-between ${
-                  !studentGradRecord?.requirements?.failedCoursesBlock
-                    ? "bg-[#34C759]/5 border-[#34C759]/20"
-                    : "bg-[#FF3B30]/5 border-[#FF3B30]/20"
-                }`}>
+                <div className={`p-4 rounded-2xl border flex items-center justify-between ${!studentGradRecord?.requirements?.failedCoursesBlock
+                  ? "bg-[#34C759]/5 border-[#34C759]/20"
+                  : "bg-[#FF3B30]/5 border-[#FF3B30]/20"
+                  }`}>
                   <div className="flex items-center gap-3">
                     <FileText className={!studentGradRecord?.requirements?.failedCoursesBlock ? "text-[#34C759]" : "text-[#FF3B30]"} size={22} />
                     <div>
@@ -497,18 +489,17 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                 </div>
 
                 {/* financial hold check */}
-                <div className={`p-4 rounded-2xl border flex items-center justify-between ${
-                  !studentGradRecord?.requirements?.financialBlock
-                    ? "bg-[#34C759]/5 border-[#34C759]/20"
-                    : "bg-[#FF9500]/10 border-[#FF9500]/30"
-                }`}>
+                <div className={`p-4 rounded-2xl border flex items-center justify-between ${!studentGradRecord?.requirements?.financialBlock
+                  ? "bg-[#34C759]/5 border-[#34C759]/20"
+                  : "bg-[#FF9500]/10 border-[#FF9500]/30"
+                  }`}>
                   <div className="flex items-center gap-3">
                     <DollarSign className={!studentGradRecord?.requirements?.financialBlock ? "text-[#34C759]" : "text-[#FF9500]"} size={22} />
                     <div>
                       <h4 className="text-xs font-bold">Financial Clearance (Dues)</h4>
                       <p className="text-[10px] text-[#86868B]">
-                        {studentGradRecord?.requirements?.financialBlock 
-                          ? `Outstanding Dues: $${studentGradRecord.outstandingDues || 0}` 
+                        {studentGradRecord?.requirements?.financialBlock
+                          ? `Outstanding Dues: $${studentGradRecord.outstandingDues || 0}`
                           : "Accounts cleared. Zero Dues."
                         }
                       </p>
@@ -522,11 +513,10 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                 </div>
 
                 {/* disciplinary hold check */}
-                <div className={`p-4 rounded-2xl border flex items-center justify-between ${
-                  !studentGradRecord?.requirements?.disciplinaryBlock
-                    ? "bg-[#34C759]/5 border-[#34C759]/20"
-                    : "bg-[#FF3B30]/5 border-[#FF3B30]/20"
-                }`}>
+                <div className={`p-4 rounded-2xl border flex items-center justify-between ${!studentGradRecord?.requirements?.disciplinaryBlock
+                  ? "bg-[#34C759]/5 border-[#34C759]/20"
+                  : "bg-[#FF3B30]/5 border-[#FF3B30]/20"
+                  }`}>
                   <div className="flex items-center gap-3">
                     <ShieldCheck className={!studentGradRecord?.requirements?.disciplinaryBlock ? "text-[#34C759]" : "text-[#FF3B30]"} size={22} />
                     <div>
@@ -542,11 +532,10 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                 </div>
 
                 {/* Pending supplementaries check */}
-                <div className={`p-4 rounded-2xl border flex items-center justify-between ${
-                  !studentGradRecord?.requirements?.pendingSupplementariesBlock
-                    ? "bg-[#34C759]/5 border-[#34C759]/20"
-                    : "bg-[#FF3B30]/5 border-[#FF3B30]/20"
-                }`}>
+                <div className={`p-4 rounded-2xl border flex items-center justify-between ${!studentGradRecord?.requirements?.pendingSupplementariesBlock
+                  ? "bg-[#34C759]/5 border-[#34C759]/20"
+                  : "bg-[#FF3B30]/5 border-[#FF3B30]/20"
+                  }`}>
                   <div className="flex items-center gap-3">
                     <RefreshCw className={!studentGradRecord?.requirements?.pendingSupplementariesBlock ? "text-[#34C759]" : "text-[#FF3B30]"} size={22} />
                     <div>
@@ -572,11 +561,10 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             </div>
 
             {/* Side summary panel */}
-            <div className={`col-span-1 p-6 rounded-3xl border ${
-              darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-            } space-y-6`}>
+            <div className={`col-span-1 p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+              } space-y-6`}>
               <h3 className="text-sm font-bold tracking-tight">Academic Completion standing</h3>
-              
+
               <div className="space-y-4">
                 <div className="flex justify-between items-center py-2 border-b border-black/[0.03] dark:border-white/5">
                   <span className="text-xs text-[#86868B]">Cumulative GPA</span>
@@ -622,15 +610,14 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
           >
             {/* Left lists of versions */}
-            <div className={`col-span-1 p-6 rounded-3xl border ${
-              darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-            } space-y-4`}>
+            <div className={`col-span-1 p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+              } space-y-4`}>
               <h2 className="text-lg font-bold flex items-center gap-2">
                 <History className="text-[#007AFF]" size={20} />
                 Sealed Transcript Ledger
               </h2>
               <p className="text-xs text-[#86868B]">Historical snapshots sealed at specific points of registration and exam results. Drafts are temporary fallbacks; official versions cannot be modified.</p>
-              
+
               <div className="space-y-2">
                 {studentTranscripts.length === 0 ? (
                   <div className="text-center py-8 text-xs text-[#86868B] border border-dashed border-black/10 dark:border-white/5 rounded-2xl">
@@ -638,24 +625,22 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                   </div>
                 ) : (
                   studentTranscripts.map((t) => (
-                    <div 
-                      key={t.id} 
-                      className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex justify-between items-center ${
-                        darkMode 
-                          ? "bg-white/5 border-white/5 hover:bg-white/10" 
-                          : "bg-[#F5F5F7] border-[#E5E5EA] hover:bg-neutral-100"
-                      }`}
+                    <div
+                      key={t.id}
+                      className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex justify-between items-center ${darkMode
+                        ? "bg-white/5 border-white/5 hover:bg-white/10"
+                        : "bg-[#F5F5F7] border-[#E5E5EA] hover:bg-neutral-100"
+                        }`}
                     >
                       <div>
                         <div className="flex items-center gap-1.5">
                           <span className="text-xs font-extrabold text-[#007AFF]">Version {t.version}</span>
-                          <span className={`px-2 py-0.5 rounded-full text-[8.5px] font-extrabold uppercase ${
-                            t.status === "official"
-                              ? "bg-emerald-500/20 text-[#34C759]"
-                              : t.status === "superseded"
-                                ? "bg-amber-500/20 text-amber-500"
-                                : "bg-blue-500/20 text-blue-500"
-                          }`}>
+                          <span className={`px-2 py-0.5 rounded-full text-[8.5px] font-extrabold uppercase ${t.status === "official"
+                            ? "bg-emerald-500/20 text-[#34C759]"
+                            : t.status === "superseded"
+                              ? "bg-amber-500/20 text-amber-500"
+                              : "bg-blue-500/20 text-blue-500"
+                            }`}>
                             {t.status}
                           </span>
                         </div>
@@ -674,9 +659,8 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             </div>
 
             {/* Right: Live Coursework Transcript Ledger details preview */}
-            <div className={`col-span-1 md:col-span-2 p-6 rounded-3xl border ${
-              darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-            } space-y-6`}>
+            <div className={`col-span-1 md:col-span-2 p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+              } space-y-6`}>
               <div className="flex justify-between items-center border-b border-black/[0.03] dark:border-white/5 pb-4">
                 <div>
                   <h3 className="text-xs font-black tracking-widest text-[#86868B] uppercase">University Authorized Student Folio</h3>
@@ -739,7 +723,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
           >
             {/* Statistical Counter Row */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              
+
               {/* Card Total Evaluated */}
               <div className={`p-5 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"} space-y-2`}>
                 <div className="flex justify-between items-center">
@@ -783,9 +767,8 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             </div>
 
             {/* At-Risk Roster Table Panel */}
-            <div className={`p-6 rounded-3xl border ${
-              darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-            } space-y-4`}>
+            <div className={`p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+              } space-y-4`}>
               <div>
                 <h3 className="text-xs font-black tracking-widest text-red-500 uppercase flex items-center gap-1.5">
                   <AlertCircle size={14} />
@@ -860,14 +843,13 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             className="grid grid-cols-1 lg:grid-cols-3 gap-6"
           >
             {/* Left sidebar: student selector */}
-            <div className={`col-span-1 p-6 rounded-3xl border h-[620px] flex flex-col ${
-              darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-            } space-y-4`}>
+            <div className={`col-span-1 p-6 rounded-3xl border h-[620px] flex flex-col ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+              } space-y-4`}>
               <h2 className="text-lg font-bold flex items-center gap-2">
                 <Search className="text-[#007AFF]" size={20} />
                 Student Lookup
               </h2>
-              
+
               {/* Search text inputs */}
               <div className="relative">
                 <input
@@ -875,11 +857,10 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                   placeholder="Filter by roll or email..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className={`w-full py-2.5 pl-9 pr-4 rounded-xl text-xs font-bold border transition-all ${
-                    darkMode 
-                      ? "bg-white/5 border-white/10 text-white focus:border-[#AF52DE]" 
-                      : "bg-[#F5F5F7] border-[#E5E5EA] text-black focus:border-[#AF52DE]"
-                  }`}
+                  className={`w-full py-2.5 pl-9 pr-4 rounded-xl text-xs font-bold border transition-all ${darkMode
+                    ? "bg-white/5 border-white/10 text-white focus:border-[#AF52DE]"
+                    : "bg-[#F5F5F7] border-[#E5E5EA] text-black focus:border-[#AF52DE]"
+                    }`}
                 />
                 <Search className="absolute left-3 top-3 text-[#86868B]" size={14} />
               </div>
@@ -890,13 +871,12 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                   <div
                     key={s.id}
                     onClick={() => handleSelectStudent(s)}
-                    className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                      selectedStudent?.id === s.id
-                        ? "bg-[#AF52DE]/10 border-[#AF52DE] text-[#AF52DE]"
-                        : darkMode
-                          ? "bg-white/5 border-white/5 hover:bg-white/10"
-                          : "bg-[#F5F5F7] border-[#E5E5EA] hover:bg-neutral-100"
-                    }`}
+                    className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${selectedStudent?.id === s.id
+                      ? "bg-[#AF52DE]/10 border-[#AF52DE] text-[#AF52DE]"
+                      : darkMode
+                        ? "bg-white/5 border-white/5 hover:bg-white/10"
+                        : "bg-[#F5F5F7] border-[#E5E5EA] hover:bg-neutral-100"
+                      }`}
                   >
                     <span className="text-xs font-black block">{s.rollNumber}</span>
                     <span className="text-[10px] text-[#86868B] block truncate">{s.email}</span>
@@ -908,9 +888,8 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             {/* Right Desk: detailed student folio controls */}
             <div className="col-span-1 lg:col-span-2 h-[620px] overflow-y-auto space-y-6">
               {loadingSelectedStudent ? (
-                <div id="selected-student-loading" className={`p-12 rounded-3xl border h-full flex flex-col items-center justify-center text-center ${
-                  darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-                }`}>
+                <div id="selected-student-loading" className={`p-12 rounded-3xl border h-full flex flex-col items-center justify-center text-center ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+                  }`}>
                   <RefreshCw className="animate-spin text-[#AF52DE] mb-4" size={32} />
                   <p className="text-xs text-[#86868B]">Parsing database audit matrices...</p>
                 </div>
@@ -918,36 +897,33 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                 <div className="space-y-6">
 
                   {/* Top student card overview */}
-                  <div className={`p-6 rounded-3xl border ${
-                    darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-                  } flex justify-between items-start`}>
+                  <div className={`p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+                    } flex justify-between items-start`}>
                     <div>
                       <span className="text-[9px] font-black tracking-widest text-[#AF52DE] uppercase block mb-1">Active Registrar Audit Folio</span>
                       <h2 className="text-xl font-bold">{selectedStudent.email}</h2>
                       <p className="text-xs text-[#86868B] mt-0.5">Roll Number Reference: <span className="font-bold text-black dark:text-white">{selectedStudent.rollNumber}</span></p>
                     </div>
 
-                    <span className={`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase ${
-                      selectedStudentGrad?.status === "graduated"
-                        ? "bg-[#34C759]/20 text-[#34C759] border border-[#34C759]/30"
-                        : selectedStudentGrad?.status === "eligible"
-                          ? "bg-blue-500/20 text-[#007AFF] border border-blue-500/30"
-                          : selectedStudentGrad?.status === "on_hold"
-                            ? "bg-[#FF9500]/20 text-[#FF9500] border border-[#FF9500]/30"
-                            : "bg-red-500/20 text-[#FF3B30] border border-red-500/30"
-                    }`}>
+                    <span className={`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase ${selectedStudentGrad?.status === "graduated"
+                      ? "bg-[#34C759]/20 text-[#34C759] border border-[#34C759]/30"
+                      : selectedStudentGrad?.status === "eligible"
+                        ? "bg-blue-500/20 text-[#007AFF] border border-blue-500/30"
+                        : selectedStudentGrad?.status === "on_hold"
+                          ? "bg-[#FF9500]/20 text-[#FF9500] border border-[#FF9500]/30"
+                          : "bg-red-500/20 text-[#FF3B30] border border-red-500/30"
+                      }`}>
                       {selectedStudentGrad?.status?.replace("_", " ") || "No Status evaluated"}
                     </span>
                   </div>
 
                   {/* Eligibility parameters checkers cards */}
-                  <div className={`p-6 rounded-3xl border ${
-                    darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-                  } space-y-4`}>
+                  <div className={`p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+                    } space-y-4`}>
                     <h3 className="text-sm font-bold">Graduation Criteria & Status Checks</h3>
-                    
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      
+
                       <div className="p-3.5 bg-black/[0.02] dark:bg-white/5 rounded-xl border border-black/[0.05] dark:border-white/5 flex items-center justify-between">
                         <div>
                           <p className="text-[10px] text-[#86868B] font-bold uppercase">CGPA Metric</p>
@@ -1004,9 +980,8 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                   </div>
 
                   {/* Execution Desk Controls */}
-                  <div className={`p-6 rounded-3xl border ${
-                    darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-                  } space-y-4`}>
+                  <div className={`p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+                    } space-y-4`}>
                     <h3 className="text-sm font-bold flex items-center gap-1.5">
                       <Sliders size={18} className="text-[#AF52DE]" />
                       Administrative Control Room
@@ -1027,7 +1002,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                      
+
                       <button
                         disabled={actionLoading}
                         onClick={() => handleEvaluate(selectedStudent.id)}
@@ -1072,9 +1047,8 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                   </div>
 
                   {/* Transcript snapshot listing for student */}
-                  <div className={`p-6 rounded-3xl border ${
-                    darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-                  } space-y-4`}>
+                  <div className={`p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+                    } space-y-4`}>
                     <h3 className="text-sm font-bold flex items-center gap-2">
                       <History size={18} className="text-[#007AFF]" />
                       Sealed Snapshots Ledger History ({selectedStudentTrans.length})
@@ -1085,8 +1059,8 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                         <p className="text-xs text-[#86868B] italic">No archived snapshots recorded for this student. Use control desk above to generate first snapshot.</p>
                       ) : (
                         selectedStudentTrans.map((t) => (
-                          <div 
-                            key={t.id} 
+                          <div
+                            key={t.id}
                             className="p-3 bg-neutral-50 dark:bg-white/5 border border-black/[0.05] dark:border-white/5 rounded-xl flex items-center justify-between text-xs"
                           >
                             <div>
@@ -1121,9 +1095,8 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
 
                 </div>
               ) : (
-                <div id="no-student-selected" className={`p-12 rounded-3xl border h-full flex flex-col items-center justify-center text-center ${
-                  darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
-                }`}>
+                <div id="no-student-selected" className={`p-12 rounded-3xl border h-full flex flex-col items-center justify-center text-center ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"
+                  }`}>
                   <Search className="text-[#86868B] mb-4 animate-pulse" size={36} />
                   <h3 className="text-sm font-bold">No active student selected</h3>
                   <p className="text-xs text-[#86868B] max-w-sm mt-1">Please select an active student roll profile on the left lookup index side column to manage clearance desk audits.</p>
@@ -1137,12 +1110,11 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
       {/* Manual Revoke Reason Modal dialog */}
       {showRevokeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs px-4">
-          <motion.div 
+          <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className={`w-full max-w-md p-6 rounded-3xl border ${
-              darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
-            } space-y-4`}
+            className={`w-full max-w-md p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10 text-white" : "bg-white border-[#E5E5EA] text-black"
+              } space-y-4`}
           >
             <div>
               <h3 className="text-lg font-black tracking-tight text-red-500 flex items-center gap-1.5">
@@ -1156,9 +1128,8 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
               placeholder="Reason for revoking degree (e.g., Plagiarism discovery, grade forgery, disciplinary breach)..."
               value={revokeReason}
               onChange={(e) => setRevokeReason(e.target.value)}
-              className={`w-full p-3 rounded-xl border text-xs font-semibold h-24 transition-all focus:border-red-500 ${
-                darkMode ? "bg-white/5 border-white/10 text-white" : "bg-[#F5F5F7] border-[#E5E5EA] text-black"
-              }`}
+              className={`w-full p-3 rounded-xl border text-xs font-semibold h-24 transition-all focus:border-red-500 ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-[#F5F5F7] border-[#E5E5EA] text-black"
+                }`}
             />
 
             <div className="flex gap-3 justify-end pt-2">

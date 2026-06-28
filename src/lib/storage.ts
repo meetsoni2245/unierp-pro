@@ -99,7 +99,7 @@ export const safeLocalStorage = {
     try {
       const sanitized = sanitizeForSecurity(value);
       const serialized = JSON.stringify(sanitized);
-      
+
       if (isStorageSupported("localStorage")) {
         window.localStorage.setItem(key, serialized);
       } else {

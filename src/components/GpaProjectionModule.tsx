@@ -40,19 +40,23 @@ interface GpaProjectionModuleProps {
   currentGpa?: number;
 }
 
-export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3.64 }: GpaProjectionModuleProps) {
-  // --- Define Default/Synthetic Course Data for Robust Experience ---
-  const defaultCurrentCourses = [
-    { id: "c1", code: "CS-401", name: "Computational Theory", creditHours: 3, grade: "A-", isCustom: false },
-    { id: "c2", code: "DS-310", name: "UX Design Principles", creditHours: 3, grade: "B+", isCustom: false },
-    { id: "c3", code: "PH-204", name: "Physics Foundations", creditHours: 4, grade: "A", isCustom: false },
-  ];
+const EMPTY_COURSES_DATA: any[] = [];
 
-  const defaultHistory = [
+const DEFAULT_CURRENT_COURSES = [
+  { id: "c1", code: "CS-401", name: "Computational Theory", creditHours: 3, grade: "A-", isCustom: false },
+  { id: "c2", code: "DS-310", name: "UX Design Principles", creditHours: 3, grade: "B+", isCustom: false },
+  { id: "c3", code: "PH-204", name: "Physics Foundations", creditHours: 4, grade: "A", isCustom: false },
+];
+
+export function GpaProjectionModule({ darkMode, coursesData = EMPTY_COURSES_DATA, currentGpa = 3.64 }: GpaProjectionModuleProps) {
+  // --- Define Default/Synthetic Course Data for Robust Experience ---
+
+
+  const defaultHistory = useMemo(() => [
     { semesterName: "Sem 1", gpa: 3.42, type: "historical" },
     { semesterName: "Sem 2", gpa: 3.51, type: "historical" },
     { semesterName: "Sem 3", gpa: 3.60, type: "historical" },
-  ];
+  ], []);
 
   // --- States ---
   const [currentCourses, setCurrentCourses] = useState(() => {
@@ -70,7 +74,7 @@ export function GpaProjectionModule({ darkMode, coursesData = [], currentGpa = 3
         }));
       }
     }
-    return defaultCurrentCourses;
+    return DEFAULT_CURRENT_COURSES;
   });
 
   // Calculate actual history if available in coursesData

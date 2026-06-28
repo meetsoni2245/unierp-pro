@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback, useEffectEvent } from "react";
 import { useToast } from "../context/ToastContext.tsx";
 import {
   Bell,
@@ -57,6 +57,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
   const [severityFilter, setSeverityFilter] = useState<"ALL" | "CRITICAL" | "WARNING" | "INFORMATIONAL">("ALL");
   const [notifications, setNotifications] = useState<DatabaseNotification[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const handleClose = useEffectEvent(() => { onClose(); });
 
   // Broadcast fields
   const [bcTitle, setBcTitle] = useState("");
@@ -88,7 +89,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        onClose();
+        handleClose();
       }
     };
     if (isOpen) {
@@ -97,10 +98,11 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isOpen, onClose]);
+
+  }, [isOpen]);
 
   // Load notifications from SQLite DB via API
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     if (!isOpen) return;
     try {
       setLoading(true);
@@ -113,12 +115,12 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
     } finally {
       setLoading(false);
     }
-  };
+  }, [isOpen]);
 
   // Re-fetch on opening or active tab switches
   useEffect(() => {
     fetchNotifications();
-  }, [isOpen]);
+  }, [fetchNotifications]);
 
   // Read action for single item
   const handleMarkAsRead = async (id: number) => {

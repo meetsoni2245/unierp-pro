@@ -9,10 +9,10 @@ import path from "path";
 
 // Detect if we should use PostgreSQL
 const activeUrl = process.env.DATABASE_URL || "";
-export const USE_POSTGRES = 
-  activeUrl.startsWith("postgres:") || 
+export const USE_POSTGRES =
+  activeUrl.startsWith("postgres:") ||
   activeUrl.startsWith("postgresql:") ||
-  !!process.env.POSTGRES_HOST || 
+  !!process.env.POSTGRES_HOST ||
   !!process.env.SQL_HOST;
 
 console.log(`[Database Engine] Initializing database in ${USE_POSTGRES ? "POSTGRESQL" : "SQLITE"} mode.`);
@@ -25,7 +25,7 @@ if (USE_POSTGRES) {
   dbInstance = pgDb;
 } else {
   // Fallback / legacy SQLite database setup
-  const dbPath = process.env.DATABASE_URL?.startsWith("sqlite:") 
+  const dbPath = process.env.DATABASE_URL?.startsWith("sqlite:")
     ? (process.env.DATABASE_URL === "sqlite:" ? "sqlite.db" : process.env.DATABASE_URL.replace("sqlite:", ""))
     : "sqlite.db";
 
@@ -77,7 +77,7 @@ if (USE_POSTGRES) {
       ];
       const existingTableRows = dbConn.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[];
       const existingTableNames = new Set(existingTableRows.map(t => t.name.toLowerCase()));
-      
+
       // Check if every required table exists
       for (const table of requiredTables) {
         if (!existingTableNames.has(table.toLowerCase())) {
@@ -96,9 +96,9 @@ if (USE_POSTGRES) {
     console.log("[Database] Initializing database schema...");
     const dbInstanceSqlite = drizzleSqlite(dbConn, { schema: schemaSqlite });
     const migrationsFolder = path.resolve(process.cwd(), "drizzle");
-    
+
     let success = false;
-    
+
     // First try running the migrations using drizzle-orm migrator
     if (fs.existsSync(migrationsFolder)) {
       try {
@@ -112,7 +112,7 @@ if (USE_POSTGRES) {
     } else {
       console.warn(`[Database] Migration folder not found at ${migrationsFolder}.`);
     }
-    
+
     // If migrations didn't succeed or didn't create all tables, do a fallback schema push
     if (!success) {
       try {
@@ -127,7 +127,7 @@ if (USE_POSTGRES) {
         console.error("[DatabaseError] Fallback schema push failed:", pushErr.message);
       }
     }
-    
+
     if (!success) {
       throw new Error("Failed to initialize database schema: some required tables are still missing.");
     }
@@ -148,7 +148,7 @@ if (USE_POSTGRES) {
     // Auto-upgrade schema to make sure new audit_logs columns exist
     try {
       const columns = sqliteConnection.prepare("PRAGMA table_info(audit_logs)").all() as any[];
-      const columnNames = columns.map(c => c.name);
+      const columnNames = new Set(columns.map(c => c.name));
       const missingColumns = [
         { name: "user_role", type: "TEXT" },
         { name: "entity_type", type: "TEXT" },
@@ -158,7 +158,7 @@ if (USE_POSTGRES) {
         { name: "ip_address", type: "TEXT" }
       ];
       for (const col of missingColumns) {
-        if (!columnNames.includes(col.name)) {
+        if (!columnNames.has(col.name)) {
           console.log(`[Database] Adding missing column ${col.name} to audit_logs table.`);
           sqliteConnection.exec(`ALTER TABLE audit_logs ADD COLUMN ${col.name} ${col.type}`);
         }
@@ -187,8 +187,8 @@ if (USE_POSTGRES) {
     for (const table of tablesForCampusId) {
       try {
         const cols = sqliteConnection.prepare(`PRAGMA table_info(${table})`).all() as any[];
-        const colNames = cols.map(c => c.name);
-        if (!colNames.includes("campus_id")) {
+        const colNames = new Set(cols.map(c => c.name));
+        if (!colNames.has("campus_id")) {
           console.log(`[Database] Adding missing column campus_id to table: ${table}`);
           // Default to MAIN campus (ID=1)
           sqliteConnection.exec(`ALTER TABLE ${table} ADD COLUMN campus_id INTEGER DEFAULT 1`);
@@ -211,14 +211,14 @@ if (USE_POSTGRES) {
     }
   } catch (error: any) {
     console.error(`[Database] Connection failed, schema check failed, or database is corrupt (${dbPath}):`, error.message);
-    
+
     let recovered = false;
     try {
       console.log(`[Database] Attempting recovery using 'VACUUM'...`);
       const tempConn = new Database(dbPath);
       tempConn.exec("VACUUM;");
       tempConn.close();
-      
+
       sqliteConnection = tryConnect(dbPath);
       console.log(`[Database] Successfully recovered database using VACUUM!`);
       recovered = true;
@@ -253,7 +253,7 @@ if (USE_POSTGRES) {
         throw recreateError;
       }
     }
-    
+
     // Under recovery, also ensure schema exists
     if (!checkRequiredTablesExist(sqliteConnection!)) {
       console.log("[Database] Required tables missing in recovered/recreated database. Forcing schema initialization...");

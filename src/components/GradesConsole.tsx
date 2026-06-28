@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   GraduationCap,
@@ -53,16 +53,9 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
   const [analyticRoster, setAnalyticRoster] = useState<any[]>([]);
   const [analyticCourseInfo, setAnalyticCourseInfo] = useState<any>(null);
 
-  // Initialize
-  useEffect(() => {
-    if (user.role === "student") {
-      fetchStudentTranscripts();
-    } else {
-      fetchCoursesAndAudits();
-    }
-  }, [user]);
 
-  const fetchStudentTranscripts = async () => {
+
+  const fetchStudentTranscripts = useCallback(async () => {
     setLoading(true);
     try {
       // First find student info to get correct student database ID (different from auth userId)
@@ -83,9 +76,9 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
     } finally {
       setLoading(false);
     }
-  };
+  }, [user.id, onNotify]);
 
-  const fetchCoursesAndAudits = async () => {
+  const fetchCoursesAndAudits = useCallback(async () => {
     setLoading(true);
     try {
       // Fetch available courses
@@ -100,7 +93,16 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  // Initialize
+  useEffect(() => {
+    if (user.role === "student") {
+      fetchStudentTranscripts();
+    } else {
+      fetchCoursesAndAudits();
+    }
+  }, [user.role, fetchStudentTranscripts, fetchCoursesAndAudits]);
 
   const fetchAuditLogs = async () => {
     try {

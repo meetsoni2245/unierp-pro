@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import api from "../lib/api.ts";
 import {
   FileText,
@@ -94,7 +94,7 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
   ]);
 
   // Report definitions
-  const reportTypes: ReportType[] = [
+  const reportTypes = useMemo<ReportType[]>(() => [
     {
       id: "academic",
       name: "Academic Performance Report",
@@ -165,10 +165,10 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
       borderColor: "border-neutral-500/30",
       bgColor: "bg-neutral-500/10"
     }
-  ];
+  ], []);
 
   // Fetch report preview
-  const handleGenerateReport = async () => {
+  const handleGenerateReport = useCallback(async () => {
     setLoading(true);
     setError(null);
     setSuccessMessage(null);
@@ -188,11 +188,11 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedReportId, timeframe, customStartDate, customEndDate, selectedSessionId, reportTypes]);
 
   useEffect(() => {
     handleGenerateReport();
-  }, [selectedReportId, timeframe, selectedSessionId]);
+  }, [handleGenerateReport]);
 
   // Handle Export Trigger
   const handleExportFile = () => {
@@ -201,9 +201,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
     try {
       // Build download URLs pointing straight to high-fidelity server endpoint streams
       const baseUrl = window.location.origin || "";
-      const token = localStorage.getItem("token") || "";
-      const url = `${baseUrl}/api/reports/export?type=${selectedReportId}&format=${exportFormat}&timeframe=${timeframe}&startDate=${encodeURIComponent(customStartDate)}&endDate=${encodeURIComponent(customEndDate)}&token=${encodeURIComponent(token)}`;
 
+      const url = `${baseUrl}/api/reports/export?type=${selectedReportId}&format=${exportFormat}&timeframe=${timeframe}&startDate=${encodeURIComponent(customStartDate)}&endDate=${encodeURIComponent(customEndDate)}`;
       // Open in a new tab or trigger automatic layout download
       window.open(url, "_blank");
 

@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { 
-  Activity, 
-  RefreshCw, 
-  CheckCircle, 
-  XCircle, 
-  Clock, 
+import React, { useState, useEffect, useCallback } from "react";
+import {
+  Activity,
+  RefreshCw,
+  CheckCircle,
+  XCircle,
+  Clock,
   Database,
   ChevronRight,
   ChevronDown,
@@ -66,7 +66,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
   const [filterType, setFilterType] = useState<string>("ALL");
   const toast = useToast();
 
-  const fetchTelemetry = async (showToast = false) => {
+  const fetchTelemetry = useCallback(async (showToast = false) => {
     setLoading(true);
     try {
       // 1. Fetch Event History
@@ -91,7 +91,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchTelemetry();
@@ -104,7 +104,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [autoPoll]);
+  }, [autoPoll, fetchTelemetry]);
 
   const handleClear = async () => {
     if (!window.confirm("Are you sure you want to flush all in-memory telemetry, metrics aggregations, and active history registry?")) {
@@ -161,20 +161,18 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
         <div className="flex items-center gap-3 self-end md:self-center">
           <button
             onClick={() => setAutoPoll(!autoPoll)}
-            className={`text-xs px-3 py-1.5 rounded-full font-medium transition-all cursor-pointer ${
-              autoPoll 
-                ? "bg-green-500/10 text-green-500 border border-green-500/20" 
-                : "bg-gray-500/10 text-gray-400 border border-gray-500/20"
-            }`}
+            className={`text-xs px-3 py-1.5 rounded-full font-medium transition-all cursor-pointer ${autoPoll
+              ? "bg-green-500/10 text-green-500 border border-green-500/20"
+              : "bg-gray-500/10 text-gray-400 border border-gray-500/20"
+              }`}
           >
             {autoPoll ? "● Live Stream Active" : "○ Paused"}
           </button>
 
           <button
             onClick={handleClear}
-            className={`p-2.5 rounded-2xl cursor-pointer hover:bg-red-500/10 hover:text-[#FF453A] transition-colors ${
-              darkMode ? "bg-white/5 text-white" : "bg-gray-100 text-black"
-            }`}
+            className={`p-2.5 rounded-2xl cursor-pointer hover:bg-red-500/10 hover:text-[#FF453A] transition-colors ${darkMode ? "bg-white/5 text-white" : "bg-gray-100 text-black"
+              }`}
             title="Flush Telemetry Registers"
           >
             <RotateCcw className="w-4 h-4" />
@@ -183,9 +181,8 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
           <button
             onClick={() => fetchTelemetry(true)}
             disabled={loading}
-            className={`p-2.5 rounded-2xl cursor-pointer transition-colors ${
-              darkMode ? "bg-white/5 hover:bg-white/10 text-white" : "bg-gray-100 hover:bg-gray-200 text-black"
-            }`}
+            className={`p-2.5 rounded-2xl cursor-pointer transition-colors ${darkMode ? "bg-white/5 hover:bg-white/10 text-white" : "bg-gray-100 hover:bg-gray-200 text-black"
+              }`}
           >
             <RefreshCw className={`w-4 h-4 ${loading && !simulating ? "animate-spin" : ""}`} />
           </button>
@@ -357,33 +354,30 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setFilterType("ALL")}
-              className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${
-                filterType === "ALL"
-                  ? "bg-[#0071E3] text-white font-medium"
-                  : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
-              }`}
+              className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${filterType === "ALL"
+                ? "bg-[#0071E3] text-white font-medium"
+                : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
+                }`}
             >
               All Runs ({history.length})
             </button>
 
             <button
               onClick={() => setFilterType("ERRORS")}
-              className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${
-                filterType === "ERRORS"
-                  ? "bg-[#FF453A] text-white font-medium"
-                  : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
-              }`}
+              className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${filterType === "ERRORS"
+                ? "bg-[#FF453A] text-white font-medium"
+                : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
+                }`}
             >
               Failures ({history.filter(h => h.status === "failed" || h.failureCount > 0).length})
             </button>
 
             <button
               onClick={() => setFilterType("LOOPS")}
-              className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${
-                filterType === "LOOPS"
-                  ? "bg-amber-500 text-black font-semibold"
-                  : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
-              }`}
+              className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${filterType === "LOOPS"
+                ? "bg-amber-500 text-black font-semibold"
+                : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
+                }`}
             >
               Loops Intercepted ({history.filter(h => h.status === "loop_prevented").length})
             </button>
@@ -392,11 +386,10 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
               <button
                 key={name}
                 onClick={() => setFilterType(name)}
-                className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${
-                  filterType === name
-                    ? "bg-[#30D158] text-black font-semibold"
-                    : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
-                }`}
+                className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${filterType === name
+                  ? "bg-[#30D158] text-black font-semibold"
+                  : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
+                  }`}
               >
                 {name}
               </button>
@@ -417,14 +410,14 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
               const isExpanded = expandedId === item.id;
               const timestampStr = new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
               const dateStr = new Date(item.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' });
-              
+
               const isLoopPrevented = item.status === "loop_prevented";
               const hasFailure = item.status === "failed" || item.failureCount > 0;
 
               return (
                 <div key={item.id || idx} className="transition-colors hover:bg-gray-50/50 dark:hover:bg-white/[0.01]">
                   {/* Row Summary Header */}
-                  <div 
+                  <div
                     onClick={() => setExpandedId(isExpanded ? null : item.id)}
                     className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 cursor-pointer select-none"
                   >
@@ -436,7 +429,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-sm font-bold tracking-tight font-mono text-[#0071E3] dark:text-[#3899f8]">{item.eventName}</span>
-                          
+
                           {isLoopPrevented ? (
                             <span className="text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/20 animate-pulse">
                               Infinite Loop Halted
@@ -515,7 +508,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
                               <p className="text-[11px] text-[#86868B]">
                                 An infinite event loop was detected programmatically because the propagation tree triggered the same event pattern recursively. The bus halted propagation downstream to guard system memory.
                               </p>
-                              
+
                               <div className="flex flex-wrap items-center gap-2 p-3 bg-black/40 rounded-lg font-mono text-[10px] text-amber-400">
                                 {item.eventsChain.map((evName, evIdx) => (
                                   <React.Fragment key={evIdx}>
@@ -553,9 +546,8 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
                               <span className="text-xs font-bold uppercase tracking-wider text-[#86868B]">Captured Domain Payload</span>
                               <span className="text-[10px] font-mono text-gray-500">application/json</span>
                             </div>
-                            <pre className={`p-4 rounded-xl text-xs overflow-x-auto font-mono max-h-72 ${
-                              darkMode ? "bg-black/50 text-emerald-400 border border-white/5" : "bg-gray-50 text-blue-700 border border-gray-150"
-                            }`}>
+                            <pre className={`p-4 rounded-xl text-xs overflow-x-auto font-mono max-h-72 ${darkMode ? "bg-black/50 text-emerald-400 border border-white/5" : "bg-gray-50 text-blue-700 border border-gray-150"
+                              }`}>
                               {JSON.stringify(item.payload, (key, value) => {
                                 if (key === "profilePicture" && value && value.length > 100) return "[BASE64_IMAGE_STRING_REDACTED]";
                                 if (key === "tempPassword" || key === "password") return "[SECURITY_CREDENTIALS_REDACTED]";

@@ -18,6 +18,7 @@ const inFlightRequests = new Map<string, Promise<any>>();
 
 const api = axios.create({
   baseURL: "/api/v1",
+  withCredentials: true,
 });
 
 // Helper to construct unique cache keys from URL and params
@@ -26,14 +27,7 @@ function getCacheKey(config: any): string {
   return `${config.method?.toLowerCase()}:${config.url}:${paramsStr}`;
 }
 
-api.interceptors.request.use((config) => {
-  // Use safe storage with fallback check for older keys
-  const token = safeLocalStorage.getItem(STORAGE_KEYS.AUTH_TOKEN, null) || localStorage.getItem("token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+
 
 // Custom response interceptor with caching, deduplication, and auto-invalidation
 api.interceptors.request.use(async (config) => {
@@ -95,9 +89,9 @@ api.interceptors.response.use(
 
     if (isGet && !bypassCache && response.status >= 200 && response.status < 300) {
       const cacheKey = getCacheKey(response.config);
-      
+
       // Default TTL: 10 seconds for standard academic operations
-      const ttl = 10000; 
+      const ttl = 10000;
       apiCache.set(cacheKey, {
         data: response.data,
         headers: response.headers,
@@ -109,7 +103,7 @@ api.interceptors.response.use(
       // Clear the in-flight reference since the query completed
       inFlightRequests.delete(cacheKey);
     }
-    
+
     return response;
   },
   async (error) => {
@@ -121,11 +115,11 @@ api.interceptors.response.use(
       safeLocalStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
       safeLocalStorage.removeItem(STORAGE_KEYS.USER_CACHE);
       safeLocalStorage.removeItem(STORAGE_KEYS.USER_ROLE);
-      
+
       // Backward compatibility removal
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      
+
       apiCache.clear();
       if (window.location.pathname !== "/login") {
         window.location.href = "/login";
@@ -136,14 +130,14 @@ api.interceptors.response.use(
     if (originalRequest && originalRequest.method?.toLowerCase() === "get") {
       // Check if retry is appropriate (network issues or internal 5xx errors)
       const isNetworkOrServerError = !error.response || (error.response.status >= 500 && error.response.status <= 599);
-      
+
       if (isNetworkOrServerError) {
         originalRequest._retryCount = originalRequest._retryCount || 0;
         if (originalRequest._retryCount < 2) {
           originalRequest._retryCount += 1;
           const retryDelay = originalRequest._retryCount * 250; // Exponential backoff (250ms, 500ms)
           console.warn(`[API] Retrying GET request to "${originalRequest.url}" (Attempt ${originalRequest._retryCount}/2) in ${retryDelay}ms...`);
-          
+
           await new Promise((resolve) => setTimeout(resolve, retryDelay));
           return api(originalRequest);
         }

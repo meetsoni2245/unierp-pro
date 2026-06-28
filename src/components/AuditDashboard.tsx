@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from "react";
-import { 
-  ShieldAlert, 
-  Terminal, 
-  UserCheck, 
-  Search, 
-  RotateCw, 
-  FileSignature, 
-  Trash2, 
-  Lock, 
-  DollarSign, 
-  Zap, 
-  Clock, 
-  BookOpen, 
+import {
+  ShieldAlert,
+  Terminal,
+  UserCheck,
+  Search,
+  RotateCw,
+  FileSignature,
+  Trash2,
+  Lock,
+  DollarSign,
+  Zap,
+  Clock,
+  BookOpen,
   HelpCircle,
   FileCheck2,
   LockKeyhole
@@ -36,13 +36,9 @@ export const AuditDashboard: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      const token = localStorage.getItem("token");
-      const headers: Record<string, string> = {};
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      const res = await fetch("/api/audit", { headers });
+      const res = await fetch("/api/audit", {
+        credentials: "include",
+      });
       if (!res.ok) {
         throw new Error(`Audit records could not be read: ${res.statusText}`);
       }
@@ -98,7 +94,7 @@ export const AuditDashboard: React.FC = () => {
 
   // Compute statistical boxes
   const totalAuditEntries = logs.length;
-  
+
   const gradeModifications = logs.filter(
     (l) => l.action?.toLowerCase().includes("grade_single_update") || l.action?.toLowerCase().includes("grade_bulk_submission")
   ).length;

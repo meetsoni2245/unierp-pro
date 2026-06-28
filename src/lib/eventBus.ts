@@ -195,7 +195,7 @@ class EventBus {
     const eventId = Math.random().toString(36).substring(2, 11);
     const errors: string[] = [];
     let processedSubscribersTimeSum = 0;
-    
+
     // Execute all subscribers concurrently but safely
     const promises = Array.from(handlers).map(async (handler) => {
       this.totalSubscribersExecuted++;
@@ -318,19 +318,27 @@ class EventBus {
    */
   private sanitizePayload(data: any): any {
     if (!data) return data;
+
     try {
-      const copy = JSON.parse(JSON.stringify(data));
+      const copy = structuredClone(data);
+
       // Redact passwords/sensitive fields if any are present
       const redact = (obj: any) => {
         if (!obj || typeof obj !== "object") return;
+
         for (const k in obj) {
-          if (k.toLowerCase().includes("password") || k.toLowerCase().includes("hash") || k.toLowerCase().includes("token")) {
+          if (
+            k.toLowerCase().includes("password") ||
+            k.toLowerCase().includes("hash") ||
+            k.toLowerCase().includes("token")
+          ) {
             obj[k] = "[REDACTED]";
           } else if (typeof obj[k] === "object") {
             redact(obj[k]);
           }
         }
       };
+
       redact(copy);
       return copy;
     } catch {

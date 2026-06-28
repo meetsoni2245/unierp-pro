@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Camera,
@@ -17,11 +17,42 @@ import { safeSessionStorage, STORAGE_KEYS } from "../lib/storage.ts";
 
 const STEPS = ["greeting", "identity", "tour"];
 
+const TOUR_STEPS = [
+  {
+    title: "Your Academic Pulse.",
+    description: "Keep track of your GPA, attendance, and course progress in real-time. No more guessing.",
+    icon: <BarChart2 className="text-blue-500" size={32} />,
+    color: "bg-blue-500/10"
+  },
+  {
+    title: "Financial Control.",
+    description: "Manage your fees and transactions with a single tap. Clear dues and unlock your reports instantly.",
+    icon: <CreditCard className="text-emerald-500" size={32} />,
+    color: "bg-emerald-500/10"
+  },
+  {
+    title: "Spotlight Intelligence.",
+    description: "Press ⌘K anywhere to search students, courses, or ask our AI for deep campus insights.",
+    icon: <Search className="text-purple-500" size={32} />,
+    color: "bg-purple-500/10"
+  }
+];
+
 export default function Onboarding({ user, onComplete }: { user: any, onComplete: (userData: any) => void }) {
+  const initialDraft = safeSessionStorage.getItem<any>(
+    STORAGE_KEYS.ONBOARDING_DRAFT,
+    null
+  );
   const toast = useToast();
-  const [step, setStep] = useState(0);
-  const [profilePicture, setProfilePicture] = useState<string | null>(null);
-  const [bio, setBio] = useState("");
+  const [step, setStep] = useState(
+    () => initialDraft?.step ?? 0
+  );
+  const [profilePicture, setProfilePicture] = useState<string | null>(
+    () => initialDraft?.profilePicture ?? null
+  );
+  const [bio, setBio] = useState(
+    () => initialDraft?.bio ?? ""
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [tourIndex, setTourIndex] = useState(0);
   const [activationData, setActivationData] = useState<{
@@ -29,19 +60,19 @@ export default function Onboarding({ user, onComplete }: { user: any, onComplete
     student: any;
   } | null>(null);
 
+  const isRestoringDraft = useRef(true);
+
   // Restore Student onboarding draft progress from sessionStorage on mount
   useEffect(() => {
     try {
       const draft = safeSessionStorage.getItem<any>(STORAGE_KEYS.ONBOARDING_DRAFT, null);
       if (draft) {
-        if (draft.step !== undefined) setStep(draft.step);
-        if (draft.profilePicture) setProfilePicture(draft.profilePicture);
-        if (draft.bio) setBio(draft.bio);
         console.log("[Onboarding] Restoring auto-cached draft progress step:", draft.step);
       }
     } catch (e) {
       console.warn("Could not restore student onboarding progress template:", e);
     }
+    isRestoringDraft.current = false;
   }, []);
   /**
    * Intentional autosave effect.
@@ -51,6 +82,7 @@ export default function Onboarding({ user, onComplete }: { user: any, onComplete
    */
   // Sync draft dynamically as student completes steps
   useEffect(() => {
+    if (isRestoringDraft.current) return;
     if (step > 0 || profilePicture || bio) {
       safeSessionStorage.setItem(STORAGE_KEYS.ONBOARDING_DRAFT, {
         step,
@@ -105,26 +137,7 @@ export default function Onboarding({ user, onComplete }: { user: any, onComplete
     }
   };
 
-  const tourSteps = [
-    {
-      title: "Your Academic Pulse.",
-      description: "Keep track of your GPA, attendance, and course progress in real-time. No more guessing.",
-      icon: <BarChart2 className="text-blue-500" size={32} />,
-      color: "bg-blue-500/10"
-    },
-    {
-      title: "Financial Control.",
-      description: "Manage your fees and transactions with a single tap. Clear dues and unlock your reports instantly.",
-      icon: <CreditCard className="text-emerald-500" size={32} />,
-      color: "bg-emerald-500/10"
-    },
-    {
-      title: "Spotlight Intelligence.",
-      description: "Press ⌘K anywhere to search students, courses, or ask our AI for deep campus insights.",
-      icon: <Search className="text-purple-500" size={32} />,
-      color: "bg-purple-500/10"
-    }
-  ];
+
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center overflow-hidden bg-white">
@@ -367,7 +380,7 @@ export default function Onboarding({ user, onComplete }: { user: any, onComplete
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
-                  {tourSteps.map((s, i) => (
+                  {TOUR_STEPS.map((s, i) => (
                     <motion.div
                       key={i}
                       initial={{ opacity: 0, y: 20 }}

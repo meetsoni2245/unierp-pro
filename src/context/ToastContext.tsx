@@ -1,4 +1,4 @@
-import React, { createContext, use, useState, useCallback } from "react";
+import React, { createContext, use, useState, useCallback, useMemo } from "react";
 import { AnimatePresence, LazyMotion, m, domAnimation } from "motion/react";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 
@@ -54,8 +54,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     addToast(message, "info", duration);
   }, [addToast]);
 
+  const toastValue = useMemo(() => ({ success, error, info, addToast }), [success, error, info, addToast]);
+
   return (
-    <ToastContext.Provider value={{ success, error, info, addToast }}>
+    <ToastContext.Provider value={toastValue}>
       {children}
 
       {/* Toast Render Center */}

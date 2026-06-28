@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Calendar,
   Search,
@@ -89,7 +89,7 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
   const [submittingMarks, setSubmittingMarks] = useState(false);
 
   // Refresh and load data
-  const loadExamOverviewData = async () => {
+  const loadExamOverviewData = useCallback(async () => {
     setLoading(true);
     try {
       // 1. Fetch schedule and personal standing
@@ -132,11 +132,11 @@ export default function ExaminationEngine({ user, darkMode, showNotify }: Examin
     } finally {
       setLoading(false);
     }
-  };
+  }, [user.role, selectedExamForMarks, showNotify]);
 
   useEffect(() => {
     loadExamOverviewData();
-  }, []);
+  }, [loadExamOverviewData]);
 
   // Axiom Mock Seeder
   const handleAxiomAutoSeed = async () => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -110,7 +110,6 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
   const [tempFullName, setTempFullName] = useState(user?.fullName || "");
   const [tempEmail, setTempEmail] = useState(user?.email || "");
   const [savingProfile, setSavingProfile] = useState(false);
-
   const handleProfilePictureUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -248,6 +247,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
       console.warn("Dashboard unread count fetch skipped (transient latency):", e?.message || e);
     }
   };
+
 
   useEffect(() => {
     fetchUnreadCount();
@@ -1027,17 +1027,17 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     return <BookOpen size={20} />;
   };
 
-  const showNotify = (message: string, type: 'success' | 'error' = 'success') => {
+  const showNotify = useCallback((message: string, type: 'success' | 'error' = 'success') => {
     if (type === 'success') {
       toast.success(message);
     } else {
       toast.error(message);
     }
-  };
+  }, [toast]);
 
   const [studentsPagination, setStudentsPagination] = useState({ count: 0, next: null, previous: null, page: 1 });
 
-  const fetchAtRiskStudents = async () => {
+  const fetchAtRiskStudents = useCallback(async () => {
     if (user.role !== "admin") return;
     setIsAtRiskLoading(true);
     try {
@@ -1048,7 +1048,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     } finally {
       setIsAtRiskLoading(false);
     }
-  };
+  }, [user.role]);
 
   const startVoiceSearch = () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -1085,7 +1085,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     recognition.start();
   };
 
-  const loadDashboardStats = () => {
+  const loadDashboardStats = useCallback(() => {
     setStatsLoading(true);
     setStatsError(null);
 
@@ -1106,7 +1106,37 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
         })
         .finally(() => setStatsLoading(false));
     }
-  };
+  }, []);
+
+  const fetchStudents = useCallback(
+    async (
+      page = 1,
+      reset = false,
+      search = studentListSearch,
+      sortBy = studentSortBy,
+      order = studentSortOrder
+    ) => {
+      setStudentsLoading(true);
+      if (reset) {
+        setStudentsList([]);
+      }
+      try {
+        const res = await api.get(`/students?page=${page}&limit=50&q=${search}&sortBy=${sortBy}&order=${order}`);
+        const { results = [], count = 0, next = null, previous = null } = res.data;
+
+        if (reset) {
+          setStudentsList(Array.isArray(results) ? results : []);
+        } else {
+          setStudentsList(prev => [...prev, ...(Array.isArray(results) ? results : [])]);
+        }
+
+        setStudentsPagination({ count, next, previous, page });
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setStudentsLoading(false);
+      }
+    }, [studentListSearch, studentSortBy, studentSortOrder]);
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -1262,7 +1292,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeTab]);
+  }, [activeTab, user.role, user.id, studentListSearch, showNotify, loadDashboardStats, fetchStudents, fetchAtRiskStudents]);
 
   const loadCourseAttendanceRoster = async (courseId: string) => {
     if (!courseId) return;
@@ -1394,40 +1424,13 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     }
   };
 
-  const fetchStudents = async (
-    page = 1,
-    reset = false,
-    search = studentListSearch,
-    sortBy = studentSortBy,
-    order = studentSortOrder
-  ) => {
-    setStudentsLoading(true);
-    if (reset) {
-      setStudentsList([]);
-    }
-    try {
-      const res = await api.get(`/students?page=${page}&limit=50&q=${search}&sortBy=${sortBy}&order=${order}`);
-      const { results = [], count = 0, next = null, previous = null } = res.data;
 
-      if (reset) {
-        setStudentsList(Array.isArray(results) ? results : []);
-      } else {
-        setStudentsList(prev => [...prev, ...(Array.isArray(results) ? results : [])]);
-      }
 
-      setStudentsPagination({ count, next, previous, page });
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setStudentsLoading(false);
-    }
-  };
-
-  const loadMoreStudents = () => {
+  const loadMoreStudents = useCallback(() => {
     if (studentsPagination.next && !studentsLoading) {
       fetchStudents(studentsPagination.page + 1, false, studentListSearch, studentSortBy, studentSortOrder);
     }
-  };
+  }, [studentsPagination.next, studentsLoading, fetchStudents, studentListSearch, studentSortBy, studentSortOrder]);
 
   const handleSort = (field: string) => {
     let nextOrder: "asc" | "desc" = "desc";
@@ -2927,13 +2930,12 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
                               const now = new Date();
                               const currentMinutes = now.getHours() * 60 + now.getMinutes();
+                              // Find today's slots first
                               const parseTimeToMin = (tStr: string) => {
                                 if (!tStr) return 0;
                                 const [h, m] = tStr.split(":").map(Number);
                                 return h * 60 + m;
                               };
-
-                              // Find today's slots first
                               const todaySlots = timetableSlots
                                 .filter((slot: any) => slot.dayOfWeek === queryDayNum)
                                 .map((slot: any) => ({

@@ -1,36 +1,36 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  Server, 
-  Database, 
-  Activity, 
-  RotateCcw, 
-  Download, 
-  AlertTriangle, 
-  CheckCircle, 
-  Terminal, 
-  Sliders, 
-  Cpu, 
-  Layers, 
-  RefreshCw, 
-  Play, 
-  History, 
-  Eye, 
-  CheckCircle2, 
-  Clock, 
+import {
+  Server,
+  Database,
+  Activity,
+  RotateCcw,
+  Download,
+  AlertTriangle,
+  CheckCircle,
+  Terminal,
+  Sliders,
+  Cpu,
+  Layers,
+  RefreshCw,
+  Play,
+  History,
+  Eye,
+  CheckCircle2,
+  Clock,
   FileText,
   AlertOctagon,
   Gauge
 } from "lucide-react";
-import { 
-  AreaChart, 
-  Area, 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+import {
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ResponsiveContainer,
   PieChart,
   Pie,
@@ -118,11 +118,11 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
   const terminalEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch telemetry core data
-  const loadTelemetry = async () => {
+  const loadTelemetry = useCallback(async () => {
     try {
       const metricRes = await api.get("/system/metrics");
       setMetrics(metricRes.data);
-      
+
       // Seed moving historical telemetry graph points
       setHistoryChartData(prev => {
         const nextPoint = {
@@ -136,34 +136,34 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
         if (updated.length > 12) updated.shift();
         return updated;
       });
-    } catch (_) {}
+    } catch (_) { }
 
     try {
       const dbRes = await api.get("/system/database-health");
       setDbStatus(dbRes.data);
-    } catch (_) {}
-  };
+    } catch (_) { }
+  }, []);
 
-  const loadLogs = async () => {
+  const loadLogs = useCallback(async () => {
     try {
       const response = await api.get(`/system/logs?category=${logCategory}`);
       setLogs(response.data || []);
-    } catch (_) {}
-  };
+    } catch (_) { }
+  }, []);
 
-  const loadBackups = async () => {
+  const loadBackups = useCallback(async () => {
     try {
       const response = await api.get("/system/backups");
       setBackups(response.data || []);
-    } catch (_) {}
-  };
+    } catch (_) { }
+  }, []);
 
-  const loadStressHistory = async () => {
+  const loadStressHistory = useCallback(async () => {
     try {
       const response = await api.get("/system/stress-tests");
       setStressHistory(response.data || []);
-    } catch (_) {}
-  };
+    } catch (_) { }
+  }, []);
 
   useEffect(() => {
     loadTelemetry();
@@ -176,7 +176,12 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
     }, 4000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [
+    loadTelemetry,
+    loadLogs,
+    loadBackups,
+    loadStressHistory
+  ]);
 
   useEffect(() => {
     loadLogs();
@@ -262,7 +267,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
             </h1>
             <p className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">Environment Status: PRODUCTION (Multi-Campus Infrastructure Core Cluster Active)</p>
           </div>
-          
+
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -271,7 +276,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-medium font-mono">
               DB Cluster: {dbStatus?.databaseType || "PostgreSQL"} (UP)
             </div>
-            <button 
+            <button
               onClick={() => {
                 loadTelemetry();
                 loadLogs();
@@ -401,7 +406,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                       <span className="font-bold text-blue-500">{metrics?.cpuUsagePercent || 2.4}%</span>
                     </div>
                     <div className="h-2 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden">
-                      <div 
+                      <div
                         className="h-full bg-blue-500 rounded-full transition-all duration-1000"
                         style={{ width: `${metrics?.cpuUsagePercent || 2.4}%` }}
                       />
@@ -417,7 +422,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                       </span>
                     </div>
                     <div className="h-2 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden">
-                      <div 
+                      <div
                         className="h-full bg-purple-500 rounded-full transition-all duration-1000"
                         style={{ width: `${metrics ? (metrics.memoryUsage.processRssMb / metrics.memoryUsage.totalMb) * 100 : 0}%` }}
                       />
@@ -498,23 +503,23 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                         <AreaChart data={historyChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                           <defs>
                             <linearGradient id="colorCpu" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.2}/>
-                              <stop offset="95%" stopColor="#3B82F6" stopOpacity={0}/>
+                              <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.2} />
+                              <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
                             </linearGradient>
                             <linearGradient id="colorRps" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.2}/>
-                              <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0}/>
+                              <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.2} />
+                              <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0} />
                             </linearGradient>
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? "rgba(255,255,255,0.05)" : "#F1F5F9"} />
                           <XAxis dataKey="time" stroke={darkMode ? "rgba(255,255,255,0.3)" : "#94A3B8"} fontSize={10} tickLine={false} />
                           <YAxis stroke={darkMode ? "rgba(255,255,255,0.3)" : "#94A3B8"} fontSize={10} tickLine={false} />
-                          <Tooltip 
-                            contentStyle={{ 
-                              backgroundColor: darkMode ? "#1C1C1E" : "#FFFFFF", 
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: darkMode ? "#1C1C1E" : "#FFFFFF",
                               borderColor: darkMode ? "rgba(255,255,255,0.1)" : "#E2E8F0",
-                              color: darkMode ? "#FFFFFF" : "#0F172A" 
-                            }} 
+                              color: darkMode ? "#FFFFFF" : "#0F172A"
+                            }}
                           />
                           <Area type="monotone" dataKey="cpu" name="CPU (%)" stroke="#3B82F6" fillOpacity={1} fill="url(#colorCpu)" strokeWidth={2} />
                           <Area type="monotone" dataKey="rps" name="Requests rate (RPS)" stroke="#8B5CF6" fillOpacity={1} fill="url(#colorRps)" strokeWidth={2} />
@@ -651,7 +656,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
 
                 {/* Verification Report Output Panel */}
                 {selectedVerificationBackup && (
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="border border-blue-150 bg-blue-50/30 dark:bg-[#1E293B]/20 rounded-2xl p-5 space-y-3"
@@ -660,7 +665,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                       <span className="text-[10px] font-bold uppercase text-blue-500 tracking-wider flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4" /> Disaster Recovery Restoration Verification
                       </span>
-                      <button 
+                      <button
                         onClick={() => setSelectedVerificationBackup(null)}
                         className="text-slate-400 hover:text-slate-600 text-xs"
                       >
@@ -700,7 +705,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                             onClick={() => setSimulatingUsers(count)}
                             className={`p-2.5 rounded-xl border transition ${simulatingUsers === count ? "border-blue-500 bg-blue-500 text-white" : "border-slate-200 dark:border-white/5 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5"}`}
                           >
-                            {count >= 1000 ? `${count/1000}K` : count}
+                            {count >= 1000 ? `${count / 1000}K` : count}
                           </button>
                         ))}
                       </div>
@@ -788,7 +793,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                                 <span className="font-mono text-slate-500">{data.latencyMs}ms ({data.successRate}% OK)</span>
                               </div>
                               <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden">
-                                <div 
+                                <div
                                   className="h-full bg-blue-500 transition-all duration-1000"
                                   style={{ width: `${Math.min(100, (1 - (data.latencyMs / 400)) * 100)}%` }}
                                 />

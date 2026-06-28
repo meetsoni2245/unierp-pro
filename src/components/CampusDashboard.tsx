@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Building,
   Users,
@@ -98,14 +98,12 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
   const [editMergedInto, setEditMergedInto] = useState("");
   const [savingEditCampus, setSavingEditCampus] = useState(false);
 
-  const token = localStorage.getItem("token") || "";
-
-  const fetchCampusDetails = async () => {
+  const fetchCampusDetails = useCallback(async () => {
     setLoading(true);
     try {
       // Fetch analytics (enforces isolation internally on server side!)
       const res = await fetch("/api/analytics/campuses", {
-        headers: { "Authorization": `Bearer ${token}` }
+        credentials: "include",
       });
       const data = await res.json();
       if (data.success) {
@@ -123,7 +121,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
 
       // Fetch campuses list
       const capRes = await fetch("/api/campuses", {
-        headers: { "Authorization": `Bearer ${token}` }
+        credentials: "include",
       });
       const capData = await capRes.json();
       if (capData.success) {
@@ -135,11 +133,11 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
     } finally {
       setLoading(false);
     }
-  };
+  }, [showNotify]);
 
   useEffect(() => {
     fetchCampusDetails();
-  }, []);
+  }, [fetchCampusDetails]);
 
   const handleCreateCampus = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,9 +150,9 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
     try {
       const res = await fetch("/api/campuses", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify({
           name: newCampusName,
@@ -187,9 +185,9 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
     try {
       const res = await fetch(`/api/campuses/${selectedEditCampus.id}`, {
         method: "PUT",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify({
           name: editCampusName,
@@ -222,9 +220,9 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
     try {
       const res = await fetch(`/api/campuses/${selectedSettingCampus}/settings`, {
         method: "PUT",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify({
           gradingScheme: editingGradingScheme,
@@ -258,9 +256,9 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
     try {
       const res = await fetch("/api/transfers/student", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify({
           studentId: Number(studentId),
@@ -298,9 +296,9 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
     try {
       const res = await fetch("/api/transfers/faculty", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify({
           facultyId: Number(facultyId),
@@ -333,7 +331,7 @@ export default function CampusDashboard({ user, darkMode, showNotify, trackUxCli
     try {
       const res = await fetch(`/api/campuses/${id}`, {
         method: "DELETE",
-        headers: { "Authorization": `Bearer ${token}` }
+        credentials: "include",
       });
       const data = await res.json();
       if (data.success) {

@@ -1,12 +1,12 @@
 import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  Calendar as CalendarIcon, 
-  ChevronLeft, 
-  ChevronRight, 
-  Clock, 
-  MapPin, 
-  BookOpen, 
+import {
+  Calendar as CalendarIcon,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  MapPin,
+  BookOpen,
   AlertCircle,
   CheckCircle2,
   Filter,
@@ -39,9 +39,16 @@ interface StudentCalendarProps {
   coursesData?: any[];
 }
 
-export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarProps) {
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
+const EMPTY_COURSES_DATA: any[] = [];
+
+export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: StudentCalendarProps) {
   const toast = useToast();
-  
+
   // Current active date context: we center around June 4, 2026 (based on meta-context local time)
   const [currentDate, setCurrentDate] = useState<Date>(new Date(2026, 5, 4)); // June is index 5
   const [selectedDate, setSelectedDate] = useState<Date>(new Date(2026, 5, 4));
@@ -198,7 +205,7 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
 
     setEvents(prev => [...prev, createdEvent]);
     toast.success(`Milestone scheduled successfully for June ${selectedDate.getDate()}!`);
-    
+
     // reset form
     setNewTitle("");
     setNewDesc("");
@@ -209,28 +216,25 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
-  const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ];
+
 
   // Logic to build month days calendar grid (including leading/trailing padding days from nearby months)
   const calendarDays = useMemo(() => {
     const firstDayIndex = new Date(year, month, 1).getDay(); // Weekday starting index: 0 is Sun, 1 is Mon...
     const totalDaysInMonth = new Date(year, month + 1, 0).getDate(); // days count for June is 30
-    
+
     const days: (Date | null)[] = [];
-    
+
     // Padding from previous month
     for (let i = 0; i < firstDayIndex; i++) {
       days.push(null);
     }
-    
+
     // Current month days
     for (let d = 1; d <= totalDaysInMonth; d++) {
       days.push(new Date(year, month, d));
     }
-    
+
     return days;
   }, [year, month]);
 
@@ -367,20 +371,20 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
 
       {/* Main Grid: Calendar left, dynamic selections sidebar right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
+
         {/* Left Side: Calendar Grid */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <CalendarIcon size={18} className="text-blue-500" />
               <h3 className="font-bold text-base">
-                {monthNames[month]} {year}
+                {MONTH_NAMES[month]} {year}
               </h3>
             </div>
-            
+
             {/* Nav Arrows */}
             <div className="flex items-center space-x-1">
-              <button 
+              <button
                 onClick={handlePrevMonth}
                 className={cn(
                   "p-2 rounded-xl border transition-all cursor-pointer",
@@ -389,7 +393,7 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
               >
                 <ChevronLeft size={14} />
               </button>
-              <button 
+              <button
                 onClick={handleNextMonth}
                 className={cn(
                   "p-2 rounded-xl border transition-all cursor-pointer",
@@ -415,12 +419,12 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
             {calendarDays.map((date, idx) => {
               if (date === null) {
                 return (
-                  <div 
-                    key={`empty-${idx}`} 
+                  <div
+                    key={`empty-${idx}`}
                     className={cn(
                       "aspect-square rounded-2xl opacity-10",
                       darkMode ? "bg-white/[0.01]" : "bg-black/[0.01]"
-                    )} 
+                    )}
                   />
                 );
               }
@@ -432,8 +436,8 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
               );
 
               const isCurrentDay = (
-                date.getFullYear() === 2026 && 
-                date.getMonth() === 5 && 
+                date.getFullYear() === 2026 &&
+                date.getMonth() === 5 &&
                 date.getDate() === 4
               );
 
@@ -448,15 +452,15 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
                   }}
                   className={cn(
                     "aspect-square rounded-2xl flex flex-col items-center justify-between p-2 relative group border transition-all duration-300 cursor-pointer",
-                    isSelected 
+                    isSelected
                       ? "bg-blue-500 border-blue-500 text-white shadow-md shadow-blue-500/10 scale-105"
-                      : (isCurrentDay 
-                          ? (darkMode ? "bg-white/10 border-white/20 text-blue-400 font-bold" : "bg-blue-50/70 border-blue-100 text-blue-600 font-bold")
-                          : (darkMode ? "bg-white/[0.02] border-white/5 text-white/90 hover:bg-white/5 hover:border-white/10" : "bg-[#FBFBFD] border-black/[0.02] text-[#1D1D1F] hover:bg-gray-50 hover:border-black/[0.05]")),
+                      : (isCurrentDay
+                        ? (darkMode ? "bg-white/10 border-white/20 text-blue-400 font-bold" : "bg-blue-50/70 border-blue-100 text-blue-600 font-bold")
+                        : (darkMode ? "bg-white/[0.02] border-white/5 text-white/90 hover:bg-white/5 hover:border-white/10" : "bg-[#FBFBFD] border-black/[0.02] text-[#1D1D1F] hover:bg-gray-50 hover:border-black/[0.05]")),
                   )}
                 >
                   <span className="text-xs font-bold">{date.getDate()}</span>
-                  
+
                   {/* Indicators for associated events */}
                   {hasEvents && (
                     <div className="flex gap-1 justify-center items-center mt-auto pb-0.5">
@@ -478,7 +482,7 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
 
         {/* Right Side: Specific day events details or scheduling overlay */}
         <div className="lg:col-span-5 flex flex-col justify-between min-h-[350px]">
-          
+
           <AnimatePresence mode="wait">
             {!selectedEvent && !isAddingEvent && (
               <motion.div
@@ -494,7 +498,7 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
                     <h4 className="font-bold text-xs text-[#86868B] uppercase tracking-wider">Schedule for</h4>
                     <p className="font-black text-sm">{currentDayFormatted}</p>
                   </div>
-                  
+
                   <button
                     onClick={() => setIsAddingEvent(true)}
                     className="p-1.5 px-3 bg-blue-500 hover:bg-blue-600 text-white text-[11px] font-bold rounded-xl flex items-center space-x-1 cursor-pointer transition-colors"
@@ -539,11 +543,11 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
                               </span>
                             )}
                           </div>
-                          
+
                           <h5 className={cn("text-xs font-bold mt-1 leading-tight transition-colors group-hover:text-blue-500", darkMode ? "text-white" : "text-[#1D1D1F]")}>
                             {item.title}
                           </h5>
-                          
+
                           {item.room && (
                             <div className="flex items-center space-x-1 mt-2 text-[10px] text-[#86868B]">
                               <MapPin size={10} />
@@ -575,7 +579,7 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
                     <span className={cn("p-1 px-2.5 border rounded-full text-[9px] font-bold uppercase tracking-wider", getEventTagStyle(selectedEvent.type))}>
                       {selectedEvent.type}
                     </span>
-                    <button 
+                    <button
                       onClick={() => setSelectedEvent(null)}
                       className={cn("text-[10px] font-bold py-1 px-2.5 rounded-lg border cursor-pointer transition-colors", darkMode ? "hover:bg-white/5 text-[#86868B] border-white/5" : "hover:bg-black/5 text-gray-500 border-black/[0.04]")}
                     >
@@ -594,7 +598,7 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
 
                   <div className="space-y-2 pt-3 border-t border-black/[0.04] dark:border-white/5 text-[11px] leading-relaxed text-[#86868B]">
                     <p>{selectedEvent.description}</p>
-                    
+
                     <div className="grid grid-cols-2 gap-2 pt-2">
                       <div className="flex items-center space-x-1.5">
                         <Clock size={12} className="text-gray-400 shrink-0" />
@@ -655,7 +659,7 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
                 <div className="space-y-3">
                   <div className="flex justify-between items-center pb-1 border-b border-black/[0.04] dark:border-white/5">
                     <h4 className="font-bold">Add Custom Milestone</h4>
-                    <button 
+                    <button
                       type="button"
                       onClick={() => setIsAddingEvent(false)}
                       className="text-gray-400 hover:text-red-500 font-bold"
@@ -667,7 +671,7 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
                   {/* Title */}
                   <div className="space-y-1">
                     <label className="font-bold text-[#86868B] text-[10px] uppercase">Event Description</label>
-                    <input 
+                    <input
                       type="text"
                       required
                       placeholder="e.g., Surprise Quiz Preparation"
@@ -675,8 +679,8 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
                       onChange={(e) => setNewTitle(e.target.value)}
                       className={cn(
                         "w-full p-2.5 rounded-xl border outline-none font-semibold",
-                        darkMode 
-                          ? "bg-[#252526] text-white border-white/10 focus:border-blue-500" 
+                        darkMode
+                          ? "bg-[#252526] text-white border-white/10 focus:border-blue-500"
                           : "bg-white text-black border-black/[0.08] focus:border-blue-500"
                       )}
                     />
@@ -720,15 +724,15 @@ export function StudentCalendar({ darkMode, coursesData = [] }: StudentCalendarP
                   {/* Time and details */}
                   <div className="space-y-1">
                     <label className="font-bold text-[#86868B] text-[10px] uppercase">Scheduled Time</label>
-                    <input 
+                    <input
                       type="text"
                       placeholder="e.g., 14:00 - 15:30"
                       value={newTime}
                       onChange={(e) => setNewTime(e.target.value)}
                       className={cn(
                         "w-full p-2 rounded-xl border outline-none font-semibold",
-                        darkMode 
-                          ? "bg-[#252526] text-white border-white/10 focus:border-blue-500" 
+                        darkMode
+                          ? "bg-[#252526] text-white border-white/10 focus:border-blue-500"
                           : "bg-white text-black border-black/[0.08] focus:border-blue-500"
                       )}
                     />

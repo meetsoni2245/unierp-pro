@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   X,
   Activity,
@@ -275,6 +275,47 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
   useEffect(() => {
     previousCountsRef.current = { ...telemetryCounts };
   }, []);
+
+
+  // Start Usability Observation session
+  const handleStartSession = () => {
+    const task = USABILITY_TASKS.find(t => t.id === selectedTaskToStart);
+    if (!task) return;
+
+    // Save previous telemetry states
+    previousCountsRef.current = { ...telemetryCounts };
+
+    setActiveSession({
+      task,
+      testerName: testerNameInput.trim() || `Tester #${Math.floor(Math.random() * 90) + 10}`,
+      startTime: Date.now(),
+      wrongClicks: 0,
+      hesitations: 0
+    });
+    setElapsedTime(0);
+    onClose(); // Auto close telemetry panel to allow real-life application interaction!
+  };
+
+  // Close timer and pop up qualitative results panel
+  const handleTriggerCompleteSession = useCallback((method: "AUTOMATIC" | "MANUAL") => {
+    if (!activeSession) return;
+
+    setFinishedSessionData({
+      task: activeSession.task,
+      testerName: activeSession.testerName,
+      elapsedTime: elapsedTime,
+      wrongClicks: activeSession.wrongClicks,
+      hesitations: activeSession.hesitations,
+      completionMethod: method
+    });
+
+    setPostScore(elapsedTime <= activeSession.task.targetThresholdSec ? 9 : 6);
+    setPostFeedback("");
+    setShowSessionSummaryModal(true);
+    setActiveSession(null);
+    setElapsedTime(0);
+  }, [activeSession, elapsedTime]);
+
   /**
    * Intentional reactive effect.
    * Monitors telemetry counter deltas and automatically completes
@@ -299,46 +340,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
 
     // Always keep previousCounts in sync
     previousCountsRef.current = { ...telemetryCounts };
-  }, [telemetryCounts, activeSession]);
-
-  // Start Usability Observation session
-  const handleStartSession = () => {
-    const task = USABILITY_TASKS.find(t => t.id === selectedTaskToStart);
-    if (!task) return;
-
-    // Save previous telemetry states
-    previousCountsRef.current = { ...telemetryCounts };
-
-    setActiveSession({
-      task,
-      testerName: testerNameInput.trim() || `Tester #${Math.floor(Math.random() * 90) + 10}`,
-      startTime: Date.now(),
-      wrongClicks: 0,
-      hesitations: 0
-    });
-    setElapsedTime(0);
-    onClose(); // Auto close telemetry panel to allow real-life application interaction!
-  };
-
-  // Close timer and pop up qualitative results panel
-  const handleTriggerCompleteSession = (method: "AUTOMATIC" | "MANUAL") => {
-    if (!activeSession) return;
-
-    setFinishedSessionData({
-      task: activeSession.task,
-      testerName: activeSession.testerName,
-      elapsedTime: elapsedTime,
-      wrongClicks: activeSession.wrongClicks,
-      hesitations: activeSession.hesitations,
-      completionMethod: method
-    });
-
-    setPostScore(elapsedTime <= activeSession.task.targetThresholdSec ? 9 : 6);
-    setPostFeedback("");
-    setShowSessionSummaryModal(true);
-    setActiveSession(null);
-    setElapsedTime(0);
-  };
+  }, [telemetryCounts, activeSession, handleTriggerCompleteSession]);
 
   const handleCancelSession = () => {
     setActiveSession(null);

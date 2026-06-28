@@ -15,6 +15,10 @@ import {
 } from "recharts";
 import { TrendingUp, Percent, ShieldAlert } from "lucide-react";
 
+const EMPTY_ENROLLMENT_PROJECTIONS: ForecastChartProps["enrollmentProjections"] = [];
+const EMPTY_DEPARTMENT_RISKS: ForecastChartProps["departmentRisks"] = [];
+const EMPTY_PASS_RATE_PREDICTIONS: ForecastChartProps["passRatePredictions"] = [];
+
 interface EnrollmentProj {
   semesterLabel: string;
   projectedNewRegistrants: number;
@@ -44,18 +48,17 @@ interface ForecastChartProps {
 const COLORS = ["#007AFF", "#34C759", "#AF52DE", "#FF9500", "#FF3B30", "#5AC8FA"];
 
 export const ForecastChart: React.FC<ForecastChartProps> = ({
-  enrollmentProjections = [],
-  departmentRisks = [],
-  passRatePredictions = [],
+  enrollmentProjections = EMPTY_ENROLLMENT_PROJECTIONS,
+  departmentRisks = EMPTY_DEPARTMENT_RISKS,
+  passRatePredictions = EMPTY_PASS_RATE_PREDICTIONS,
   mode,
   darkMode = false,
 }) => {
   return (
-    <div className={`p-6 rounded-3xl border transition-all ${
-      darkMode 
-        ? "bg-[#1C1C1E] border-white/10 text-white" 
-        : "bg-white border-[#E5E5EA] text-black"
-    }`}>
+    <div className={`p-6 rounded-3xl border transition-all ${darkMode
+      ? "bg-[#1C1C1E] border-white/10 text-white"
+      : "bg-white border-[#E5E5EA] text-black"
+      }`}>
       {mode === "admin_enrollment" && (
         <>
           <div className="flex items-center justify-between mb-6">
@@ -75,18 +78,18 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
                 <AreaChart data={enrollmentProjections} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorEnrolls" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#007AFF" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#007AFF" stopOpacity={0.0}/>
+                      <stop offset="5%" stopColor="#007AFF" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#007AFF" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? "#ffffff10" : "#00000008"} />
-                  <XAxis 
-                    dataKey="semesterLabel" 
+                  <XAxis
+                    dataKey="semesterLabel"
                     stroke={darkMode ? "#86868B" : "#8E8E93"}
                     fontSize={11}
                     tickLine={false}
                   />
-                  <YAxis 
+                  <YAxis
                     stroke={darkMode ? "#86868B" : "#8E8E93"}
                     fontSize={11}
                     tickLine={false}
@@ -126,16 +129,16 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={departmentRisks} layout="vertical" margin={{ top: 10, right: 10, left: 40, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? "#ffffff10" : "#00000008"} />
-                  <XAxis 
-                    type="number" 
+                  <XAxis
+                    type="number"
                     domain={[0, 100]}
                     stroke={darkMode ? "#86868B" : "#8E8E93"}
                     fontSize={11}
                     tickLine={false}
                   />
-                  <YAxis 
-                    type="category" 
-                    dataKey="departmentName" 
+                  <YAxis
+                    type="category"
+                    dataKey="departmentName"
                     stroke={darkMode ? "#86868B" : "#8E8E93"}
                     fontSize={11}
                     tickLine={false}
@@ -180,13 +183,13 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={passRatePredictions} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? "#ffffff10" : "#00000008"} />
-                  <XAxis 
-                    dataKey="courseCode" 
+                  <XAxis
+                    dataKey="courseCode"
                     stroke={darkMode ? "#86868B" : "#8E8E93"}
                     fontSize={11}
                     tickLine={false}
                   />
-                  <YAxis 
+                  <YAxis
                     domain={[0, 100]}
                     stroke={darkMode ? "#86868B" : "#8E8E93"}
                     fontSize={11}

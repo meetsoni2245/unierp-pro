@@ -12,6 +12,13 @@ interface RiskCardProps {
   darkMode?: boolean;
 }
 
+const LEVEL_COLORS = {
+  LOW: "border-emerald-100 dark:border-emerald-950/50 bg-emerald-50/[0.08] dark:bg-emerald-500/[0.02]",
+  MEDIUM: "border-amber-100 dark:border-amber-950/50 bg-amber-50/[0.08] dark:bg-amber-500/[0.02]",
+  HIGH: "border-orange-100 dark:border-orange-950/50 bg-orange-50/[0.08] dark:bg-orange-500/[0.02]",
+  CRITICAL: "border-red-100 dark:border-red-950/50 bg-red-50/[0.08] dark:bg-red-500/[0.02]"
+};
+
 export const RiskCard: React.FC<RiskCardProps> = ({
   attendance,
   cgpa,
@@ -21,15 +28,10 @@ export const RiskCard: React.FC<RiskCardProps> = ({
   factors,
   darkMode
 }) => {
-  const levelColors = {
-    LOW: "border-emerald-100 dark:border-emerald-950/50 bg-emerald-50/[0.08] dark:bg-emerald-500/[0.02]",
-    MEDIUM: "border-amber-100 dark:border-amber-950/50 bg-amber-50/[0.08] dark:bg-amber-500/[0.02]",
-    HIGH: "border-orange-100 dark:border-orange-950/50 bg-orange-50/[0.08] dark:bg-orange-500/[0.02]",
-    CRITICAL: "border-red-100 dark:border-red-950/50 bg-red-50/[0.08] dark:bg-red-500/[0.02]"
-  };
+
 
   return (
-    <div className={`p-6 rounded-2xl border ${darkMode ? "border-white/10" : "border-black/[0.05]"} ${levelColors[riskLevel] || levelColors.LOW} transition-all duration-300`}>
+    <div className={`p-6 rounded-2xl border ${darkMode ? "border-white/10" : "border-black/[0.05]"} ${LEVEL_COLORS[riskLevel] || LEVEL_COLORS.LOW} transition-all duration-300`}>
       <div className="flex justify-between items-start mb-6">
         <div>
           <h4 className="font-semibold text-lg tracking-tight">System Risk Analysis</h4>

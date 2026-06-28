@@ -1,19 +1,19 @@
 import { db } from "../db/index.ts";
-import { 
-  students, 
-  users, 
-  departments, 
-  batches, 
-  enrollments, 
-  courses, 
-  exams, 
-  examResults, 
+import {
+  students,
+  users,
+  departments,
+  batches,
+  enrollments,
+  courses,
+  exams,
+  examResults,
   examRegistrations,
-  semesterGpa, 
-  cumulativeGpa, 
-  transcripts, 
-  transcriptSnapshots, 
-  graduationStatus, 
+  semesterGpa,
+  cumulativeGpa,
+  transcripts,
+  transcriptSnapshots,
+  graduationStatus,
   transactions,
   notifications,
   auditLogs,
@@ -43,51 +43,51 @@ export async function compileTranscriptData(studentId: number) {
     currentSemester: students.currentSemester,
     feeStatus: students.feeStatus
   })
-  .from(students)
-  .innerJoin(users, eq(students.userId, users.id))
-  .innerJoin(departments, eq(students.departmentId, departments.id))
-  .innerJoin(batches, eq(students.batchId, batches.id))
-  .where(eq(students.id, studentId))
-  .limit(1)
-  .all();
+    .from(students)
+    .innerJoin(users, eq(students.userId, users.id))
+    .innerJoin(departments, eq(students.departmentId, departments.id))
+    .innerJoin(batches, eq(students.batchId, batches.id))
+    .where(eq(students.id, studentId))
+    .limit(1)
+    .all();
 
   if (!student) {
     throw new Error(`Student record with ID ${studentId} does not exist.`);
   }
 
-  // Fetch all course enrollments for this pupil
-  const enrolledCourses = await db.select({
-    id: enrollments.id,
-    semester: enrollments.semester,
-    grade: enrollments.grade,
-    gradePoints: enrollments.gradePoints,
-    gradeStatus: enrollments.gradeStatus,
-    courseId: enrollments.courseId,
-    courseCode: courses.code,
-    courseName: courses.name,
-    courseCredits: courses.credits
-  })
-  .from(enrollments)
-  .innerJoin(courses, eq(enrollments.courseId, courses.id))
-  .where(eq(enrollments.studentId, studentId))
-  .all();
+  const [enrolledCourses, allResults] = await Promise.all([
+    db.select({
+      id: enrollments.id,
+      semester: enrollments.semester,
+      grade: enrollments.grade,
+      gradePoints: enrollments.gradePoints,
+      gradeStatus: enrollments.gradeStatus,
+      courseId: enrollments.courseId,
+      courseCode: courses.code,
+      courseName: courses.name,
+      courseCredits: courses.credits
+    })
+      .from(enrollments)
+      .innerJoin(courses, eq(enrollments.courseId, courses.id))
+      .where(eq(enrollments.studentId, studentId))
+      .all(),
 
-  // Fetch all exam results for the student
-  const allResults = await db.select({
-    id: examResults.id,
-    obtainedMarks: examResults.obtainedMarks,
-    attendanceStatus: examResults.attendanceStatus,
-    gradePoints: examResults.gradePoints,
-    grade: examResults.grade,
-    status: examResults.status,
-    passingMarks: exams.passingMarks,
-    totalMarks: exams.totalMarks,
-    courseId: exams.courseId
-  })
-  .from(examResults)
-  .innerJoin(exams, eq(examResults.examId, exams.id))
-  .where(eq(examResults.studentId, studentId))
-  .all();
+    db.select({
+      id: examResults.id,
+      obtainedMarks: examResults.obtainedMarks,
+      attendanceStatus: examResults.attendanceStatus,
+      gradePoints: examResults.gradePoints,
+      grade: examResults.grade,
+      status: examResults.status,
+      passingMarks: exams.passingMarks,
+      totalMarks: exams.totalMarks,
+      courseId: exams.courseId
+    })
+      .from(examResults)
+      .innerJoin(exams, eq(examResults.examId, exams.id))
+      .where(eq(examResults.studentId, studentId))
+      .all(),
+  ]);
 
   // Supplementary/latest-high exam result grouping map
   const resultsMap = new Map<number, typeof allResults[0]>();
@@ -98,25 +98,24 @@ export async function compileTranscriptData(studentId: number) {
     }
   }
 
-  // Fetch SGPAs per semester
-  const semGpas = await db.select()
-    .from(semesterGpa)
-    .where(eq(semesterGpa.studentId, studentId))
-    .all();
+  const [semGpas, [cumGpa], [grad]] = await Promise.all([
+    db.select()
+      .from(semesterGpa)
+      .where(eq(semesterGpa.studentId, studentId))
+      .all(),
 
-  // Fetch Cumulative stats
-  const [cumGpa] = await db.select()
-    .from(cumulativeGpa)
-    .where(eq(cumulativeGpa.studentId, studentId))
-    .limit(1)
-    .all();
+    db.select()
+      .from(cumulativeGpa)
+      .where(eq(cumulativeGpa.studentId, studentId))
+      .limit(1)
+      .all(),
 
-  // Fetch graduation status
-  const [grad] = await db.select()
-    .from(graduationStatus)
-    .where(eq(graduationStatus.studentId, studentId))
-    .limit(1)
-    .all();
+    db.select()
+      .from(graduationStatus)
+      .where(eq(graduationStatus.studentId, studentId))
+      .limit(1)
+      .all(),
+  ]);
 
   // Organize history by semester
   const uniqueSemesters = [...new Set(enrolledCourses.map(c => Number(c.semester)))].sort((a, b) => (a as number) - (b as number));
@@ -124,7 +123,7 @@ export async function compileTranscriptData(studentId: number) {
     const semGpaRecord = semGpas.find(g => g.semesterValue === semNum);
     const semCourses = enrolledCourses.filter(c => c.semester === semNum).map(c => {
       const matchResult = resultsMap.get(c.courseId);
-      
+
       let finalMarks = "-";
       let finalGrade = c.grade || "Incomplete";
       let finalGp = c.gradePoints || 0.0;
@@ -135,7 +134,7 @@ export async function compileTranscriptData(studentId: number) {
         finalMarks = matchResult.obtainedMarks !== null ? `${matchResult.obtainedMarks}/${matchResult.totalMarks}` : "-";
         finalGrade = matchResult.grade || "F";
         finalGp = matchResult.gradePoints !== null ? matchResult.gradePoints : 0.0;
-        
+
         if (matchResult.attendanceStatus === "present" && matchResult.obtainedMarks !== null) {
           if (matchResult.obtainedMarks >= matchResult.passingMarks && finalGrade !== "F") {
             isPassed = true;
@@ -208,8 +207,8 @@ export async function generateNewTranscriptVersion(studentId: number, adminId: n
     .where(eq(transcripts.studentId, studentId))
     .all();
 
-  const nextVersion = existingTranscripts.length > 0 
-    ? Math.max(...existingTranscripts.map(t => t.version)) + 1 
+  const nextVersion = existingTranscripts.length > 0
+    ? Math.max(...existingTranscripts.map(t => t.version)) + 1
     : 1;
 
   // Mark all previous versions as superseded
@@ -222,19 +221,19 @@ export async function generateNewTranscriptVersion(studentId: number, adminId: n
     }
   }
 
-  // Compile current academic values
-  const payload = await compileTranscriptData(studentId);
+  const [payload, [newTranscript]] = await Promise.all([
+    compileTranscriptData(studentId),
 
-  // Insert main transcript ledger entry
-  const [newTranscript] = await db.insert(transcripts).values({
-    studentId,
-    generatedBy: adminId,
-    version: nextVersion,
-    status: statusValue,
-    generatedAt: new Date()
-  })
-  .returning()
-  .all();
+    db.insert(transcripts).values({
+      studentId,
+      generatedBy: adminId,
+      version: nextVersion,
+      status: statusValue,
+      generatedAt: new Date()
+    })
+      .returning()
+      .all(),
+  ]);
 
   // Save the immutable database snapshot of all current courses
   await db.insert(transcriptSnapshots).values({
@@ -303,25 +302,26 @@ export async function recalculateGraduationEligibility(studentId: number, adminI
   const semGpas = await db.select().from(semesterGpa).where(eq(semesterGpa.studentId, studentId)).all();
   const completedSemestersVal = semGpas.length;
 
-  // 3. Failed core courses: look for grade "F" across all enrollments and exam results
-  const enrollRows = await db.select({
-    courseId: enrollments.courseId,
-    grade: enrollments.grade
-  })
-  .from(enrollments)
-  .where(eq(enrollments.studentId, studentId))
-  .all();
+  const [enrollRows, allExamResults] = await Promise.all([
+    db.select({
+      courseId: enrollments.courseId,
+      grade: enrollments.grade
+    })
+      .from(enrollments)
+      .where(eq(enrollments.studentId, studentId))
+      .all(),
 
-  const allExamResults = await db.select({
-    courseId: exams.courseId,
-    obtainedMarks: examResults.obtainedMarks,
-    grade: examResults.grade,
-    status: examResults.status
-  })
-  .from(examResults)
-  .innerJoin(exams, eq(examResults.examId, exams.id))
-  .where(eq(examResults.studentId, studentId))
-  .all();
+    db.select({
+      courseId: exams.courseId,
+      obtainedMarks: examResults.obtainedMarks,
+      grade: examResults.grade,
+      status: examResults.status
+    })
+      .from(examResults)
+      .innerJoin(exams, eq(examResults.examId, exams.id))
+      .where(eq(examResults.studentId, studentId))
+      .all(),
+  ]);
 
   // Build high-integrity course status map
   const courseGradeMap = new Map<number, string>();
@@ -347,12 +347,12 @@ export async function recalculateGraduationEligibility(studentId: number, adminI
     id: examRegistrations.id,
     examId: examRegistrations.examId
   })
-  .from(examRegistrations)
-  .where(and(
-    eq(examRegistrations.studentId, studentId),
-    eq(examRegistrations.status, "registered")
-  ))
-  .all();
+    .from(examRegistrations)
+    .where(and(
+      eq(examRegistrations.studentId, studentId),
+      eq(examRegistrations.status, "registered")
+    ))
+    .all();
 
   let hasPendingSupplementaries = false;
   for (const reg of regs) {
@@ -399,13 +399,13 @@ export async function recalculateGraduationEligibility(studentId: number, adminI
 
   let status: string = "not_eligible";
 
-  const matchesAllAcademicAndAdminRules = 
-    requiredCreditsCompleted && 
-    requiredCGPACleared && 
-    !hasFailedCoreCourses && 
-    !hasPendingSupplementaries && 
-    !hasFinancialHold && 
-    !hasDisciplinaryHold && 
+  const matchesAllAcademicAndAdminRules =
+    requiredCreditsCompleted &&
+    requiredCGPACleared &&
+    !hasFailedCoreCourses &&
+    !hasPendingSupplementaries &&
+    !hasFinancialHold &&
+    !hasDisciplinaryHold &&
     requiredSemestersCompleted;
 
   if (existingGrad && existingGrad.status === "graduated") {
@@ -514,10 +514,22 @@ export async function recalculateGraduationEligibility(studentId: number, adminI
  * 4. Generate and Stream a high-integrity styled Academic Transcript PDF with QR Validation
  */
 export async function generateTranscriptPDF(studentId: number, resResponseStream: any, protocolHost: string) {
-  const data = await compileTranscriptData(studentId);
-  const [student] = await db.select().from(students).where(eq(students.id, studentId)).limit(1).all();
-  const [userRow] = await db.select().from(users).where(eq(users.id, student.userId)).limit(1).all();
-  
+  const [data, [student]] = await Promise.all([
+    compileTranscriptData(studentId),
+
+    db.select()
+      .from(students)
+      .where(eq(students.id, studentId))
+      .limit(1)
+      .all(),
+  ]);
+
+  const [userRow] = await db.select()
+    .from(users)
+    .where(eq(users.id, student.userId))
+    .limit(1)
+    .all();
+
   let vHash = userRow?.verificationHash;
   if (!vHash) {
     const crypto = await import("crypto");
@@ -554,14 +566,14 @@ export async function generateTranscriptPDF(studentId: number, resResponseStream
 
   doc.fillColor(PRIMARY_COLOR);
   doc.font("Helvetica-Bold").fontSize(10).text("STUDENT PROFILE", 50, 105);
-  
+
   // Left Column
   doc.font("Helvetica-Bold").fontSize(8).text("Name:", 50, 122);
   doc.font("Helvetica").text(data.studentInfo.fullName, 120, 122);
-  
+
   doc.font("Helvetica-Bold").text("Roll Number:", 50, 137);
   doc.font("Helvetica").text(data.studentInfo.rollNumber, 120, 137);
-  
+
   doc.font("Helvetica-Bold").text("Department:", 50, 152);
   doc.font("Helvetica").text(data.studentInfo.department, 120, 152);
 
@@ -589,7 +601,7 @@ export async function generateTranscriptPDF(studentId: number, resResponseStream
 
     doc.font("Helvetica-Bold").fontSize(10).fillColor(PRIMARY_COLOR).text(`SEMESTER ${sem.semesterNumber}`, 40, currentY);
     doc.font("Helvetica").fontSize(8).fillColor(SECONDARY_COLOR).text(`SGPA: ${sem.sgpa.toFixed(2)}  |  Credits: ${sem.creditsEarned}/${sem.totalCredits}  |  Standing: ${sem.standing}`, 40, currentY + 12);
-    
+
     currentY += 28;
 
     // Table Headers
@@ -617,7 +629,7 @@ export async function generateTranscriptPDF(studentId: number, resResponseStream
       doc.text(course.credits.toString(), 310, currentY + 3, { width: 50, align: "center" });
       doc.text(course.marks, 370, currentY + 3, { width: 60, align: "center" });
       doc.text(course.grade, 440, currentY + 3, { width: 45, align: "center" });
-      
+
       doc.font("Helvetica-Bold").fillColor(course.status === "Pass" ? "#16a34a" : "#dc2626");
       doc.text(course.status, 495, currentY + 3, { width: 50, align: "center" });
       doc.font("Helvetica");
@@ -643,7 +655,7 @@ export async function generateTranscriptPDF(studentId: number, resResponseStream
   // Left Section (Summary Stats)
   doc.fillColor(PRIMARY_COLOR);
   doc.font("Helvetica-Bold").fontSize(10).text("ACADEMIC PERFORMANCE SUMMARY", 50, currentY + 8);
-  
+
   doc.font("Helvetica-Bold").fontSize(8).text("Cumulative GPA (CGPA):", 50, currentY + 24);
   doc.font("Helvetica-Bold").fontSize(9).fillColor("#1e3a8a").text(data.summary.cgpa.toFixed(2), 180, currentY + 23);
   doc.fillColor(PRIMARY_COLOR);

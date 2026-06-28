@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import api from "../lib/api.ts";
 import { useToast } from "../context/ToastContext.tsx";
 import {
@@ -46,7 +46,7 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
 
   const toast = useToast();
 
-  const fetchApplications = async () => {
+  const fetchApplications = useCallback(async () => {
     try {
       setLoading(true);
       const res = await api.get("/api/admin/applications");
@@ -56,11 +56,11 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchApplications();
-  }, []);
+  }, [fetchApplications]);
 
   const handleReview = async (action: "approve" | "reject") => {
     if (!selectedApp) return;

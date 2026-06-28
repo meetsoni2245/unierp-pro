@@ -1,14 +1,14 @@
-import { useState, useEffect } from "react";
-import { 
-  ShieldCheck, 
-  Search, 
-  AlertTriangle, 
-  RefreshCw, 
-  Ban, 
-  Trash2, 
-  CheckCircle, 
-  Cpu, 
-  FileText, 
+import { useState, useEffect, useCallback } from "react";
+import {
+  ShieldCheck,
+  Search,
+  AlertTriangle,
+  RefreshCw,
+  Ban,
+  Trash2,
+  CheckCircle,
+  Cpu,
+  FileText,
   ExternalLink,
   History,
   Activity,
@@ -24,15 +24,15 @@ import {
   MoreVertical,
   QrCode
 } from "lucide-react";
-import { 
-  AreaChart, 
-  Area, 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+import {
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ResponsiveContainer,
   PieChart,
   Pie,
@@ -46,19 +46,21 @@ interface VerificationDashboardProps {
   user: any;
 }
 
+const COLORS = ["#0EA5E9", "#3B82F6", "#F59E0B", "#EF4444", "#10B981"];
+
 export function VerificationDashboard({ darkMode, user }: VerificationDashboardProps) {
   const toast = useToast();
-  
+
   // Tab control within verification panel: "registry" or "logs" or "statistics"
   const [subTab, setSubTab] = useState<"registry" | "logs" | "analytics">("registry");
-  
+
   // Data States
   const [degrees, setDegrees] = useState<any[]>([]);
   const [transcripts, setTranscripts] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  
+
   // Search & Filters state
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -88,7 +90,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
   });
 
   // Load Dashboard Data
-  const loadDashboardData = async () => {
+  const loadDashboardData = useCallback(async () => {
     setLoading(true);
     try {
       // 1. Fetch registry lists
@@ -118,11 +120,11 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     loadDashboardData();
-  }, []);
+  }, [loadDashboardData]);
 
   // Handle Revoke Submission
   const handleRevokeAction = async () => {
@@ -189,7 +191,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
   // Filter & Search Logic
   const filteredRegistry = combinedRegistry.filter(item => {
     // 1. Search Query mapping
-    const matchQuery = 
+    const matchQuery =
       item.studentName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.rollNumber?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.verificationId?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -205,7 +207,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
   });
 
   // Recharts Pie Colors
-  const COLORS = ["#0EA5E9", "#3B82F6", "#F59E0B", "#EF4444", "#10B981"];
+
 
   // Activity logs by result compiler for pie charts
   const logAuditSummaryData = stats ? [
@@ -216,7 +218,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
 
   return (
     <div className="space-y-8 flex-1 flex flex-col min-h-0">
-      
+
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-black/[0.05] dark:border-white/10 pb-6 shrink-0">
         <div>
@@ -228,7 +230,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
         </div>
 
         <div className="flex items-center gap-3">
-          <button 
+          <button
             onClick={loadDashboardData}
             disabled={loading}
             className="flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-full text-xs font-bold shadow-sm transition-all border border-slate-200/50 dark:border-white/[0.04]"
@@ -248,7 +250,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
         <>
           {/* STATS COUNT CARDS SECTION */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 shrink-0">
-            
+
             <div className="bg-white dark:bg-[#1C1C1E] rounded-[24px] p-6 border border-slate-200/50 dark:border-white/[0.04] shadow-sm flex flex-col justify-between space-y-4">
               <div className="flex justify-between items-start">
                 <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Conferred Degrees</span>
@@ -313,21 +315,21 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
 
           {/* INNER TAB BUTTONS */}
           <div className="flex border-b border-black/[0.05] dark:border-white/10 shrink-0">
-            <button 
+            <button
               onClick={() => setSubTab("registry")}
               className={`pb-4 px-6 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all border-b-2 ${subTab === "registry" ? "border-slate-800 dark:border-white text-slate-900 dark:text-white font-extrabold" : "border-transparent text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"}`}
             >
               <ShieldCheck className="w-4 h-4" />
               Verifications Registry
             </button>
-            <button 
+            <button
               onClick={() => setSubTab("logs")}
               className={`pb-4 px-6 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all border-b-2 ${subTab === "logs" ? "border-slate-800 dark:border-white text-slate-900 dark:text-white font-extrabold" : "border-transparent text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"}`}
             >
               <History className="w-4 h-4" />
               Access Logs ({logs.length})
             </button>
-            <button 
+            <button
               onClick={() => setSubTab("analytics")}
               className={`pb-4 px-6 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all border-b-2 ${subTab === "analytics" ? "border-slate-800 dark:border-white text-slate-900 dark:text-white font-extrabold" : "border-transparent text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"}`}
             >
@@ -338,16 +340,16 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
 
           {/* SUB-PANEL SWITCHES */}
           <div className="flex-1 min-h-0 overflow-y-auto">
-            
+
             {/* 1. REGISTRY TABLE CONTAINER */}
             {subTab === "registry" && (
               <div className="space-y-6">
-                
+
                 {/* ADVANCED FILTER BAR */}
                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white/50 dark:bg-white/[0.01] p-4 rounded-2xl border border-slate-200/50 dark:border-white/[0.04]">
                   <div className="relative flex-1 w-full max-w-md">
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search Roll, Student Name, Token, or Cert Number..."
@@ -361,7 +363,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
                       <Filter className="w-3.5 h-3.5 text-slate-400" />
                       <span className="text-[10px] font-bold text-slate-400 uppercase">Type:</span>
                     </div>
-                    <select 
+                    <select
                       value={typeFilter}
                       onChange={(e) => setTypeFilter(e.target.value)}
                       className="px-3 py-2 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 focus:outline-none"
@@ -374,7 +376,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-slate-400 uppercase">Status:</span>
                     </div>
-                    <select 
+                    <select
                       value={statusFilter}
                       onChange={(e) => setStatusFilter(e.target.value)}
                       className="px-3 py-2 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 focus:outline-none"
@@ -406,7 +408,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
                         {filteredRegistry.length > 0 ? (
                           filteredRegistry.map((item) => (
                             <tr key={`${item.itemType}-${item.id}`} className="hover:bg-slate-50/50 dark:hover:bg-neutral-900/20 transition-colors">
-                              
+
                               {/* Alumnus details */}
                               <td className="p-4">
                                 <div className="flex items-center space-x-3">
@@ -459,9 +461,9 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
                               {/* Controls */}
                               <td className="p-4 pr-6 text-right">
                                 <div className="flex items-center justify-end gap-2">
-                                  
+
                                   {/* View Public Verification page */}
-                                  <a 
+                                  <a
                                     href={`/verify/${item.itemType}/${item.verificationId}`}
                                     target="_blank"
                                     rel="noreferrer"
@@ -473,7 +475,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
 
                                   {/* Regenerate Action */}
                                   {item.status === "active" && (
-                                    <button 
+                                    <button
                                       onClick={() => setRegenerateModal({ show: true, verificationId: item.verificationId, type: item.itemType })}
                                       className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-950/20 rounded-lg text-slate-400 hover:text-blue-500 transition-colors"
                                       title="Regenerate Security Tokens / QR Code"
@@ -484,7 +486,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
 
                                   {/* Revoke Action */}
                                   {item.status === "active" && (
-                                    <button 
+                                    <button
                                       onClick={() => setRevocationModal({ show: true, verificationId: item.verificationId, type: item.itemType, reason: "" })}
                                       className="p-1.5 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg text-slate-400 hover:text-red-500 transition-colors"
                                       title="Revoke Credential Authenticity"
@@ -516,7 +518,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
             {/* 2. ACCESS LOGS AUDIT TRAIL FEED */}
             {subTab === "logs" && (
               <div className="space-y-6">
-                
+
                 <div className="flex justify-between items-center bg-white/50 dark:bg-white/[0.01] p-4 rounded-2xl border border-slate-200/50 dark:border-white/[0.04]">
                   <div>
                     <h3 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-tight">Security Access Audit Stream</h3>
@@ -542,7 +544,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
                         {logs.length > 0 ? (
                           logs.map((l) => (
                             <tr key={l.id} className="hover:bg-slate-50/50 dark:hover:bg-neutral-900/20 transition-colors">
-                              
+
                               <td className="p-4 font-mono text-slate-500 font-semibold">
                                 {new Date(l.createdAt).toLocaleString()}
                               </td>
@@ -592,10 +594,10 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
             {/* 3. CHART ANALYTICS SCREEN */}
             {subTab === "analytics" && (
               <div className="space-y-8">
-                
+
                 {/* GRID FOR CHARTS */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  
+
                   {/* Chart 1: Query volumes */}
                   <div className="bg-white dark:bg-[#1C1C1E] border p-6 rounded-[24px]">
                     <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider mb-6">Aggregate Verification Mintings</h3>
@@ -639,7 +641,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
                     <div>
                       <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider mb-4">Top Query IP Addresses</h3>
                       <p className="text-[10px] text-slate-400 leading-none mb-6">Surveillance of highest request counts mapped to host centers.</p>
-                      
+
                       <div className="space-y-4">
                         {stats?.topLookups && stats.topLookups.length > 0 ? (
                           stats.topLookups.map((item: any, idx: number) => {
@@ -680,13 +682,13 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
       {/* CONFIRM REVOCATION MODAL */}
       <AnimatePresence>
         {revocationModal.show && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-6"
           >
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
@@ -704,7 +706,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
 
               <div className="space-y-2">
                 <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">REASON FOR CANCELLATION HOLD</label>
-                <textarea 
+                <textarea
                   rows={3}
                   value={revocationModal.reason}
                   onChange={(e) => setRevocationModal({ ...revocationModal, reason: e.target.value })}
@@ -714,13 +716,13 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
               </div>
 
               <div className="flex gap-3">
-                <button 
+                <button
                   onClick={() => setRevocationModal({ show: false, verificationId: "", type: "degree", reason: "" })}
                   className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-colors"
                 >
                   Cancel Hold
                 </button>
-                <button 
+                <button
                   onClick={handleRevokeAction}
                   className="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-colors"
                 >
@@ -735,13 +737,13 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
       {/* CONFIRM REGENERATE MODAL */}
       <AnimatePresence>
         {regenerateModal.show && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-6"
           >
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
@@ -762,13 +764,13 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
               </p>
 
               <div className="flex gap-3">
-                <button 
+                <button
                   onClick={() => setRegenerateModal({ show: false, verificationId: "", type: "degree" })}
                   className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-colors"
                 >
                   Close
                 </button>
-                <button 
+                <button
                   onClick={handleRegenerateAction}
                   className="flex-1 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-colors"
                 >

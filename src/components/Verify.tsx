@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
+import { useQuery } from "@tanstack/react-query";
 import {
   CheckCircle2,
   XCircle,
@@ -57,7 +58,9 @@ export default function Verify() {
 
   // Run verification fetch if we are in direct verification mode
   useEffect(() => {
+    const controller = new AbortController();
     let timeoutId: ReturnType<typeof setTimeout>;
+
     const fetchVerification = async () => {
       setLoading(true);
       setScanningVisual(true);
@@ -66,6 +69,7 @@ export default function Verify() {
 
       // Determine which API endpoint to fetch
       let endpoint = "";
+
       if (isDegreePath && verificationId) {
         endpoint = `/api/public/verify/degree/${verificationId}`;
       } else if (isTranscriptPath && verificationId) {
@@ -81,35 +85,56 @@ export default function Verify() {
       }
 
       try {
-        const response = await fetch(endpoint);
+        const response = await fetch(endpoint, {
+          signal: controller.signal,
+        });
+
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(result.message || "Registry match failed. Access denied.");
+          throw new Error(
+            result.message || "Registry match failed. Access denied."
+          );
         }
 
-        setData(result.data || result);
+        if (!controller.signal.aborted) {
+          setData(result.data || result);
+        }
       } catch (err: any) {
+        if (err.name === "AbortError") {
+          return;
+        }
+
         console.error("Verification lookup failed:", err);
-        setError(err.message || "Specified registry record is invalid, superseded, or pending administrative holds.");
+
+        if (!controller.signal.aborted) {
+          setError(
+            err.message ||
+            "Specified registry record is invalid, superseded, or pending administrative holds."
+          );
+        }
       } finally {
-        // Artificially wait 1.5s for the "Secure Scanning" visual indicator to render
-        timeoutId = setTimeout(() => {
-          setLoading(false);
-        }, 1500);
+        if (!controller.signal.aborted) {
+          // Artificially wait 1.5s for the "Secure Scanning" visual indicator to render
+          timeoutId = setTimeout(() => {
+            if (!controller.signal.aborted) {
+              setLoading(false);
+              setScanningVisual(false);
+            }
+          }, 1500);
+        }
       }
     };
 
     fetchVerification();
+
     return () => {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
+      controller.abort();
+      clearTimeout(timeoutId);
     };
   }, [
     isDegreePath,
     isTranscriptPath,
-    isLookupPath,
     isLegacyPath,
     verificationId,
     hash,

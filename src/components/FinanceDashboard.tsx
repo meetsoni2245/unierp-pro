@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { FinanceCard } from "./FinanceCard";
 import { RevenueChart } from "./RevenueChart";
@@ -21,16 +21,8 @@ interface FinanceDashboardProps {
 }
 
 const api = axios.create({
-  baseURL: "/api"
-});
-
-// Add auto Bearer JWT
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
+  baseURL: "/api",
+  withCredentials: true,
 });
 
 export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMode }) => {
@@ -66,7 +58,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
   const [defaulters, setDefaulters] = useState<DefaulterStudent[]>([]);
   const [adminTxns, setAdminTxns] = useState<TransactionItem[]>([]);
 
-  const fetchFinanceState = async () => {
+  const fetchFinanceState = useCallback(async () => {
     setLoading(true);
     try {
       if (user.role === "student") {
@@ -98,7 +90,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
     } finally {
       setLoading(false);
     }
-  };
+  }, [user.role, user.id]);
 
   // Ledger adjustment administrative console states
   const [studentsList, setStudentsList] = useState<any[]>([]);
@@ -123,7 +115,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
         })
         .catch(err => console.error("Could not fetch erp roster list:", err));
     }
-  }, [user]);
+  }, [fetchFinanceState, user.role]);
 
   const handlePostManualTransaction = async (e: React.FormEvent) => {
     e.preventDefault();

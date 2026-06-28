@@ -9,7 +9,7 @@ import { parse } from "csv-parse/sync";
 import { randomUUID, randomInt } from "crypto";
 import QRCode from "qrcode";
 import { db, USE_POSTGRES } from "./src/db/index.ts";
-import { users, students, departments, batches, courses, enrollments, transactions, timetables, attendance, feeStructures, auditLogs, notifications, applications, academicSessions, exams, examRegistrations, examSeating, examResults, gradeScales, resultRevisions, semesterGpa, cumulativeGpa, transcripts, transcriptSnapshots, graduationStatus, guardians, studentGuardians, degreeVerifications, verificationAuditLogs, transcriptVerifications, campuses, campusSettings } from "./src/db/schema-sqlite.ts";
+import { users, students, departments, batches, courses, enrollments, transactions, timetables, attendance, feeStructures, auditLogs, notifications, applications, academicSessions, exams, examRegistrations, examSeating, examResults, gradeScales, resultRevisions, semesterGpa, cumulativeGpa, transcripts, transcriptSnapshots, graduationStatus, guardians, studentGuardians, degreeVerifications, verificationAuditLogs, transcriptVerifications, campuses, campusSettings } from "./src/db/schema.ts";
 import { eq, and, asc, desc, count, ne, inArray, notInArray, or, like, sql, sum, avg, lt } from "drizzle-orm";
 import PDFDocument from "pdfkit";
 import { Type } from "@google/genai";
@@ -29,6 +29,7 @@ import { registerAllParentSubscribers } from "./src/lib/parentSubscribers.ts";
 // Import custom decoupled architecture modules (vertical service slice experiment)
 import { generateChatResponse, generateCourseRecommendations, generateIntelligenceFunctionCall, generateStudentRiskAdvisorAdvice, generateStudentPlanner, generateFacultyPlanner, generateAdminPlanner } from "./server/modules/ai/ai.service.ts";
 import { drawMarksheetPdf, drawIdCardPdf } from "./server/modules/pdf/pdf.service.ts";
+import cookieParser from "cookie-parser";
 
 dotenv.config();
 
@@ -502,7 +503,8 @@ const apiVersionNegotiator = (req: Request, res: Response, next: NextFunction) =
 
 const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers["authorization"];
-  const token = authHeader && authHeader.split(" ")[1];
+  const bearerToken = authHeader?.split(" ")[1];
+  const token = req.cookies?.token || bearerToken;
 
   if (!token) {
     console.warn(`[Auth] No token provided for ${req.method} ${req.path}`);
@@ -567,16 +569,33 @@ class UniversityService {
   }
 
   static async generateRollNumber(deptId: number, batchId: number): Promise<string> {
-    const dept = await db.query.departments.findFirst({ where: eq(departments.id, deptId) });
-    const batch = await db.query.batches.findFirst({ where: eq(batches.id, batchId) });
+    const [dept, batch] = await Promise.all([
+      db.query.departments.findFirst({
+        where: eq(departments.id, deptId),
+      }),
+      db.query.batches.findFirst({
+        where: eq(batches.id, batchId),
+      }),
+    ]);
 
-    if (!dept || !batch) throw new Error("Invalid department or batch");
+    if (!dept || !batch) {
+      throw new Error("Invalid department or batch");
+    }
 
-    const studentCount = await db.select({ value: count() }).from(students).where(
-      and(eq(students.departmentId, deptId), eq(students.batchId, batchId))
-    );
+    const studentCount = await db
+      .select({ value: count() })
+      .from(students)
+      .where(
+        and(
+          eq(students.departmentId, deptId),
+          eq(students.batchId, batchId)
+        )
+      );
 
-    const sequence = (Number(studentCount[0].value) + 1).toString().padStart(3, "0");
+    const sequence = (Number(studentCount[0].value) + 1)
+      .toString()
+      .padStart(3, "0");
+
     return `${dept.code}-${batch.startYear}-${sequence}`;
   }
 }
@@ -628,6 +647,7 @@ async function startServer() {
   app.use(expressAccessLogger);
 
   app.use(express.json());
+  app.use(cookieParser());
 
   // Mount enterprise security bundle (Helmet, secure CORS, compression, API rate-limiters)
   configureSecurity(app);
@@ -702,20 +722,15 @@ async function startServer() {
     const [adminUser] = await db.select().from(users).where(eq(users.email, "admin@university.edu")).limit(1).all();
     if (!adminUser) {
       console.log("Creating default admin...");
-      
       const hashedPassword = await bcrypt.hash("admin123", 12);
-      console.log("About to insert admin...");
-      const query = db.insert(users).values({
+      await db.insert(users).values({
         email: "admin@university.edu",
         password: hashedPassword,
         fullName: "System Admin",
         role: "admin",
         verificationHash: randomUUID(),
         isEmailVerified: true,
-      });
-      console.log(query.toSQL());
-      await query.run();
-      console.log("✅ Admin created");
+      }).run();
       console.log("Default admin created: admin@university.edu / admin123");
     }
 
@@ -723,7 +738,6 @@ async function startServer() {
     const [studentUser] = await db.select().from(users).where(eq(users.email, "student@university.edu")).limit(1).all();
     if (!studentUser) {
       console.log("Creating default student user...");
-      console.log("➡️ About to insert student user");
       const hashedPassword = await bcrypt.hash("student123", 12);
       const [newStuUser] = await db.insert(users).values({
         email: "student@university.edu",
@@ -734,8 +748,6 @@ async function startServer() {
         isEmailVerified: true,
         isOnboarded: false, // Default onboarding behavior
       }).returning().all();
-
-      console.log("✅ Student user created");
 
       const defaultBatch = activeBatches[0];
       const defaultDept = activeDepts[0];
@@ -1046,8 +1058,14 @@ async function startServer() {
           console.warn("[Auth] Quiet fail locating student record for password change verification:", dbErr);
         }
 
+        res.cookie("token", token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+        });
+
         res.json({
-          token,
           user: {
             id: user.id,
             email: user.email,
@@ -3228,11 +3246,17 @@ async function startServer() {
 
     // QR Code Integration
     const verifyUrl = `${req.protocol}://${req.get("host")}/verify/${vHash}`;
-    const qrBuffer = await QRCode.toBuffer(verifyUrl, { margin: 1, width: 80 });
-
-    // Fetch enrollments
-    const studentEnrollments = await db.select().from(enrollments).where(eq(enrollments.studentId, student.id)).all();
-
+    const [qrBuffer, studentEnrollments] = await Promise.all([
+      QRCode.toBuffer(verifyUrl, {
+        margin: 1,
+        width: 80,
+      }),
+      db
+        .select()
+        .from(enrollments)
+        .where(eq(enrollments.studentId, student.id))
+        .all(),
+    ]);
     // Delegate PDF drawing logic to the vertical PDF service slice
     drawMarksheetPdf(doc, userData?.fullName || "", student.rollNumber, student.gpa || 0, qrBuffer, studentEnrollments);
 
@@ -11569,7 +11593,12 @@ async function startServer() {
         ip,
         actor: user,
         query: req.query,
-        body: req.body ? { ...req.body, password: req.body.password ? "[REDACTED]" : undefined } : null
+        body: req.body
+          ? {
+            password: req.body.password ? "[REDACTED]" : undefined,
+            keys: Object.keys(req.body),
+          }
+          : null
       });
     }
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import {
   AlertTriangle,
   TrendingUp,
@@ -92,7 +92,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
   }, []);
 
   // Primary Data Fetch Loop with parameter overrides
-  const fetchAnalytics = (
+  const fetchAnalytics = useCallback((
     sessionId = selectedSessionId,
     courseId = selectedCourseId,
     departmentId = selectedDepartmentId
@@ -123,7 +123,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
       .finally(() => {
         setLoading(false);
       });
-  };
+  }, [selectedSessionId, selectedCourseId, selectedDepartmentId, showNotify]);
   /**
    * Intentional cascading initialization:
    * Department selection determines available courses,
@@ -139,11 +139,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
     ) {
       fetchAnalytics();
     }
-  }, [
-    selectedSessionId,
-    selectedCourseId,
-    selectedDepartmentId,
-  ]);
+  }, [fetchAnalytics]);
 
   // Handle Event Bus Trigger Simulation (Refreshes metrics)
   const handleSimulateRefresh = () => {
@@ -387,7 +383,6 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                         ))}
                       </div>
                     </div>
-
                     <div className="p-3 text-[10px] bg-sky-500/10 text-sky-600 rounded-xl font-medium leading-relaxed">
                       💡 Tip: Every singular lecture attendance increases overall hours. Attend lab exercises regularly.
                     </div>
