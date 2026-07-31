@@ -44,7 +44,7 @@
     "postgres": "^3.4.9",
     "qrcode": "^1.5.4",
     "react": "^19.0.1",
-    "react-dom": "^19.0.1",
+    "react-dom": "^19.2.7",
     "react-router-dom": "^7.15.0",
     "recharts": "^3.8.1",
     "tailwind-merge": "^3.6.0"
