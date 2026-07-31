@@ -161,6 +161,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
         <div className="flex items-center gap-3 self-end md:self-center">
           <button
             onClick={() => setAutoPoll(!autoPoll)}
+            type="button"
             className={`text-xs px-3 py-1.5 rounded-full font-medium transition-all cursor-pointer ${autoPoll
               ? "bg-green-500/10 text-green-500 border border-green-500/20"
               : "bg-gray-500/10 text-gray-400 border border-gray-500/20"
@@ -171,6 +172,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
 
           <button
             onClick={handleClear}
+            type="button"
             className={`p-2.5 rounded-2xl cursor-pointer hover:bg-red-500/10 hover:text-[#FF453A] transition-colors ${darkMode ? "bg-white/5 text-white" : "bg-gray-100 text-black"
               }`}
             title="Flush Telemetry Registers"
@@ -181,6 +183,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
           <button
             onClick={() => fetchTelemetry(true)}
             disabled={loading}
+            type="button"
             className={`p-2.5 rounded-2xl cursor-pointer transition-colors ${darkMode ? "bg-white/5 hover:bg-white/10 text-white" : "bg-gray-100 hover:bg-gray-200 text-black"
               }`}
           >
@@ -267,6 +270,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
             </div>
             <button
               onClick={() => handleSimulate("idempotency")}
+              type="button"
               disabled={!!simulating}
               className="w-full text-xs py-2 bg-[#0071E3] hover:bg-[#0071E3]/80 text-white font-semibold rounded-xl transition-all cursor-pointer disabled:opacity-50"
             >
@@ -289,6 +293,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
             </div>
             <button
               onClick={() => handleSimulate("failures")}
+              type="button"
               disabled={!!simulating}
               className="w-full text-xs py-2 bg-[#FF453A] hover:bg-[#FF453A]/85 text-white font-semibold rounded-xl transition-all cursor-pointer disabled:opacity-50"
             >
@@ -312,6 +317,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
             <button
               onClick={() => handleSimulate("loop")}
               disabled={!!simulating}
+              type="button"
               className="w-full text-xs py-2 bg-amber-500 hover:bg-amber-500/85 text-black font-bold rounded-xl transition-all cursor-pointer disabled:opacity-50"
             >
               {simulating === "loop" ? "Simulating..." : "Fire Cascade Loop"}
@@ -334,6 +340,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
             <button
               onClick={() => handleSimulate("stress")}
               disabled={!!simulating}
+              type="button"
               className="w-full text-xs py-2 bg-[#30D158] hover:bg-[#30D158]/85 text-black font-bold rounded-xl transition-all cursor-pointer disabled:opacity-50"
             >
               {simulating === "stress" ? "Simulating..." : "Dispatch 1k Events"}
@@ -354,6 +361,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setFilterType("ALL")}
+              type="button"
               className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${filterType === "ALL"
                 ? "bg-[#0071E3] text-white font-medium"
                 : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
@@ -364,6 +372,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
 
             <button
               onClick={() => setFilterType("ERRORS")}
+              type="button"
               className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${filterType === "ERRORS"
                 ? "bg-[#FF453A] text-white font-medium"
                 : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
@@ -374,6 +383,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
 
             <button
               onClick={() => setFilterType("LOOPS")}
+              type="button"
               className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${filterType === "LOOPS"
                 ? "bg-amber-500 text-black font-semibold"
                 : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
@@ -386,6 +396,7 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
               <button
                 key={name}
                 onClick={() => setFilterType(name)}
+                type="button"
                 className={`text-[11px] px-3 py-1.5 rounded-full transition-colors cursor-pointer ${filterType === name
                   ? "bg-[#30D158] text-black font-semibold"
                   : (darkMode ? "bg-white/5 text-[#86868B] hover:bg-white/10" : "bg-gray-100 text-gray-600 hover:bg-gray-200")
@@ -492,9 +503,10 @@ export default function EventMonitoringDashboard({ darkMode }: { darkMode: boole
                   <AnimatePresence>
                     {isExpanded && (
                       <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
+                        layout
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
                         className="overflow-hidden bg-gray-50/50 dark:bg-black/20"
                       >
                         <div className="p-5 border-t border-gray-100 dark:border-white/5 space-y-4">

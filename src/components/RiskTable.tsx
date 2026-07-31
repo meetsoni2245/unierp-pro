@@ -33,8 +33,8 @@ export const RiskTable: React.FC<RiskTableProps> = ({ data, onSelectStudent, dar
 
   const filtered = data
     .filter((s) => {
-      const matchSearch = s.fullName.toLowerCase().includes(search.toLowerCase()) || 
-                          s.rollNumber.toLowerCase().includes(search.toLowerCase());
+      const matchSearch = s.fullName.toLowerCase().includes(search.toLowerCase()) ||
+        s.rollNumber.toLowerCase().includes(search.toLowerCase());
       const matchLevel = levelFilter === "ALL" || s.riskLevel === levelFilter;
       return matchSearch && matchLevel;
     })
@@ -167,8 +167,8 @@ export const RiskTable: React.FC<RiskTableProps> = ({ data, onSelectStudent, dar
                       {item.factors.length === 0 ? (
                         <span className="text-[9px] font-mono font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 px-1.5 py-0.5 rounded">CLEARED</span>
                       ) : (
-                        item.factors.map((f, idx) => (
-                          <span key={idx} className="text-[9px] font-mono font-semibold text-red-600 bg-red-50 dark:bg-red-500/10 px-1.5 py-0.5 rounded truncate" title={f}>
+                        item.factors.map((f) => (
+                          <span key={f + item.studentId} className="text-[9px] font-mono font-semibold text-red-600 bg-red-50 dark:bg-red-500/10 px-1.5 py-0.5 rounded truncate" title={f}>
                             {f.replace(/\(.*?\)/, "").trim()}
                           </span>
                         ))
@@ -178,6 +178,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({ data, onSelectStudent, dar
                   <td className="px-6 py-4 text-right">
                     <button
                       onClick={() => onSelectStudent(item.studentId)}
+                      type="button"
                       className="inline-flex items-center space-x-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg bg-neutral-900 text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 transition-colors"
                     >
                       <span>Counsel</span>

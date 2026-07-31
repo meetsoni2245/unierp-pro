@@ -107,9 +107,8 @@ export const FeeDefaulterTable: React.FC<FeeDefaulterTableProps> = ({
   return (
     <div
       id="fee-defaulter-ledger-table"
-      className={`border rounded-2xl overflow-hidden ${
-        darkMode ? "border-white/10 bg-neutral-900" : "border-black/[0.05] bg-white"
-      }`}
+      className={`border rounded-2xl overflow-hidden ${darkMode ? "border-white/10 bg-neutral-900" : "border-black/[0.05] bg-white"
+        }`}
     >
       <div className="p-6 border-b border-black/[0.05] dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -206,11 +205,10 @@ export const FeeDefaulterTable: React.FC<FeeDefaulterTableProps> = ({
                   </td>
                   <td className="px-6 py-4 font-mono text-xs">
                     <span
-                      className={`px-2 py-0.5 rounded-full font-bold font-mono text-[10px] ${
-                        item.daysOverdue > 15
+                      className={`px-2 py-0.5 rounded-full font-bold font-mono text-[10px] ${item.daysOverdue > 15
                           ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400"
                           : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
-                      }`}
+                        }`}
                     >
                       {item.daysOverdue} Days
                     </span>
@@ -219,6 +217,7 @@ export const FeeDefaulterTable: React.FC<FeeDefaulterTableProps> = ({
                     <div className="flex justify-end gap-1.5">
                       <button
                         onClick={() => handleSendReminder(item.studentId, "SEVENDAYS")}
+                        type="button"
                         disabled={!!notifyingIds[item.studentId]}
                         className="p-1 px-2.5 rounded-lg border text-[10px] font-mono font-bold border-gray-200 hover:bg-gray-50 dark:border-white/10 dark:hover:bg-neutral-800 transition-colors"
                         title="Dues in 7 Days reminder trigger"
@@ -228,6 +227,7 @@ export const FeeDefaulterTable: React.FC<FeeDefaulterTableProps> = ({
 
                       <button
                         onClick={() => handleSendReminder(item.studentId, "OVERDUE")}
+                        type="button"
                         disabled={!!notifyingIds[item.studentId]}
                         className="p-1 px-2.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 text-[10px] font-mono font-bold hover:bg-orange-100 dark:bg-orange-500/10 dark:text-orange-400 dark:border-orange-500/20 dark:hover:bg-orange-500/20 transition-colors"
                         title="Send Overdue payment alert"
@@ -237,6 +237,7 @@ export const FeeDefaulterTable: React.FC<FeeDefaulterTableProps> = ({
 
                       <button
                         onClick={() => handleSendReminder(item.studentId, "HOLD")}
+                        type="button"
                         disabled={!!notifyingIds[item.studentId]}
                         className="p-1 px-2.5 rounded-lg bg-red-600 text-white text-[10px] font-mono font-bold hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 transition-colors flex items-center space-x-1"
                         title="Trigger Account hold warning hold notice"

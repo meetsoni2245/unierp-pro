@@ -111,7 +111,7 @@ export function GpaProjectionModule({ darkMode, coursesData = EMPTY_COURSES_DATA
       }
     }
     return defaultHistory;
-  }, [coursesData]);
+  }, [coursesData, defaultHistory]);
 
   // Track user-adjustable target GPA
   const [targetGpa, setTargetGpa] = useState<number>(3.70);

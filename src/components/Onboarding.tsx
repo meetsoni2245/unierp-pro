@@ -74,13 +74,7 @@ export default function Onboarding({ user, onComplete }: { user: any, onComplete
     }
     isRestoringDraft.current = false;
   }, []);
-  /**
-   * Intentional autosave effect.
-   * Persists onboarding progress and draft data to sessionStorage.
-   * Centralizing autosave in one effect avoids duplicating storage
-   * writes across multiple onboarding inputs and steps.
-   */
-  // Sync draft dynamically as student completes steps
+
   useEffect(() => {
     if (isRestoringDraft.current) return;
     if (step > 0 || profilePicture || bio) {
@@ -264,6 +258,7 @@ export default function Onboarding({ user, onComplete }: { user: any, onComplete
                     const updatedUser = { ...user, isOnboarded: true, profilePicture };
                     onComplete(updatedUser);
                   }}
+                  type="button"
                   className="apple-button w-full h-14 text-base font-bold rounded-full relative overflow-hidden shadow-[0_20px_50px_rgba(0,113,227,0.3)] hover:shadow-[0_20px_50px_rgba(0,113,227,0.5)] cursor-pointer"
                 >
                   Enter UniERP Workspace
@@ -302,6 +297,7 @@ export default function Onboarding({ user, onComplete }: { user: any, onComplete
                 </p>
                 <button
                   onClick={() => setStep(1)}
+                  type="button"
                   className="apple-button h-14 px-10 text-lg group shadow-[0_20px_50px_rgba(0,113,227,0.3)]"
                 >
                   Get Started <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
@@ -359,6 +355,7 @@ export default function Onboarding({ user, onComplete }: { user: any, onComplete
 
                 <button
                   onClick={() => setStep(2)}
+                  type="button"
                   className="apple-button h-14 px-10 text-lg shadow-xl"
                 >
                   Continue
@@ -382,7 +379,7 @@ export default function Onboarding({ user, onComplete }: { user: any, onComplete
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
                   {TOUR_STEPS.map((s, i) => (
                     <motion.div
-                      key={i}
+                      key={s.title}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.2 + 0.3 }}
@@ -401,6 +398,7 @@ export default function Onboarding({ user, onComplete }: { user: any, onComplete
                   <button
                     disabled={isSubmitting}
                     onClick={handleComplete}
+                    type="button"
                     className={cn(
                       "apple-button h-16 px-12 text-xl font-bold rounded-full relative overflow-hidden transition-all duration-700",
                       "shadow-[0_0_20px_rgba(0,113,227,0.3)] hover:shadow-[0_0_40px_rgba(0,113,227,0.6)]",

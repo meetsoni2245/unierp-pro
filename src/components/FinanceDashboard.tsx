@@ -340,18 +340,24 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({ user, darkMo
                 </div>
 
                 <div className="space-y-3">
-                  {(studentProps?.upcomingDeadlines || []).map((dl, i) => {
-                    const dueDateObj = dl?.dueDate ? new Date(dl.dueDate) : new Date();
+                  {(studentProps?.upcomingDeadlines || []).map((dl) => {
+                    const dueDateObj = dl?.dueDate ? new Date(dl.dueDate) : null;
                     const isPaid = dl?.status === "paid";
+
                     return (
                       <div
-                        key={i}
+                        key={`${dl.name}-${dl.dueDate}`}
                         className="flex justify-between items-start p-3 bg-gray-50/50 dark:bg-white/[0.01] border border-black/[0.02] dark:border-white/5 rounded-xl text-xs"
                       >
                         <div className="space-y-0.5">
-                          <p className="font-semibold text-gray-900 dark:text-gray-100">{dl?.name || "Deadline"}</p>
+                          <p className="font-semibold text-gray-900 dark:text-gray-100">
+                            {dl?.name || "Deadline"}
+                          </p>
+
                           <p className="text-[10px] text-gray-400 font-mono">
-                            Due: {dueDateObj && typeof dueDateObj.toLocaleDateString === "function" ? dueDateObj.toLocaleDateString() : "N/A"}
+                            Due: {dueDateObj && typeof dueDateObj.toLocaleDateString === "function"
+                              ? dueDateObj.toLocaleDateString()
+                              : "N/A"}
                           </p>
                         </div>
                         <div className="text-right font-mono">

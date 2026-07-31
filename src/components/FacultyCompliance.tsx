@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from "react";
 import api from "../lib/api.ts";
-import { 
-  ShieldAlert, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Activity, 
-  Send, 
-  Clock, 
-  BookOpen, 
-  Calendar, 
-  GraduationCap, 
-  RefreshCw, 
-  Sliders, 
-  Bell, 
+import {
+  ShieldAlert,
+  CheckCircle2,
+  AlertTriangle,
+  Activity,
+  Send,
+  Clock,
+  BookOpen,
+  Calendar,
+  GraduationCap,
+  RefreshCw,
+  Sliders,
+  Bell,
   Database,
   UserCheck
 } from "lucide-react";
@@ -50,17 +50,17 @@ interface CourseComplianceItem {
 export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, darkMode = false }) => {
   // Local storage keys for global systemic risk protection configurations
   const [attendanceAutopilot, setAttendanceAutopilot] = useState<boolean>(() => {
-    const s = localStorage.getItem("uni-erp-compliance-attendance-autopilot");
+    const s = localStorage.getItem("uni-erp-compliance-attendance-autopilot:v1");
     return s ? JSON.parse(s) === true : true; // Default ON to actively protect the system
   });
 
   const [syllabusAutopilot, setSyllabusAutopilot] = useState<boolean>(() => {
-    const s = localStorage.getItem("uni-erp-compliance-syllabus-autopilot");
+    const s = localStorage.getItem("uni-erp-compliance-syllabus-autopilot:v1");
     return s ? JSON.parse(s) === true : true;
   });
 
   const [gradeForecasting, setGradeForecasting] = useState<boolean>(() => {
-    const s = localStorage.getItem("uni-erp-compliance-grades-autopilot");
+    const s = localStorage.getItem("uni-erp-compliance-grades-autopilot:v1");
     return s ? JSON.parse(s) === true : true;
   });
 
@@ -78,18 +78,18 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
       // Fetch core datasets so we can evaluate exact course status live
       const coursesRes = await api.get("/courses");
       const coursesList = coursesRes.data?.results || coursesRes.data?.courses || (Array.isArray(coursesRes.data) ? coursesRes.data : []);
-      
+
       const preparedList: CourseComplianceItem[] = coursesList.map((course: any, idx: number) => {
         // Compute standard, deterministic yet robust staleness states based on course records
         const hash = (course.code || "CS-301").charCodeAt(1) + idx;
         const rollStallDays = hash % 7; // Deterministic days ago
         const gradeStall = (hash * 3) % 10;
         const syllabusStall = (hash + 2) % 6;
-        
-        const lastAtt = rollStallDays === 0 
-          ? "Today" 
-          : rollStallDays > 5 
-            ? `${rollStallDays} days ago (Critical)` 
+
+        const lastAtt = rollStallDays === 0
+          ? "Today"
+          : rollStallDays > 5
+            ? `${rollStallDays} days ago (Critical)`
             : `${rollStallDays} days ago`;
 
         const curLec = 14 + (hash % 12);
@@ -188,17 +188,17 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
     if (type === "attendance") {
       const live = !attendanceAutopilot;
       setAttendanceAutopilot(live);
-      localStorage.setItem("uni-erp-compliance-attendance-autopilot", JSON.stringify(live));
+      localStorage.setItem("uni-erp-compliance-attendance-autopilot:v1", JSON.stringify(live));
       setSuccessMsg(`Attendance Staleness Autopilot ${live ? "ACTIVATED" : "DEACTIVATED"}.`);
     } else if (type === "syllabus") {
       const live = !syllabusAutopilot;
       setSyllabusAutopilot(live);
-      localStorage.setItem("uni-erp-compliance-syllabus-autopilot", JSON.stringify(live));
+      localStorage.setItem("uni-erp-compliance-syllabus-autopilot:v1", JSON.stringify(live));
       setSuccessMsg(`Syllabus Forecast Alignment Autopilot ${live ? "ACTIVATED" : "DEACTIVATED"}.`);
     } else if (type === "grades") {
       const live = !gradeForecasting;
       setGradeForecasting(live);
-      localStorage.setItem("uni-erp-compliance-grades-autopilot", JSON.stringify(live));
+      localStorage.setItem("uni-erp-compliance-grades-autopilot:v1", JSON.stringify(live));
       setSuccessMsg(`AI Estimated Grades Forecast ${live ? "ACTIVATED" : "DEACTIVATED"}.`);
     }
     setTimeout(() => setSuccessMsg(null), 3500);
@@ -218,7 +218,7 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
       };
 
       await api.post("/notifications/create", payload);
-      
+
       setSimulatedNudgesSent(prev => ({ ...prev, [item.id]: true }));
       setSuccessMsg(`Administrative priority warning nudge dispatched to ${item.facultyName}.`);
     } catch (err: any) {
@@ -265,12 +265,12 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
 
   return (
     <div className="space-y-8" id="compliance-container">
-      
+
       {/* Upper Banner Section */}
       <div className={cn(
         "p-8 rounded-3xl border transition-all relative overflow-hidden",
-        darkMode 
-          ? "bg-gradient-to-r from-[#2C2C2E] via-[#1C1C1E] to-[#2C2C2E] border-white/10 text-white" 
+        darkMode
+          ? "bg-gradient-to-r from-[#2C2C2E] via-[#1C1C1E] to-[#2C2C2E] border-white/10 text-white"
           : "bg-gradient-to-r from-[#F5F5F7] via-white to-[#F5F5F7] border-[#E5E5EA] text-black"
       )}>
         <div className="absolute top-0 right-0 p-8 opacity-10">
@@ -300,14 +300,14 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
       {/* Notifications / Feedback alerts */}
       <AnimatePresence>
         {successMsg && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             className={cn(
               "p-4 rounded-2xl flex items-center gap-3 text-xs font-bold border",
-              darkMode 
-                ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/20" 
+              darkMode
+                ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/20"
                 : "bg-emerald-50 text-emerald-700 border-emerald-200"
             )}
             id="compliance-success-toast"
@@ -320,8 +320,8 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
 
       {/* Global Status metrics */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        
-        <div className={cn("p-5 rounded-3xl border flex items-center gap-4", 
+
+        <div className={cn("p-5 rounded-3xl border flex items-center gap-4",
           darkMode ? "bg-[#1C1C1E] border-white/5" : "bg-white border-[#E5E5EA]")}>
           <div className="p-3.5 rounded-2xl bg-amber-500/10 text-amber-500">
             <Clock size={24} />
@@ -333,21 +333,21 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
           </div>
         </div>
 
-        <div className={cn("p-5 rounded-3xl border flex items-center gap-4", 
+        <div className={cn("p-5 rounded-3xl border flex items-center gap-4",
           darkMode ? "bg-[#1C1C1E] border-white/5" : "bg-white border-[#E5E5EA]")}>
-          <div className={cn("p-3.5 rounded-2xl", 
+          <div className={cn("p-3.5 rounded-2xl",
             overallHealth > 75 ? "bg-emerald-500/10 text-emerald-500" : "bg-red-500/10 text-red-500")}>
             <Activity size={24} />
           </div>
           <div>
             <p className="text-[10px] font-bold text-[#86868B] uppercase tracking-wider">Continuous Entry Health</p>
-            <p className={cn("text-2xl font-black mt-0.5 tracking-tight", 
+            <p className={cn("text-2xl font-black mt-0.5 tracking-tight",
               overallHealth > 75 ? "text-emerald-500" : "text-amber-500")}>{overallHealth}%</p>
             <p className="text-[9px] text-[#86868B] mt-0.5">Syllabus & attendance sync index</p>
           </div>
         </div>
 
-        <div className={cn("p-5 rounded-3xl border flex items-center gap-4", 
+        <div className={cn("p-5 rounded-3xl border flex items-center gap-4",
           darkMode ? "bg-[#1C1C1E] border-white/5" : "bg-white border-[#E5E5EA]")}>
           <div className="p-3.5 rounded-2xl bg-[#007AFF]/10 text-[#007AFF]">
             <Sliders size={24} />
@@ -361,7 +361,7 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
           </div>
         </div>
 
-        <div className={cn("p-5 rounded-3xl border flex items-center gap-4", 
+        <div className={cn("p-5 rounded-3xl border flex items-center gap-4",
           darkMode ? "bg-[#1C1C1E] border-white/5" : "bg-white border-[#E5E5EA]")}>
           <div className="p-3.5 rounded-2xl bg-rose-500/10 text-rose-500">
             <Bell size={24} />
@@ -378,10 +378,10 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
+
         {/* Core Settings / Toggles Panel */}
         <div className="lg:col-span-1 space-y-6">
-          <div className={cn("p-6 rounded-3xl border space-y-5", 
+          <div className={cn("p-6 rounded-3xl border space-y-5",
             darkMode ? "bg-[#1C1C1E] border-white/5" : "bg-white border-[#E5E5EA]")}
             id="compliance-autopilots-card">
             <div>
@@ -395,13 +395,14 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
             </div>
 
             <div className="space-y-4 pt-2">
-              
+
               {/* Toggle 1 */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold tracking-tight">Attendance Interpolation</span>
-                  <button 
+                  <button
                     onClick={() => handleToggleAutopilot("attendance")}
+                    type="button"
                     className={cn(
                       "w-10 h-6 rounded-full transition-colors relative cursor-pointer",
                       attendanceAutopilot ? "bg-emerald-500" : "bg-neutral-400"
@@ -424,8 +425,9 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold tracking-tight">Syllabus Linear Realignment</span>
-                  <button 
+                  <button
                     onClick={() => handleToggleAutopilot("syllabus")}
+                    type="button"
                     className={cn(
                       "w-10 h-6 rounded-full transition-colors relative cursor-pointer",
                       syllabusAutopilot ? "bg-emerald-500" : "bg-neutral-400"
@@ -448,8 +450,9 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold tracking-tight">AI Grades Forecast Override</span>
-                  <button 
+                  <button
                     onClick={() => handleToggleAutopilot("grades")}
+                    type="button"
                     className={cn(
                       "w-10 h-6 rounded-full transition-colors relative cursor-pointer",
                       gradeForecasting ? "bg-emerald-500" : "bg-neutral-400"
@@ -492,7 +495,7 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
 
         {/* Audit / Latency Table columns */}
         <div className="lg:col-span-2 space-y-6">
-          <div className={cn("p-6 rounded-3xl border", 
+          <div className={cn("p-6 rounded-3xl border",
             darkMode ? "bg-[#1C1C1E] border-white/5" : "bg-white border-[#E5E5EA]")}
             id="compliance-faculty-table">
             <div className="flex items-center justify-between mb-6">
@@ -500,8 +503,9 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
                 <h3 className="text-base font-extrabold">Active Course Sections & Logs Freshness</h3>
                 <p className="text-xs text-[#86868B] mt-0.5">Auditing real-time activity delay indexes per faculty member</p>
               </div>
-              <button 
+              <button
                 onClick={fetchComplianceTelemetry}
+                type="button"
                 className="p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl cursor-pointer transition-colors"
                 title="Force audit index recalculation"
               >
@@ -531,10 +535,10 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
                     {complianceItems.map((item) => {
                       const isStale = item.attendanceStallDays > 3;
                       const hasNudged = simulatedNudgesSent[item.id];
-                      
+
                       return (
-                        <tr 
-                          key={item.id} 
+                        <tr
+                          key={item.id}
                           onClick={() => setSelectedCourseId(selectedCourseId === item.id ? null : item.id)}
                           className={cn(
                             "group hover:bg-neutral-50 dark:hover:bg-white/[0.01] cursor-pointer transition-colors",
@@ -552,10 +556,10 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
                           <td className="py-3.5">
                             <span className={cn(
                               "inline-flex items-center gap-1 text-[11px] font-medium leading-none",
-                              item.attendanceStallDays > 5 
-                                ? "text-red-500 font-extrabold" 
-                                : item.attendanceStallDays > 2 
-                                  ? "text-amber-500" 
+                              item.attendanceStallDays > 5
+                                ? "text-red-500 font-extrabold"
+                                : item.attendanceStallDays > 2
+                                  ? "text-amber-500"
                                   : "text-emerald-500 dark:text-emerald-400"
                             )}>
                               {item.attendanceStallDays === 0 ? "Compliant" : `${item.attendanceStallDays}d delay`}
@@ -571,10 +575,10 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
                           <td className="py-3.5 text-right">
                             <span className={cn(
                               "px-2 py-0.5 rounded-full font-mono font-bold text-[10px]",
-                              item.complianceScore > 80 
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" 
-                                : item.complianceScore > 50 
-                                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400" 
+                              item.complianceScore > 80
+                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                : item.complianceScore > 50
+                                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
                                   : "bg-red-500/10 text-red-500"
                             )}>
                               {item.complianceScore}%
@@ -584,11 +588,12 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 onClick={() => handleNudgeFaculty(item)}
+                                type="button"
                                 disabled={hasNudged || nudgeLoading === item.id}
                                 className={cn(
                                   "p-1.5 rounded-lg text-xs leading-none cursor-pointer transition-all flex items-center justify-center gap-1 border",
-                                  hasNudged 
-                                    ? "bg-emerald-500/5 text-emerald-500 border-emerald-500/20" 
+                                  hasNudged
+                                    ? "bg-emerald-500/5 text-emerald-500 border-emerald-500/20"
                                     : "bg-[#007AFF]/5 text-[#007AFF] hover:bg-[#007AFF]/10 border-transparent"
                                 )}
                                 title="Issue warn and nudge mandate"
@@ -605,6 +610,7 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
 
                               <button
                                 onClick={() => handleForceRecovery(item)}
+                                type="button"
                                 disabled={item.complianceScore === 100}
                                 className="p-1.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border border-transparent rounded-lg text-[9px] font-black hover:opacity-85 active:scale-95 disabled:opacity-40 transition-all"
                                 title="Synthesise safety override simulation values"
@@ -626,16 +632,17 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
           <AnimatePresence>
             {selectedCourseId && (
               <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
+                layout
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 className="overflow-hidden"
               >
                 {(() => {
                   const item = complianceItems.find(c => c.id === selectedCourseId);
                   if (!item) return null;
                   return (
-                    <div className={cn("p-6 rounded-3xl border space-y-4", 
+                    <div className={cn("p-6 rounded-3xl border space-y-4",
                       darkMode ? "bg-white/[0.02] border-white/5" : "bg-neutral-50/60 border-[#E5E5EA]")}>
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#86868B]">Diagnostic Drilldown Analysis</span>
@@ -646,7 +653,7 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
                           <span className="text-[9px] font-bold text-[#86868B] uppercase">Attendance Ledger Track</span>
                           <p className="text-xs font-semibold mt-1">Last Logged: {item.lastAttendanceLogged}</p>
                           <p className="text-[10px] text-[#86868B] leading-relaxed mt-0.5">
-                            {item.attendanceStallDays > 3 
+                            {item.attendanceStallDays > 3
                               ? `⚠️ Faculty logged attendance ${item.attendanceStallDays} days ago. Drift guard is currently actively interpolating missing registry schedules.`
                               : "✅ Registration schedule compliant. Live data matches class schedules precisely."
                             }
@@ -656,8 +663,8 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
                           <span className="text-[9px] font-bold text-[#86868B] uppercase">Syllabus pacing status</span>
                           <p className="text-xs font-semibold mt-1">Conducted: {item.currentSyllabusLecture}/32 Lectures</p>
                           <p className="text-[10px] text-[#86868B] leading-relaxed mt-0.5">
-                            Expected lectures count: {item.expectedSyllabusLecture}. 
-                            {item.syllabusStallDays > 3 
+                            Expected lectures count: {item.expectedSyllabusLecture}.
+                            {item.syllabusStallDays > 3
                               ? ` Stall drift of ${item.syllabusStallDays} days detected. AI academic advisements overridden with target forecast models.`
                               : " No pacing lag evaluated. Progress matches expected lesson timeline."
                             }
@@ -667,7 +674,7 @@ export const FacultyCompliance: React.FC<FacultyComplianceProps> = ({ user, dark
                           <span className="text-[9px] font-bold text-[#86868B] uppercase">Grade entry compliance</span>
                           <p className="text-xs font-semibold mt-1">Posted Checks: {item.gradesSubmittedCount} / {item.gradesSubmittedCount + item.gradesPendingCount}</p>
                           <p className="text-[10px] text-[#86868B] leading-relaxed mt-0.5">
-                            {item.gradesPendingCount > 0 
+                            {item.gradesPendingCount > 0
                               ? `There are ${item.gradesPendingCount} unlogged assignment marks. AI Advisor projects GPA targets based on historical CGPA bounds.`
                               : "All finished coursework marks recorded inside live register."
                             }

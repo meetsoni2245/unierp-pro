@@ -93,6 +93,8 @@ import { synchronizeNotifications } from "../lib/notificationService.ts";
 import { VerificationDashboard } from "./VerificationDashboard.tsx";
 import CampusDashboard from "./CampusDashboard.tsx";
 import AdminOperationsDashboard from "./AdminOperationsDashboard.tsx";
+import { SearchIndexer } from "./SearchIndexer.tsx";
+import { NavItem, StatCard, DashboardSkeleton, StudentRowSkeleton, StudentRow, ScheduleItem } from "./dashboard/DashboardComponents.tsx";
 
 const statsData = [
   { name: "Mon", students: 400 },
@@ -155,10 +157,10 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
   const getWorkspaceFromTab = (tab: string) => {
     if (tab === "dashboard") return "dashboard";
-    if (["courses", "attendance", "grades", "timetable", "examinations", "completion"].includes(tab)) return "academics";
-    if (["students", "finance", "audit_logs", "event_monitor", "admin_operations"].includes(tab)) return "operations";
+    if (["courses", "attendance", "grades", "timetable", "examinations", "completion", "verification"].includes(tab)) return "academics";
+    if (["students", "admissions", "finance", "audit_logs", "event_monitor", "admin_operations"].includes(tab)) return "operations";
     if (["risk", "ai_planner", "analytics"].includes(tab)) return "intelligence";
-    if (["reporting_center", "settings", "faculty_compliance", "campuses"].includes(tab)) return "administration";
+    if (["reporting_center", "search_indexer", "settings", "faculty_compliance", "academic_session_engine", "campuses"].includes(tab)) return "administration";
     return "dashboard";
   };
   const activeWorkspace = getWorkspaceFromTab(activeTab);
@@ -420,7 +422,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
   const trackUxClick = (actionName: string) => {
     setTelemetryCounts(prev => {
       const u = { ...prev, [actionName]: (prev[actionName] || 0) + 1 };
-      localStorage.setItem("uni-erp-ux-telemetry2", JSON.stringify(u));
+      // localStorage.setItem("uni-erp-ux-telemetry2", JSON.stringify(u));
       return u;
     });
   };
@@ -515,7 +517,6 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
     setUxFeedbackLogs(prev => {
       const updated = [newLog, ...prev.slice(0, 19)]; // keep last 20
-      localStorage.setItem("uni-erp-ux-feedback-logs", JSON.stringify(updated));
       return updated;
     });
 
@@ -525,6 +526,8 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
   useEffect(() => {
     // Generate an automatic simulated UX user interaction every 50 seconds to bring the dashboard, telemetry and user tests to life!
+    localStorage.setItem("uni-erp-ux-telemetry2", JSON.stringify(telemetryCounts));
+    localStorage.setItem("uni-erp-ux-feedback-logs", JSON.stringify(uxFeedbackLogs));
     const interval = setInterval(() => {
       const roll = Math.random() < 0.75;
       if (roll) {
@@ -565,16 +568,14 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
           uxScore: template.score,
           featureSelected: template.feature
         };
-        setUxFeedbackLogs(prev => {
-          const updated = [newLog, ...prev.slice(0, 19)];
-          localStorage.setItem("uni-erp-ux-feedback-logs", JSON.stringify(updated));
-          return updated;
-        });
-        setTelemetryCounts(prev => {
-          const u = { ...prev, [template.feature]: (prev[template.feature] || 0) + 1 };
-          localStorage.setItem("uni-erp-ux-telemetry2", JSON.stringify(u));
-          return u;
-        });
+        setUxFeedbackLogs(prev => [
+          newLog,
+          ...prev.slice(0, 19),
+        ]);
+        setTelemetryCounts(prev => ({
+          ...prev,
+          [template.feature]: (prev[template.feature] || 0) + 1,
+        }));
       }
     }, 50000);
     return () => clearInterval(interval);
@@ -1027,11 +1028,19 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     return <BookOpen size={20} />;
   };
 
-  const showNotify = useCallback((message: string, type: 'success' | 'error' = 'success') => {
-    if (type === 'success') {
+  const showNotify = useCallback((msgOrTitle: string, typeOrMsg?: string, type?: string) => {
+    let message = msgOrTitle;
+    let notifyType = typeOrMsg;
+    if (type) {
+      message = `${msgOrTitle}: ${typeOrMsg}`;
+      notifyType = type;
+    }
+    if (notifyType === 'success') {
       toast.success(message);
+    } else if (notifyType === 'info' || notifyType === 'warn') {
+      toast.info(message);
     } else {
-      toast.error(message);
+      toast.error(message || msgOrTitle);
     }
   }, [toast]);
 
@@ -1197,7 +1206,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
           setRecentStudentGrades(Array.isArray(res.data) ? res.data : []);
         })
         .catch(() => {
-          api.get(`/api/grades/student/${user.id}`)
+          api.get(`/grades/student/${user.id}`)
             .then(res => {
               setRecentStudentGrades(Array.isArray(res.data) ? res.data : []);
             })
@@ -1410,11 +1419,11 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
     setResetLoading(true);
     setResetSuccessPassword(null);
     try {
-      const res = await api.post("/admin/reset-password", {
+      await api.post("/admin/reset-password", {
         studentId: resetSelectedStudent.id
       });
-      setResetSuccessPassword(res.data.tempPassword);
-      showNotify("Temporary password successfully reset!", "success");
+      setResetSuccessPassword("Flagged");
+      showNotify("Password reset completed! Student must set a new password on next login.", "success");
       fetchStudents(1, true); // update the student lists
     } catch (err: any) {
       console.error(err);
@@ -1617,7 +1626,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
   return (
     <div className={cn(
       "flex h-screen w-full overflow-hidden select-none transition-colors duration-500",
-      darkMode ? "bg-black text-white" : "bg-[#F5F5F7] text-[#1D1D1F]"
+      darkMode ? "bg-[#090A0F] text-[#F1F5F9]" : "bg-[#F5F5F7] text-[#1D1D1F]"
     )}>
       {/* Confirmation Modal */}
       <AnimatePresence>
@@ -1891,14 +1900,13 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                 <AnimatePresence>
                   {(spotlightMode === "ai" || isAiThinking) && (
                     <motion.div
-                      initial={{ width: 100, height: 10, opacity: 0 }}
+                      layout
+                      initial={{ opacity: 0 }}
                       animate={{
-                        width: isAiThinking ? 180 : 120,
-                        height: 28,
                         opacity: 1,
                         transition: { type: "spring", stiffness: 300, damping: 25 }
                       }}
-                      exit={{ width: 100, opacity: 0 }}
+                      exit={{ opacity: 0 }}
                       className="bg-black rounded-full flex items-center justify-center space-x-2 px-3 shadow-2xl"
                     >
                       {isAiThinking ? (
@@ -2157,7 +2165,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
         animate={{ x: 0, opacity: 1 }}
         className={cn(
           "w-64 border-r flex flex-col p-5 space-y-5 z-10 transition-colors duration-500 h-full overflow-hidden",
-          darkMode ? "bg-black border-white/10" : "bg-white border-black/[0.05]"
+          darkMode ? "bg-[#12141C] border-white/10 text-[#F1F5F9]" : "bg-white border-black/[0.05]"
         )}
       >
         <div className="flex items-center space-x-3 px-2 flex-shrink-0">
@@ -2219,14 +2227,14 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
           {/* Role specific quick label indicator */}
           <div className={cn(
-            "mt-6 p-3 rounded-xl border select-none transition-colors duration-500",
-            darkMode ? "bg-white/5 border-white/5" : "bg-[#F5F5F7] border-black/[0.03]"
+            "mt-6 p-3 rounded-xl border select-none transition-colors duration-300",
+            darkMode ? "bg-white/5 border-white/5" : "bg-slate-100/80 border-slate-200"
           )}>
-            <div className="flex items-center space-x-2 text-[10px] font-bold text-[#86868B] dark:text-neutral-400 tracking-wider uppercase">
+            <div className={cn("flex items-center space-x-2 text-[10px] font-bold tracking-wider uppercase", darkMode ? "text-slate-400" : "text-slate-500")}>
               <ShieldCheck size={12} className="text-emerald-500 shrink-0" />
               <span>Role Authorization</span>
             </div>
-            <p className="text-xs font-semibold text-slate-800 dark:text-neutral-200 mt-1 uppercase tracking-wider">{user.role}</p>
+            <p className={cn("text-xs font-bold mt-1 uppercase tracking-wider", darkMode ? "text-slate-200" : "text-slate-900")}>{user.role}</p>
           </div>
         </nav>
 
@@ -2257,13 +2265,13 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
       <div className="flex-1 flex flex-col overflow-hidden relative">
         {/* Sticky Header with Apple Blur */}
         <header className={cn(
-          "sticky top-0 h-16 glass z-20 flex items-center justify-between px-8 transition-colors duration-500",
-          darkMode ? "bg-black/80 border-white/10" : "bg-white/72 border-black/[0.05]"
+          "sticky top-0 h-16 z-20 flex items-center justify-between px-8 transition-colors duration-300 border-b",
+          darkMode ? "bg-[#12141C]/90 border-white/10 text-white" : "bg-white/90 border-black/[0.08] text-slate-900"
         )}>
           <div className="flex items-center space-x-4">
             <h2 className={cn(
               "text-sm font-semibold tracking-tight border-r pr-4 transition-colors",
-              darkMode ? "text-white border-white/20" : "text-[#1D1D1F] border-black/[0.1]"
+              darkMode ? "text-white border-white/20" : "text-slate-900 border-black/10"
             )}>
               {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}.
             </h2>
@@ -2271,14 +2279,14 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
               onClick={() => { trackUxClick("Action: Search Spotlight"); setShowSpotlight(true); }}
               className={cn(
                 "flex items-center space-x-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors",
-                darkMode ? "bg-white/10 hover:bg-white/20" : "bg-black/[0.04] hover:bg-black/[0.06]"
+                darkMode ? "bg-white/10 hover:bg-white/20" : "bg-slate-100 hover:bg-slate-200"
               )}
             >
-              <Search size={14} className="text-[#86868B]" />
-              <span className="text-xs text-[#86868B]">Search</span>
+              <Search size={14} className={darkMode ? "text-slate-400" : "text-slate-500"} />
+              <span className={cn("text-xs font-medium", darkMode ? "text-slate-300" : "text-slate-600")}>Search</span>
               <span className={cn(
                 "text-[10px] border px-1 rounded-sm font-mono shadow-sm transition-colors",
-                darkMode ? "bg-black border-white/10 text-white" : "bg-white border-black/[0.05] text-[#86868B]"
+                darkMode ? "bg-black border-white/10 text-white" : "bg-white border-slate-300 text-slate-600"
               )}>⌘K</span>
             </div>
           </div>
@@ -2287,8 +2295,8 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
             <button
               onClick={() => setDarkMode(!darkMode)}
               className={cn(
-                "p-2 rounded-full transition-all duration-500",
-                darkMode ? "bg-white/10 text-yellow-400" : "bg-black/5 text-slate-400"
+                "p-2 rounded-full transition-all duration-300 cursor-pointer",
+                darkMode ? "bg-white/10 text-yellow-400 hover:bg-white/20" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               )}
               title="Toggle Dark Mode"
             >
@@ -2305,7 +2313,10 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                     console.error(err);
                   }
                 }}
-                className="text-[10px] font-bold tracking-widest uppercase px-3 py-1 bg-black text-white rounded-full hover:bg-black/80 transition-colors"
+                className={cn(
+                  "text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full transition-colors cursor-pointer",
+                  darkMode ? "bg-white/15 text-white hover:bg-white/25" : "bg-slate-900 text-white hover:bg-slate-800"
+                )}
               >
                 Seed System
               </button>
@@ -2321,7 +2332,10 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                     fetchUnreadCount();
                   }
                 }}
-                className="text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white transition-colors relative p-2 rounded-full cursor-pointer flex items-center justify-center"
+                className={cn(
+                  "transition-colors relative p-2 rounded-full cursor-pointer flex items-center justify-center",
+                  darkMode ? "text-slate-300 hover:text-white" : "text-slate-600 hover:text-slate-900"
+                )}
               >
                 <Bell size={20} />
                 {unreadNotifCount > 0 && (
@@ -2343,11 +2357,11 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
             <button
               onClick={() => setShowHeaderSettings(!showHeaderSettings)}
               className={cn(
-                "p-2 rounded-full transition-all relative",
+                "p-2 rounded-full transition-all relative cursor-pointer",
                 darkMode
-                  ? "text-[#86868B] hover:text-white hover:bg-white/10"
-                  : "text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/5",
-                showHeaderSettings && (darkMode ? "bg-white/10 text-white" : "bg-black/5 text-black")
+                  ? "text-slate-300 hover:text-white hover:bg-white/10"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100",
+                showHeaderSettings && (darkMode ? "bg-white/10 text-white" : "bg-slate-200 text-slate-900")
               )}
               title="Dashboard Header Settings"
             >
@@ -2359,21 +2373,21 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
               className="flex items-center space-x-3 cursor-pointer"
             >
               <div className="text-right hidden sm:block">
-                <p className="text-xs font-semibold leading-tight max-w-[120px] truncate" title={user.fullName}>
+                <p className={cn("text-xs font-semibold leading-tight max-w-[120px] truncate", darkMode ? "text-white" : "text-slate-900")} title={user.fullName}>
                   {user.fullName}
                 </p>
-                <p className="text-[10px] text-[#86868B] uppercase tracking-wider font-bold">
+                <p className={cn("text-[10px] uppercase tracking-wider font-bold", darkMode ? "text-slate-400" : "text-slate-500")}>
                   {user.role}
                 </p>
               </div>
               <div className={cn(
                 "w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold overflow-hidden transition-all duration-300 ring-2 ring-transparent hover:ring-blue-500/20 cursor-pointer shadow-sm",
-                darkMode ? "bg-white/10" : "bg-gradient-to-tr from-[#DEE1E6] to-[#F5F5F7] border border-black/[0.05]"
+                darkMode ? "bg-white/10 text-white" : "bg-slate-200 border border-black/[0.05] text-slate-900"
               )}>
                 {user.profilePicture ? (
                   <img src={user.profilePicture} alt={user.fullName} className="w-full h-full object-cover" />
                 ) : (
-                  <span className={darkMode ? "text-white" : "text-[#1D1D1F]"}>
+                  <span className={darkMode ? "text-white" : "text-slate-900"}>
                     {user.fullName.substring(0, 2).toUpperCase()}
                   </span>
                 )}
@@ -2709,6 +2723,19 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
             {/* Under Administration Workspace */}
             {activeWorkspace === "administration" && (
               <>
+                {(user.role === "admin" || user.role === "faculty") && (
+                  <button
+                    onClick={() => { trackUxClick("Navigate: Administration (Search Indexer)"); setActiveTab("search_indexer"); }}
+                    className={cn(
+                      "text-xs font-semibold px-4 py-1.5 rounded-full transition-all cursor-pointer flex items-center gap-1.5",
+                      activeTab === "search_indexer"
+                        ? (darkMode ? "bg-white text-black font-bold" : "bg-black text-white font-bold")
+                        : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
+                    )}
+                  >
+                    <span>Search Indexer</span>
+                  </button>
+                )}
                 {user.role === "admin" && (
                   <button
                     onClick={() => { trackUxClick("Navigate: Administration (Reporting Center)"); setActiveTab("reporting_center"); }}
@@ -2748,25 +2775,12 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                     Academic Session Engine
                   </button>
                 )}
-                {user.role === "admin" && (
-                  <button
-                    onClick={() => { trackUxClick("Navigate: Administration (Campus Control Node)"); setActiveTab("campuses"); }}
-                    className={cn(
-                      "text-xs font-semibold px-4 py-1.5 rounded-full transition-all cursor-pointer",
-                      activeTab === "campuses"
-                        ? (darkMode ? "bg-white text-black font-bold" : "bg-black text-white font-bold")
-                        : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
-                    )}
-                  >
-                    Multi-Campus Hub
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={() => { trackUxClick("Navigate: Administration (Settings)"); setActiveTab("settings"); }}
                   className={cn(
                     "text-xs font-semibold px-4 py-1.5 rounded-full transition-all cursor-pointer",
-                    activeTab === "settings"
+                    activeTab === "settings" || activeTab === "campuses"
                       ? (darkMode ? "bg-white text-black font-bold" : "bg-black text-white font-bold")
                       : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
                   )}
@@ -3855,13 +3869,16 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                     <div className="space-y-6">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-black/[0.05] dark:border-white/10">
                         <div>
-                          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">University Intelligence.</h1>
-                          <p className="text-slate-500 dark:text-gray-400 text-sm mt-1">
+                          <h1 className={cn("text-3xl font-bold tracking-tight", darkMode ? "text-white" : "text-slate-900")}>University Intelligence.</h1>
+                          <p className={cn("text-sm mt-1 font-medium", darkMode ? "text-slate-400" : "text-slate-600")}>
                             Operational Command Center • Live metrics, financial collections, trends and systemic adjustments.
                           </p>
                         </div>
 
-                        <div className="p-1 px-3 bg-black/[0.04] dark:bg-white/10 rounded-full text-[10px] font-bold text-slate-800 dark:text-white tracking-widest uppercase flex items-center space-x-1.5 select-none shrink-0 border border-black/[0.02]">
+                        <div className={cn(
+                          "p-1 px-3 rounded-full text-[10px] font-bold tracking-widest uppercase flex items-center space-x-1.5 select-none shrink-0 border",
+                          darkMode ? "bg-white/10 text-white border-white/10" : "bg-slate-200/80 text-slate-900 border-slate-300/60"
+                        )}>
                           <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
                           <span>Enterprise Platform Core</span>
                         </div>
@@ -3870,18 +3887,21 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                       {/* 1. Executive Priority Focus Block */}
                       <div className={cn(
                         "p-6 rounded-[24px] border-2 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-md transition-all duration-300",
-                        darkMode ? "bg-amber-950/20 border-amber-500/40 text-white" : "bg-amber-50/70 border-amber-200/90 text-slate-900"
+                        darkMode ? "bg-amber-950/20 border-amber-500/40 text-white" : "bg-amber-50/90 border-amber-300/80 text-slate-900"
                       )}>
                         <div className="space-y-1.5 flex-1">
-                          <div className="flex items-center space-x-2 text-[10px] font-extrabold text-[#9F580A] dark:text-amber-400 uppercase tracking-widest font-sans">
+                          <div className={cn(
+                            "flex items-center space-x-2 text-[10px] font-extrabold uppercase tracking-widest font-sans",
+                            darkMode ? "text-amber-400" : "text-amber-800"
+                          )}>
                             <AlertTriangle size={14} className="animate-pulse text-amber-500 shrink-0" />
                             <span>Highest Priority Executive Focus Today</span>
                           </div>
-                          <h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+                          <h2 className={cn("text-lg font-black tracking-tight", darkMode ? "text-white" : "text-slate-900")}>
                             Fee Reconciliation Failure — Department of Engineering
                           </h2>
-                          <p className="text-xs text-slate-600 dark:text-gray-300 max-w-3xl leading-relaxed">
-                            An automated systems audit flagged a <span className="font-bold text-red-500 dark:text-red-400">$44,200 clearing deficit</span> between local student enrollment ledgers and direct treasury bank receipts for active engineering candidates. Remediation is required today.
+                          <p className={cn("text-xs max-w-3xl leading-relaxed font-medium", darkMode ? "text-gray-300" : "text-slate-700")}>
+                            An automated systems audit flagged a <span className="font-bold text-red-600 dark:text-red-400">$44,200 clearing deficit</span> between local student enrollment ledgers and direct treasury bank receipts for active engineering candidates. Remediation is required today.
                           </p>
                         </div>
                         <div className="flex items-center gap-3 self-end md:self-center shrink-0">
@@ -3899,20 +3919,20 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
                       {/* Immediate Approvals Checklist Section - Answers "What requires action?" in 5 seconds */}
                       <div className={cn(
-                        "p-6 rounded-[24px] border flex flex-col justify-between transition-all duration-300",
-                        darkMode ? "bg-[#1D1D1F] border-white/5 text-white" : "bg-white border-black/[0.03] text-slate-900"
+                        "p-6 rounded-[24px] border flex flex-col justify-between transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.05)]",
+                        darkMode ? "bg-[#12141C] border-white/12 text-white shadow-none" : "bg-white border-slate-200/90 text-slate-900"
                       )}>
                         <div>
-                          <div className="flex items-center justify-between mb-4">
+                          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <div className="space-y-0.5">
                               <span className="text-[10px] font-bold text-[#0071E3] uppercase tracking-widest">Registrar Clearances Queue</span>
-                              <h3 className="font-bold text-base tracking-tight">Pending Administrative Approvals</h3>
+                              <h3 className={cn("font-bold text-base tracking-tight", darkMode ? "text-white" : "text-slate-900")}>Pending Administrative Approvals</h3>
                             </div>
                             <span className="px-2.5 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] text-[10.5px] font-bold font-mono">
                               {adminPendingApprovals.length} Candidate Overrides
                             </span>
                           </div>
-                          <p className="text-xs text-[#86868B] mb-5">Categorize approvals and authorize exemptions, medical waivers, or course load locks instantly below.</p>
+                          <p className={cn("text-xs mb-5 font-medium", darkMode ? "text-slate-400" : "text-slate-600")}>Categorize approvals and authorize exemptions, medical waivers, or course load locks instantly below.</p>
 
                           {/* Categorized filter tabs */}
                           <div className="flex flex-wrap gap-2 mb-5 border-b border-black/[0.04] dark:border-white/5 pb-3">
@@ -3931,10 +3951,10 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                                     setAdminQueueTab(tab.id as any);
                                   }}
                                   className={cn(
-                                    "px-3 py-1.5 rounded-full text-[10.5px] font-bold transition-all cursor-pointer select-none",
+                                    "px-3 py-1.5 rounded-full text-[10.5px] font-bold transition-all cursor-pointer select-none border",
                                     isActive
-                                      ? "bg-[#0071E3] text-white shadow-sm"
-                                      : "bg-black/[0.04] text-[#86868B] hover:bg-black/[0.08] dark:bg-white/10 dark:text-gray-300 dark:hover:bg-white/15"
+                                      ? "bg-[#0071E3] text-white border-[#0071E3] shadow-sm"
+                                      : "bg-slate-100/80 text-slate-700 border-slate-200/80 hover:bg-slate-200/80 dark:bg-white/10 dark:text-gray-300 dark:border-white/10 dark:hover:bg-white/15"
                                   )}
                                 >
                                   {tab.label}
@@ -3964,7 +3984,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                                 return filteredPendingApprovals.map((item: any) => (
                                   <div
                                     key={item.id}
-                                    className="p-4 bg-black/[0.01] dark:bg-white/[0.015] border border-black/[0.04] dark:border-white/5 rounded-2xl flex flex-col justify-between gap-3 shadow-none hover:border-[#0071E3]/25 transition-all"
+                                    className="p-4 bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/90 dark:border-white/10 rounded-2xl flex flex-col justify-between gap-3 shadow-xs hover:border-[#0071E3]/40 transition-all"
                                   >
                                     <div>
                                       <div className="flex items-center justify-between">
@@ -4009,18 +4029,46 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
                       {/* Vital Indicators row */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                        <StatCard darkMode={darkMode} title="Enrolled Students" value="1,250" change="+12.4% Semester Growth" icon={<Users size={20} className="text-[#0071E3]" />} loading={statsLoading} />
-                        <StatCard darkMode={darkMode} title="Revenue Collected" value="$1,240,450" change="94.2% Collected target" icon={<CreditCard size={20} className="text-[#34C759]" />} loading={statsLoading} />
-                        <StatCard darkMode={darkMode} title="Registered Faculty" value="48" change="Active roster sync" icon={<GraduationCap size={20} className="text-[#AF52DE]" />} loading={statsLoading} />
-                        <StatCard darkMode={darkMode} title="At-Risk Cohort alert" value={atRiskStudents.length.toString() || "3"} change="Requires intervention" icon={<AlertTriangle size={20} className="text-[#FF9500]" />} loading={statsLoading} />
+                        <StatCard
+                          darkMode={darkMode}
+                          title="Enrolled Students"
+                          value={stats?.totalStudents ? stats.totalStudents.toLocaleString() : (studentsList?.length ? studentsList.length.toLocaleString() : "1,250")}
+                          change="+12.4% Semester Growth"
+                          icon={<Users size={20} className="text-[#0071E3]" />}
+                          loading={statsLoading}
+                        />
+                        <StatCard
+                          darkMode={darkMode}
+                          title="Revenue Collected"
+                          value={stats?.revenue || "$1,240,450"}
+                          change="94.2% Collected target"
+                          icon={<CreditCard size={20} className="text-[#34C759]" />}
+                          loading={statsLoading}
+                        />
+                        <StatCard
+                          darkMode={darkMode}
+                          title="Registered Faculty"
+                          value={stats?.registeredFaculty ? stats.registeredFaculty.toString() : "48"}
+                          change="Active roster sync"
+                          icon={<GraduationCap size={20} className="text-[#AF52DE]" />}
+                          loading={statsLoading}
+                        />
+                        <StatCard
+                          darkMode={darkMode}
+                          title="At-Risk Cohort Alert"
+                          value={atRiskStudents?.length ? atRiskStudents.length.toString() : (stats?.atRiskCount ? stats.atRiskCount.toString() : "3")}
+                          change="Requires intervention"
+                          icon={<AlertTriangle size={20} className="text-[#FF9500]" />}
+                          loading={statsLoading}
+                        />
                       </div>
 
                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
                         {/* Daily Operations Exception Board */}
                         <div className={cn(
-                          "lg:col-span-8 p-6 rounded-[24px] border flex flex-col justify-between transition-colors duration-500 h-[430px] overflow-hidden",
-                          darkMode ? "bg-[#1D1D1F] border-white/5 text-white" : "bg-white border-black/[0.03] text-slate-900"
+                          "lg:col-span-8 p-6 rounded-[24px] border flex flex-col justify-between transition-colors duration-500 h-[430px] overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.05)]",
+                          darkMode ? "bg-[#12141C] border-white/12 text-white shadow-none" : "bg-white border-slate-200/90 text-slate-900"
                         )}>
                           <div>
                             <div className="flex justify-between items-center mb-4">
@@ -4042,7 +4090,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                                 adminAnomalies.map((item) => (
                                   <div
                                     key={item.id}
-                                    className="p-3.5 bg-black/[0.01] dark:bg-white/[0.01] border border-black/[0.03] dark:border-white/5 rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                                    className="p-3.5 bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/10 rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs hover:border-slate-300 transition-all"
                                   >
                                     <div className="space-y-1 pr-2 truncate">
                                       <div className="flex items-center space-x-2">
@@ -4083,8 +4131,8 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
                         {/* Admin Action Shortcuts */}
                         <div className={cn(
-                          "lg:col-span-4 p-6 rounded-[24px] border flex flex-col justify-between transition-colors duration-500 h-[430px] overflow-hidden",
-                          darkMode ? "bg-[#1D1D1F] border-white/5" : "bg-[#F5F5F7] border-black/[0.03]"
+                          "lg:col-span-4 p-6 rounded-[24px] border flex flex-col justify-between transition-colors duration-500 h-[430px] overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.05)]",
+                          darkMode ? "bg-[#12141C] border-white/12 text-white shadow-none" : "bg-white border-slate-200/90 text-slate-900"
                         )}>
                           <div>
                             <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Automation Commands</span>
@@ -4094,15 +4142,15 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
                               <button
                                 onClick={() => setShowConfirmModal({ show: true, batchId: 1 })}
-                                className="w-full p-3.5 bg-black/[0.04] dark:bg-white/5 hover:opacity-90 rounded-2xl flex items-center justify-between text-left transition-all cursor-pointer"
+                                className="w-full p-3.5 bg-slate-50 hover:bg-slate-100 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 rounded-2xl flex items-center justify-between text-left transition-all cursor-pointer shadow-xs hover:shadow-sm"
                               >
                                 <div className="flex items-center space-x-3">
-                                  <div className="p-2 bg-blue-500 text-white rounded-xl">
+                                  <div className="p-2 bg-blue-500 text-white rounded-xl shadow-xs">
                                     <TrendingUp size={16} />
                                   </div>
                                   <div>
-                                    <h4 className="text-xs font-bold">End-of-Term Batch Promotion</h4>
-                                    <p className="text-[10px] text-slate-500 mt-0.5">Automate class graduates cohorts.</p>
+                                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">End-of-Term Batch Promotion</h4>
+                                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Automate class graduates cohorts.</p>
                                   </div>
                                 </div>
                                 <ChevronRight size={14} className="text-[#86868B]" />
@@ -4110,15 +4158,15 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
                               <button
                                 onClick={() => setActiveTab("reporting_center")}
-                                className="w-full p-3.5 bg-black/[0.04] dark:bg-white/5 hover:opacity-90 rounded-2xl flex items-center justify-between text-left transition-all cursor-pointer"
+                                className="w-full p-3.5 bg-slate-50 hover:bg-slate-100 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 rounded-2xl flex items-center justify-between text-left transition-all cursor-pointer shadow-xs hover:shadow-sm"
                               >
                                 <div className="flex items-center space-x-3">
-                                  <div className="p-2 bg-emerald-500 text-white rounded-xl">
+                                  <div className="p-2 bg-emerald-500 text-white rounded-xl shadow-xs">
                                     <FileText size={16} />
                                   </div>
                                   <div>
-                                    <h4 className="text-xs font-bold">Enterprise PDF Exporter</h4>
-                                    <p className="text-[10px] text-slate-500 mt-0.5 font-sans">Generate compliant registrar files.</p>
+                                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">Enterprise PDF Exporter</h4>
+                                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-sans">Generate compliant registrar files.</p>
                                   </div>
                                 </div>
                                 <ChevronRight size={14} className="text-[#86868B]" />
@@ -4128,7 +4176,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                               <div className="pt-2">
                                 <button
                                   onClick={() => setActiveTab("audit_logs")}
-                                  className="w-full py-2.5 text-center bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/[0.05] dark:hover:bg-white/5 rounded-xl text-[10.5px] font-bold text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-white transition-all cursor-pointer flex items-center justify-center space-x-1.5"
+                                  className="w-full py-2.5 text-center bg-slate-100 dark:bg-white/[0.03] hover:bg-slate-200/80 dark:hover:bg-white/10 border border-slate-200/80 dark:border-white/10 rounded-xl text-[10.5px] font-bold text-slate-600 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center justify-center space-x-1.5 shadow-xs"
                                 >
                                   <ShieldCheck size={12} />
                                   <span>View System Security Audits (Low Priority)</span>
@@ -4138,7 +4186,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                             </div>
                           </div>
 
-                          <div className="pt-4 border-t border-black/[0.04] dark:border-white/5 text-center">
+                          <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 text-center">
                             <span className="text-[10px] font-mono text-[#86868B] font-bold uppercase">Revision Status: 2.1.20-Live</span>
                           </div>
                         </div>
@@ -4404,7 +4452,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                                   enrollmentDate={s.enrollmentDate}
                                   status={s.feeStatus}
                                   gpa={s.gpa}
-                                  tempPassword={s.tempPassword}
+                                  hasTempPassword={s.hasTempPassword}
                                   isAdmin={user.role === "admin"}
                                   onDownload={() => {
                                     // Use the actual database ID for reports
@@ -4517,6 +4565,18 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
               </motion.div>
             )}
 
+            {activeTab === "admin_operations" && user.role === "admin" && (
+              <motion.div
+                key="admin_operations"
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -20, opacity: 0 }}
+                className="max-w-[1400px] mx-auto space-y-8"
+              >
+                <AdminOperationsDashboard darkMode={darkMode} />
+              </motion.div>
+            )}
+
             {activeTab === "ai_planner" && (
               <motion.div
                 key="ai_planner"
@@ -4541,6 +4601,23 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
               </motion.div>
             )}
 
+            {activeTab === "search_indexer" && (
+              <motion.div
+                key="search_indexer"
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -20, opacity: 0 }}
+                className="max-w-[1400px] mx-auto space-y-8"
+              >
+                <SearchIndexer
+                  user={user}
+                  darkMode={darkMode}
+                  showNotify={showNotify}
+                  trackUxClick={trackUxClick}
+                />
+              </motion.div>
+            )}
+
             {activeTab === "faculty_compliance" && (
               <motion.div
                 key="faculty_compliance"
@@ -4550,23 +4627,6 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                 className="max-w-[1400px] mx-auto space-y-8"
               >
                 <FacultyCompliance user={user} darkMode={darkMode} />
-              </motion.div>
-            )}
-
-            {activeTab === "campuses" && user.role === "admin" && (
-              <motion.div
-                key="campuses"
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -20, opacity: 0 }}
-                className="max-w-[1400px] mx-auto space-y-8"
-              >
-                <CampusDashboard
-                  user={user}
-                  darkMode={darkMode}
-                  showNotify={showNotify}
-                  trackUxClick={trackUxClick}
-                />
               </motion.div>
             )}
 
@@ -5169,11 +5229,11 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
 
                                       <div className="w-full bg-black/[0.05] h-1.5 rounded-full overflow-hidden">
                                         <motion.div
-                                          initial={{ width: 0 }}
-                                          animate={{ width: `${s.percentage}%` }}
+                                          initial={{ scaleX: 0 }}
+                                          animate={{ scaleX: s.percentage / 100 }}
                                           transition={{ duration: 1, ease: "easeOut" }}
                                           className={cn(
-                                            "h-full rounded-full",
+                                            "h-full w-full origin-left rounded-full",
                                             s.percentage >= 75 ? "bg-emerald-500" : "bg-red-500"
                                           )}
                                         />
@@ -6583,8 +6643,8 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                     <Brain className="text-white w-8 h-8" />
                   </div>
                   <div>
-                    <h1 className="text-4xl font-bold tracking-tight mb-2">University Intelligence.</h1>
-                    <p className="text-[#86868B] text-lg">Harness artificial intelligence to search, analyze, and predict university trends.</p>
+                    <h1 className={cn("text-4xl font-bold tracking-tight mb-2", darkMode ? "text-white" : "text-slate-900")}>University Intelligence.</h1>
+                    <p className={cn("text-lg font-medium", darkMode ? "text-slate-400" : "text-slate-600")}>Harness artificial intelligence to search, analyze, and predict university trends.</p>
                   </div>
                 </div>
 
@@ -6652,7 +6712,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                       <div className="w-8 h-8 bg-purple-500/10 text-purple-500 rounded-lg flex items-center justify-center">
                         <Zap size={18} />
                       </div>
-                      <h3 className="font-bold">Strategic Insights.</h3>
+                      <h3 className={cn("font-bold", darkMode ? "text-white" : "text-slate-900")}>Strategic Insights.</h3>
                     </div>
                     <div className="space-y-4">
                       {[
@@ -6662,7 +6722,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                       ].map((insight, idx) => (
                         <div key={idx} className={cn("p-4 rounded-2xl border", darkMode ? "bg-white/5 border-white/5" : "bg-black/[0.02] border-transparent")}>
                           <p className={cn("text-[10px] font-bold uppercase tracking-widest mb-1", insight.color)}>{insight.title}</p>
-                          <p className="text-sm">{insight.desc}</p>
+                          <p className={cn("text-sm", darkMode ? "text-slate-300" : "text-slate-700")}>{insight.desc}</p>
                         </div>
                       ))}
                     </div>
@@ -6760,7 +6820,7 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                               </div>
                               <div className="flex justify-between">
                                 <span className={darkMode ? "text-white/60" : "text-[#86868B]"}>Total Required</span>
-                                <span className="font-bold text-black">${intelligenceResult.results.totalRequired.toLocaleString()}</span>
+                                <span className={cn("font-bold", darkMode ? "text-white" : "text-slate-900")}>${intelligenceResult.results.totalRequired.toLocaleString()}</span>
                               </div>
                               <div className="flex justify-between">
                                 <span className={darkMode ? "text-white/60" : "text-[#86868B]"}>Collected</span>
@@ -6799,12 +6859,27 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -20, opacity: 0 }}
                 transition={{ duration: 0.4, ease: [0.24, 0.25, 0.05, 1] }}
-                className="max-w-[800px] mx-auto space-y-8"
+                className="max-w-[1200px] mx-auto space-y-8"
               >
                 <div>
-                  <h1 className="text-4xl font-bold tracking-tight mb-1">ERP Settings.</h1>
-                  <p className="text-[#86868B] text-sm">Configure institutional variables, user directories, and administrative security overrides.</p>
+                  <h1 className="text-4xl font-bold tracking-tight mb-1">University Rules & Settings.</h1>
+                  <p className="text-[#86868B] text-sm">Configure institutional variables, campus network nodes, policy boundaries, and administrative overrides.</p>
                 </div>
+
+                {/* Integrated Campus Nodes, Rules & Reassignment Module */}
+                {user.role === "admin" && (
+                  <div className={cn(
+                    "p-6 sm:p-8 rounded-[32px] border shadow-sm transition-colors duration-500",
+                    darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-black/[0.05]"
+                  )}>
+                    <CampusDashboard
+                      user={user}
+                      darkMode={darkMode}
+                      showNotify={showNotify}
+                      trackUxClick={trackUxClick}
+                    />
+                  </div>
+                )}
 
                 {/* System Theme Settings Card */}
                 <div className={cn(
@@ -7209,22 +7284,13 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
                           >
                             <div className="flex items-center space-x-2">
                               <ShieldCheck size={18} className="text-emerald-500" />
-                              <span className="text-xs font-bold uppercase tracking-wider">New Password Generated</span>
+                              <span className="text-xs font-bold uppercase tracking-wider">Password Reset Status Flagged</span>
                             </div>
                             <div className="flex items-center justify-between bg-black/5 dark:bg-white/5 rounded-xl p-3.5 border border-emerald-500/10">
-                              <code className="text-sm font-bold font-mono tracking-wider">{resetSuccessPassword}</code>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  navigator.clipboard.writeText(resetSuccessPassword);
-                                  showNotify("Copied to clipboard!", "success");
-                                }}
-                                className="text-[10px] font-bold text-[#0071E3] uppercase hover:underline"
-                              >
-                                Copy Credentials
-                              </button>
+                              <span className="text-xs font-semibold">Mandatory Password Change Pending</span>
+                              <span className="text-[10px] font-bold text-emerald-600 uppercase bg-emerald-500/10 px-2 py-0.5 rounded">Active</span>
                             </div>
-                            <p className="text-[10px] text-[#86868B]">The student can now use this key to log in. Please securely hand them their new secret credential.</p>
+                            <p className="text-[10px] text-[#86868B]">The student's password has been administratively reset. For security compliance, no plaintext credentials are exposed via API. The student will be prompted to create a new password on their next login.</p>
                           </motion.div>
                         )}
 
@@ -7728,12 +7794,10 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
             };
             setUxFeedbackLogs(prev => {
               const updated = [newFeed, ...prev.slice(0, 19)];
-              localStorage.setItem("uni-erp-ux-feedback-logs", JSON.stringify(updated));
               return updated;
             });
             setTelemetryCounts(prev => {
               const u = { ...prev, [directFeed.feature]: (prev[directFeed.feature] || 0) + 1 };
-              localStorage.setItem("uni-erp-ux-telemetry2", JSON.stringify(u));
               return u;
             });
             showNotify(`Verified Tester Review on "${directFeed.feature}" committed. Score: ${directFeed.score}/10.`, "success");
@@ -7741,665 +7805,6 @@ export default function Dashboard({ user, onLogout, onUserUpdate }: { user: any,
           darkMode={darkMode}
         />
       </div>
-    </div>
-  );
-}
-
-function NavItem({ icon, label, active, onClick, className, darkMode }: any) {
-  return (
-    <button type="button" onClick={onClick} className={cn(
-      "w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200",
-      active ? "bg-[#0071E3] text-white shadow-[0_4px_12px_rgba(0,113,227,0.3)]" : (darkMode ? "text-white/60 hover:bg-white/5" : "text-[#1D1D1F] hover:bg-black/[0.05] opacity-70"),
-      className
-    )}>
-      {icon}
-      <span className="text-sm font-medium">{label}</span>
-    </button>
-  );
-}
-
-function StatCard({ title, value, change, icon, darkMode, loading }: any) {
-  if (loading) {
-    return (
-      <div className={cn(
-        "bento-card transition-colors duration-500 animate-pulse flex flex-col justify-between h-44",
-        darkMode ? "bg-[#1D1D1F] border-white/5 shadow-none" : "bg-white border-black/[0.03]"
-      )}>
-        <div>
-          <div className={cn(
-            "w-10 h-10 rounded-[12px] mb-5 transition-colors",
-            darkMode ? "bg-white/10" : "bg-[#F5F5F7]"
-          )} />
-          <div className={cn(
-            "h-3.5 w-16 rounded-md mb-2",
-            darkMode ? "bg-white/10" : "bg-black/[0.05]"
-          )} />
-          <div className={cn(
-            "h-7 w-24 rounded-md",
-            darkMode ? "bg-white/20" : "bg-black/[0.1]"
-          )} />
-        </div>
-        <div className={cn(
-          "h-5 w-20 rounded-full mt-4",
-          darkMode ? "bg-white/10" : "bg-black/[0.05]"
-        )} />
-      </div>
-    );
-  }
-
-  return (
-    <div className={cn(
-      "bento-card transition-colors duration-500",
-      darkMode ? "bg-[#1D1D1F] border-white/5 shadow-none" : "bg-white border-black/[0.03]"
-    )}>
-      <div className={cn(
-        "w-10 h-10 rounded-[12px] flex items-center justify-center mb-5 transition-colors",
-        darkMode ? "bg-white/5" : "bg-[#F5F5F7]"
-      )}>{icon}</div>
-      <p className="text-[#86868B] text-[13px] font-medium tracking-tight">{title}</p>
-      <h4 className={cn(
-        "text-3xl font-bold tracking-tight mt-1 transition-colors",
-        darkMode ? "text-white" : "text-black"
-      )}>{value}</h4>
-      <p className={cn(
-        "text-[11px] text-[#86868B] mt-2 font-medium w-fit px-2 py-0.5 rounded-full transition-colors",
-        darkMode ? "bg-white/5" : "bg-[#F5F5F7]"
-      )}>{change}</p>
-    </div>
-  );
-}
-
-function DashboardSkeleton({ darkMode, userRole }: { darkMode: boolean; userRole: string }) {
-  return (
-    <div className="max-w-[1400px] mx-auto space-y-8 animate-pulse">
-      {/* Overview Header Skeleton */}
-      <div className="space-y-3">
-        <div className={cn("h-10 w-48 rounded-2xl", darkMode ? "bg-white/10" : "bg-black/[0.05]")} />
-        <div className={cn("h-5 w-80 rounded-xl", darkMode ? "bg-white/5" : "bg-black/[0.02]")} />
-      </div>
-
-      <div className="grid grid-cols-12 gap-6">
-        {/* Left column - Cards & Chart */}
-        <div className="col-span-12 lg:col-span-8 space-y-6">
-          {/* Stat Cards Skeleton row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div
-                key={i}
-                className={cn(
-                  "p-6 rounded-[32px] border h-44 flex flex-col justify-between transition-colors duration-500",
-                  darkMode ? "bg-[#1D1D1F] border-white/5 shadow-none" : "bg-white border-black/[0.03]"
-                )}
-              >
-                <div>
-                  <div className={cn("w-10 h-10 rounded-[12px] mb-5", darkMode ? "bg-white/10" : "bg-black/[0.03]")} />
-                  <div className={cn("h-3 w-16 rounded-md mb-2", darkMode ? "bg-white/10" : "bg-black/[0.03]")} />
-                  <div className={cn("h-6 w-24 rounded-md", darkMode ? "bg-white/20" : "bg-black/[0.05]")} />
-                </div>
-                <div className={cn("h-4 w-20 rounded-full", darkMode ? "bg-white/10" : "bg-black/[0.03]")} />
-              </div>
-            ))}
-          </div>
-
-          {/* Massive bento-card chart skeleton */}
-          <div
-            className={cn(
-              "bento-card h-[450px] !p-8 flex flex-col justify-between transition-colors duration-500",
-              darkMode ? "bg-[#1D1D1F] border-white/5 shadow-none" : "bg-white border-black/[0.03]"
-            )}
-          >
-            <div className="flex justify-between items-start">
-              <div className="space-y-2">
-                <div className={cn("h-5 w-40 rounded-lg", darkMode ? "bg-white/10" : "bg-black/[0.04]")} />
-                <div className={cn("h-3.5 w-60 rounded-md", darkMode ? "bg-white/5" : "bg-black/[0.02]")} />
-              </div>
-              <div className="flex space-x-3">
-                <div className={cn("h-8 w-24 rounded-full", darkMode ? "bg-white/10" : "bg-black/[0.04]")} />
-                <div className={cn("h-8 w-24 rounded-full", darkMode ? "bg-white/10" : "bg-black/[0.04]")} />
-              </div>
-            </div>
-
-            {/* Fake wave/graph shapes to look like real Apple chart skeleton */}
-            <div className="flex-1 w-full flex items-end justify-between h-[280px] pt-12 pb-4 px-2 relative">
-              {/* Fake horizontal grid lines */}
-              <div className="absolute inset-x-0 top-1/4 h-px border-t border-dashed border-black/[0.05] dark:border-white/5" />
-              <div className="absolute inset-x-0 top-2/4 h-px border-t border-dashed border-black/[0.05] dark:border-white/5" />
-              <div className="absolute inset-x-0 top-3/4 h-px border-t border-dashed border-black/[0.05] dark:border-white/5" />
-
-              {/* Pulsing bars mimicking AreaChart */}
-              {Array.from({ length: 7 }).map((_, i) => {
-                const heights = ["h-24", "h-32", "h-40", "h-36", "h-28", "h-44", "h-36"];
-                return (
-                  <div key={i} className="flex flex-col items-center space-y-3 w-12 mr-1">
-                    <div className={cn("w-2 rounded-full", heights[i], darkMode ? "bg-[#0071E3]/20" : "bg-[#0071E3]/10")} />
-                    <div className={cn("h-3 w-8 rounded-md", darkMode ? "bg-white/5" : "bg-black/[0.02]")} />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Right column - sidebar skeletons */}
-        <div className="col-span-12 lg:col-span-4 flex flex-col gap-6">
-          {(userRole === "admin" || userRole === "faculty") && (
-            <div
-              className={cn(
-                "bento-card h-[180px] p-6 flex flex-col justify-between transition-colors duration-500",
-                darkMode ? "bg-[#1D1D1F] border-white/5 shadow-none" : "bg-white border-black/[0.03]"
-              )}
-            >
-              <div className="space-y-2">
-                <div className={cn("h-5 w-28 rounded-lg", darkMode ? "bg-white/10" : "bg-black/[0.04]")} />
-                <div className={cn("h-3.5 w-full rounded-md", darkMode ? "bg-white/5" : "bg-black/[0.02]")} />
-                <div className={cn("h-3.5 w-2/3 rounded-md", darkMode ? "bg-white/5" : "bg-black/[0.02]")} />
-              </div>
-              <div className={cn("h-10 w-full rounded-xl", darkMode ? "bg-white/10" : "bg-[#0071E3]")} />
-            </div>
-          )}
-
-          <div
-            className={cn(
-              "bento-card h-[310px] p-6 flex flex-col justify-between transition-colors duration-500",
-              darkMode ? "bg-[#1D1D1F] border-white/5 shadow-none" : "bg-white border-black/[0.03]"
-            )}
-          >
-            <div className={cn("h-5 w-24 rounded-lg mb-6", darkMode ? "bg-white/10" : "bg-black/[0.04]")} />
-            <div className="space-y-5 flex-1">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="flex items-center space-x-4">
-                  <div className={cn("w-3.5 h-12 rounded-full", i === 0 ? "bg-[#0071E3]" : (darkMode ? "bg-white/10" : "bg-black/[0.05]"))} />
-                  <div className="flex-1 space-y-2">
-                    <div className={cn("h-4 w-36 rounded-md", darkMode ? "bg-white/10" : "bg-black/[0.04]")} />
-                    <div className={cn("h-3 w-24 rounded-sm", darkMode ? "bg-white/5" : "bg-black/[0.02]")} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div
-            className={cn(
-              "bento-card h-[160px] p-6 flex flex-col justify-between text-white transition-colors duration-500",
-              darkMode ? "bg-[#0071E3]/20 border border-[#0071E3]/15" : "bg-black"
-            )}
-          >
-            <div className="space-y-2 box-border">
-              <div className="h-5 w-20 rounded-lg bg-white/20" />
-              <div className="h-3.5 w-full rounded-md bg-white/10" />
-              <div className="h-3.5 w-3/4 rounded-md bg-white/10" />
-            </div>
-            <div className="h-10 w-full rounded-xl bg-white" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function StudentRowSkeleton({ darkMode, isEven }: any) {
-  return (
-    <tr className={cn(
-      "animate-pulse transition-opacity duration-300",
-      isEven ? (darkMode ? "bg-white/[0.02]" : "bg-[#FBFBFD]") : (darkMode ? "bg-transparent" : "bg-white")
-    )}>
-      <td className="px-8 py-5">
-        <div className="flex items-center space-x-3">
-          <div className={cn(
-            "w-9 h-9 rounded-full",
-            darkMode ? "bg-white/10" : "bg-black/[0.05]"
-          )} />
-          <div className={cn(
-            "h-4 w-28 rounded-md",
-            darkMode ? "bg-white/10" : "bg-black/[0.05]"
-          )} />
-        </div>
-      </td>
-      <td className="px-6 py-5">
-        <div className={cn(
-          "h-3 w-16 rounded-md",
-          darkMode ? "bg-white/10" : "bg-black/[0.05]"
-        )} />
-      </td>
-      <td className="px-6 py-5">
-        <div className={cn(
-          "h-3 w-36 rounded-md",
-          darkMode ? "bg-white/10" : "bg-black/[0.05]"
-        )} />
-      </td>
-      <td className="px-6 py-5">
-        <div className={cn(
-          "h-3 w-24 rounded-md",
-          darkMode ? "bg-white/10" : "bg-black/[0.05]"
-        )} />
-      </td>
-      <td className="px-6 py-5">
-        <div className="flex items-center space-x-2">
-          <div className={cn(
-            "h-6 w-6 rounded-full",
-            darkMode ? "bg-white/10" : "bg-black/[0.05]"
-          )} />
-          <div className={cn(
-            "h-6 w-6 rounded-full",
-            darkMode ? "bg-white/10" : "bg-black/[0.05]"
-          )} />
-        </div>
-      </td>
-      <td className="px-6 py-5">
-        <div className={cn(
-          "h-3 w-20 rounded-md",
-          darkMode ? "bg-white/10" : "bg-black/[0.05]"
-        )} />
-      </td>
-      <td className="px-6 py-5">
-        <div className={cn(
-          "h-3 w-10 rounded-md",
-          darkMode ? "bg-white/10" : "bg-black/[0.05]"
-        )} />
-      </td>
-      <td className="px-6 py-5">
-        <div className={cn(
-          "h-5 w-14 rounded-full",
-          darkMode ? "bg-white/10" : "bg-black/[0.05]"
-        )} />
-      </td>
-      <td className="px-8 py-5 text-right">
-        <div className="flex justify-end">
-          <div className={cn(
-            "h-4 w-24 rounded-md",
-            darkMode ? "bg-white/10" : "bg-black/[0.05]"
-          )} />
-        </div>
-      </td>
-    </tr>
-  );
-}
-
-function StudentRow({ dbId, isExpanded, onToggleExpand, name, id, email, phone, enrollmentDate, status, gpa, tempPassword, isAdmin, onDownload, onEnroll, isEven, darkMode }: any) {
-  const [copied, setCopied] = useState(false);
-  const [financeInfo, setFinanceInfo] = useState<any | null>(null);
-  const [loadingFinance, setLoadingFinance] = useState(false);
-  /**
-   * Intentional synchronization effect.
-   * Finance details are lazily loaded when the row becomes
-   * expanded. `isExpanded` is controlled externally via props,
-   * so this component reacts to prop changes rather than owning
-   * the expansion event itself.
-   */
-  useEffect(() => {
-    if (!isExpanded || !dbId) return;
-
-    api.get(`/students/${dbId}/finance`)
-      .then(res => {
-        setFinanceInfo(res.data);
-      })
-      .catch(err => {
-        console.error("Error fetching student finance details:", err);
-      });
-  }, [isExpanded, dbId]);
-
-  const handleCopy = () => {
-    if (tempPassword) {
-      navigator.clipboard.writeText(tempPassword);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
-  return (
-    <>
-      <tr className={cn(
-        "group transition-colors border-b last:border-none",
-        isExpanded
-          ? (darkMode ? "bg-white/[0.04]" : "bg-[#F5F5F7]")
-          : isEven
-            ? (darkMode ? "bg-white/[0.02]" : "bg-[#FBFBFD]")
-            : (darkMode ? "bg-transparent" : "bg-white")
-      )}>
-        <td className="px-8 py-4">
-          <div className="flex items-center space-x-3">
-            <button
-              type="button"
-              onClick={onToggleExpand}
-              className={cn(
-                "w-6 h-6 rounded-md flex items-center justify-center border transition-all hover:scale-105",
-                darkMode
-                  ? "bg-white/5 border-white/10 text-white/60 hover:bg-[#0071E3] hover:text-white hover:border-[#0071E3]"
-                  : "bg-black/[0.03] border-black/[0.05] text-black/60 hover:bg-[#0071E3] hover:text-white hover:border-[#0071E3]"
-              )}
-              title={isExpanded ? "Collapse financial details" : "Expand financial details"}
-            >
-              {isExpanded ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
-            </button>
-
-            <div
-              onClick={onToggleExpand}
-              className={cn(
-                "w-9 h-9 rounded-full border flex items-center justify-center text-[11px] font-bold transition-colors cursor-pointer hover:scale-105 select-none",
-                darkMode ? "bg-white/5 border-white/10 text-white hover:bg-white/10" : "bg-gradient-to-tr from-[#DEE1E6] to-[#F5F5F7] border-black/[0.05] text-black hover:opacity-90"
-              )}
-            >
-              {name.substring(0, 2).toUpperCase()}
-            </div>
-
-            <button
-              type="button"
-              onClick={onToggleExpand}
-              className={cn(
-                "text-sm font-semibold tracking-tight transition-colors hover:text-[#0071E3] text-left",
-                darkMode ? "text-white" : "text-[#1D1D1F]"
-              )}
-            >
-              {name}
-            </button>
-          </div>
-        </td>
-        <td className="px-6 py-4 text-[11px] font-bold font-mono text-[#86868B] tracking-tight">{id}</td>
-        <td className={cn("px-6 py-4 text-xs transition-colors", darkMode ? "text-white/70" : "text-[#1D1D1F]")}>{email}</td>
-        <td className={cn("px-6 py-4 text-xs transition-colors", darkMode ? "text-white/70" : "text-[#1D1D1F]")}>{phone}</td>
-        <td className="px-6 py-4 text-xs transition-colors">
-          <div className="flex items-center space-x-2">
-            {email ? (
-              <a
-                id={`email-student-${id}`}
-                href={`mailto:${email}`}
-                className={cn(
-                  "w-7 h-7 rounded-full flex items-center justify-center border transition-all hover:scale-105",
-                  darkMode
-                    ? "bg-white/5 border-white/10 text-white/80 hover:bg-[#0071E3] hover:text-white hover:border-[#0071E3]"
-                    : "bg-[#F5F5F7] border-black/[0.05] text-[#1D1D1F]/80 hover:bg-[#0071E3] hover:text-white hover:border-[#0071E3]"
-                )}
-                title={`Email ${name} (${email})`}
-              >
-                <Mail size={13} />
-              </a>
-            ) : (
-              <span className="w-7 h-7 rounded-full flex items-center justify-center opacity-30 cursor-not-allowed">
-                <Mail size={13} />
-              </span>
-            )}
-            {phone ? (
-              <a
-                id={`call-student-${id}`}
-                href={`tel:${phone}`}
-                className={cn(
-                  "w-7 h-7 rounded-full flex items-center justify-center border transition-all hover:scale-105",
-                  darkMode
-                    ? "bg-white/5 border-white/10 text-white/80 hover:bg-[#34C759] hover:text-white hover:border-[#34C759]"
-                    : "bg-[#F5F5F7] border-black/[0.05] text-[#1D1D1F]/80 hover:bg-[#34C759] hover:text-white hover:border-[#34C759]"
-                )}
-                title={`Call ${name} (${phone})`}
-              >
-                <Phone size={13} />
-              </a>
-            ) : (
-              <span className="w-7 h-7 rounded-full flex items-center justify-center opacity-30 cursor-not-allowed">
-                <Phone size={13} />
-              </span>
-            )}
-          </div>
-        </td>
-        <td className={cn("px-6 py-4 text-xs transition-colors", darkMode ? "text-white/70" : "text-[#1D1D1F]")}>
-          {enrollmentDate ? new Date(enrollmentDate).toLocaleDateString() : "N/A"}
-        </td>
-        <td className="px-6 py-4 text-xs transition-colors">
-          <span className={cn(
-            "px-2 py-0.5 rounded-md font-mono font-bold text-xs",
-            gpa >= 3.5 ? "bg-emerald-500/10 text-emerald-600" :
-              gpa >= 3.0 ? "bg-blue-500/10 text-blue-600" :
-                gpa >= 2.0 ? "bg-orange-500/10 text-orange-600" :
-                  "bg-red-500/10 text-red-600"
-          )}>
-            {gpa !== undefined && gpa !== null ? gpa.toFixed(2) : "0.00"}
-          </span>
-        </td>
-        <td className="px-6 py-4">
-          <span className={cn(
-            "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.05em]",
-            status === "paid" ? "bg-[#34C759]/10 text-[#34C759]" : "bg-[#FF9500]/10 text-[#FF9500]"
-          )}>
-            {status}
-          </span>
-        </td>
-        {isAdmin && (
-          <td className="px-6 py-4 text-xs">
-            {tempPassword ? (
-              <div className="flex items-center space-x-2">
-                <span className={cn(
-                  "font-mono font-medium px-2 py-1 rounded transition-colors",
-                  darkMode ? "bg-white/5 text-white/90" : "bg-black/[0.03] text-black/90"
-                )}>
-                  {tempPassword}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="text-[#0071E3] hover:underline hover:text-blue-700 text-[10px] font-semibold flex items-center"
-                  title="Copy Password"
-                >
-                  {copied ? "Copied!" : "Copy"}
-                </button>
-              </div>
-            ) : (
-              <span className="text-[#86868B] italic text-xs">No password</span>
-            )}
-          </td>
-        )}
-        <td className="px-8 py-4 text-right">
-          <div className="flex items-center justify-end space-x-3">
-            <div className="flex items-center space-x-1 px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded-full text-[9px] font-bold uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity">
-              <ShieldCheck size={10} />
-              <span>Verified</span>
-            </div>
-            {onEnroll && (
-              <button
-                onClick={onEnroll}
-                className="text-[#0071E3] text-[12px] font-semibold opacity-0 group-hover:opacity-100 transition-all hover:underline"
-              >
-                Enroll in Course
-              </button>
-            )}
-            <button
-              onClick={onDownload}
-              className="text-[#0071E3] text-[12px] font-semibold opacity-0 group-hover:opacity-100 transition-all hover:underline"
-            >
-              View Marksheet
-            </button>
-          </div>
-        </td>
-      </tr>
-
-      {isExpanded && (
-        <tr>
-          <td colSpan={isAdmin ? 10 : 9} className={cn(
-            "p-0 transition-colors border-b border-black/[0.05] dark:border-white/5",
-            darkMode ? "bg-white/[0.01]" : "bg-[#F5F5F7]/30"
-          )}>
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25, ease: "easeInOut" }}
-              className="overflow-hidden"
-            >
-              <div className="px-8 py-6 space-y-6">
-                {loadingFinance ? (
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-pulse">
-                    {/* Fake Summary pulsing card */}
-                    <div className={cn(
-                      "p-5 rounded-2xl border flex flex-col justify-between space-y-8 h-44",
-                      darkMode ? "bg-[#1D1D1F] border-white/5" : "bg-white border-black/[0.03]"
-                    )}>
-                      <div>
-                        <div className={cn("h-3 w-24 rounded-md mb-2", darkMode ? "bg-white/10" : "bg-black/[0.05]")} />
-                        <div className={cn("h-5 w-36 rounded-md", darkMode ? "bg-white/20" : "bg-black/[0.1]")} />
-                      </div>
-                      <div className="grid grid-cols-3 gap-2">
-                        {Array.from({ length: 3 }).map((_, i) => (
-                          <div key={i} className={cn("p-2 rounded-xl flex flex-col space-y-1", darkMode ? "bg-white/10" : "bg-black/[0.03]")}>
-                            <div className={cn("h-2 w-10 rounded-sm", darkMode ? "bg-white/10" : "bg-black/[0.05]")} />
-                            <div className={cn("h-4 w-12 rounded-sm", darkMode ? "bg-white/20" : "bg-black/[0.1]")} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    {/* Fake Fee components pulsing card */}
-                    <div className={cn(
-                      "p-5 rounded-2xl border flex flex-col space-y-4 h-44",
-                      darkMode ? "bg-[#1D1D1F] border-white/5" : "bg-white border-black/[0.03]"
-                    )}>
-                      <div className={cn("h-3 w-32 rounded-md", darkMode ? "bg-white/10" : "bg-black/[0.05]")} />
-                      <div className="space-y-3 flex-1">
-                        {Array.from({ length: 3 }).map((_, i) => (
-                          <div key={i} className="flex justify-between items-center">
-                            <div className={cn("h-3.5 w-24 rounded-sm", darkMode ? "bg-white/5" : "bg-black/[0.02]")} />
-                            <div className={cn("h-3 w-10 rounded-sm", darkMode ? "bg-white/10" : "bg-black/[0.05]")} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    {/* Fake recent transaction pulsing card */}
-                    <div className={cn(
-                      "p-5 rounded-2xl border flex flex-col space-y-4 h-44",
-                      darkMode ? "bg-[#1D1D1F] border-white/5" : "bg-white border-black/[0.03]"
-                    )}>
-                      <div className={cn("h-3 w-32 rounded-md", darkMode ? "bg-white/10" : "bg-black/[0.05]")} />
-                      <div className="space-y-3 flex-1">
-                        {Array.from({ length: 2 }).map((_, i) => (
-                          <div key={i} className="flex justify-between items-center">
-                            <div className="space-y-1.5 flex-1">
-                              <div className={cn("h-3 w-28 rounded-sm", darkMode ? "bg-white/10" : "bg-black/[0.05]")} />
-                              <div className={cn("h-2 w-16 rounded-xs", darkMode ? "bg-white/5" : "bg-black/[0.02]")} />
-                            </div>
-                            <div className={cn("h-4 w-12 rounded-sm", darkMode ? "bg-white/10" : "bg-black/[0.05]")} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                ) : financeInfo ? (
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Financial Summary Card */}
-                    <div className={cn(
-                      "p-5 rounded-2xl border flex flex-col justify-between space-y-4",
-                      darkMode ? "bg-[#1D1D1F] border-white/5" : "bg-white border-black/[0.03] shadow-sm"
-                    )}>
-                      <div>
-                        <span className="text-[10px] uppercase font-bold tracking-wider text-[#86868B]">Financial Summary</span>
-                        <h4 className={cn("text-lg font-bold tracking-tight mt-1", darkMode ? "text-white" : "text-black")}>
-                          {name}'s Account
-                        </h4>
-                      </div>
-
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="p-3 rounded-xl bg-blue-500/[0.06] flex flex-col">
-                          <span className="text-[9px] font-bold text-[#0071E3] uppercase tracking-wider">Required</span>
-                          <span className="text-sm font-bold mt-1 text-[#0071E3]">${financeInfo.totalRequired?.toFixed(2) || "0.00"}</span>
-                        </div>
-                        <div className="p-3 rounded-xl bg-emerald-500/[0.06] flex flex-col">
-                          <span className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider">Paid</span>
-                          <span className="text-sm font-bold mt-1 text-emerald-600">${financeInfo.totalPaid?.toFixed(2) || "0.00"}</span>
-                        </div>
-                        <div className="p-3 rounded-xl bg-amber-500/[0.06] flex flex-col">
-                          <span className="text-[9px] font-bold text-amber-600 uppercase tracking-wider">Balance</span>
-                          <span className="text-sm font-bold mt-1 text-amber-600">${financeInfo.outstanding?.toFixed(2) || "0.00"}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between text-[11px] font-medium pt-1">
-                        <span className="text-[#86868B]">Payment Standing</span>
-                        <span className={cn(
-                          "px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider",
-                          financeInfo.feeStatus === "paid" ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"
-                        )}>
-                          {financeInfo.feeStatus}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Fee Components / Fee Structure Card */}
-                    <div className={cn(
-                      "p-5 rounded-2xl border flex flex-col space-y-3",
-                      darkMode ? "bg-[#1D1D1F] border-white/5" : "bg-white border-black/[0.03] shadow-sm"
-                    )}>
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-[#86868B]">Billed Fee Structure</span>
-                      <div className="space-y-2 flex-1 overflow-y-auto max-h-[140px] pr-1 scrollbar-thin">
-                        {financeInfo.feeStructure && financeInfo.feeStructure.length > 0 ? (
-                          financeInfo.feeStructure.map((fee: any) => (
-                            <div key={fee.id} className="flex items-center justify-between py-1.5 border-b border-black/[0.03] dark:border-white/[0.03] last:border-0 text-xs">
-                              <span className={cn("font-medium", darkMode ? "text-white/80" : "text-black/80")}>{fee.name}</span>
-                              <span className="font-mono font-bold text-[#86868B]">${fee.amount?.toFixed(2)}</span>
-                            </div>
-                          ))
-                        ) : (
-                          <p className="text-xs text-[#86868B] italic py-4">No standard batch fee components found.</p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Transaction History Card */}
-                    <div className={cn(
-                      "p-5 rounded-2xl border flex flex-col space-y-3",
-                      darkMode ? "bg-[#1D1D1F] border-white/5" : "bg-white border-black/[0.03] shadow-sm"
-                    )}>
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-[#86868B]">Recent Transactions</span>
-                      <div className="space-y-2 flex-1 overflow-y-auto max-h-[140px] pr-1 scrollbar-thin">
-                        {financeInfo.transactions && financeInfo.transactions.length > 0 ? (
-                          financeInfo.transactions.map((t: any) => (
-                            <div key={t.id} className="flex items-center justify-between py-1.5 border-b border-black/[0.03] dark:border-white/[0.03] last:border-0 text-xs">
-                              <div className="flex flex-col min-w-0">
-                                <span className={cn("font-semibold truncate", darkMode ? "text-white" : "text-black")}>{t.description}</span>
-                                <span className="text-[9px] text-[#86868B] mt-0.5">{new Date(t.createdAt).toLocaleDateString()}</span>
-                              </div>
-                              <div className="flex flex-col items-end flex-shrink-0 pl-2 text-right">
-                                <span className={cn("font-bold font-mono", t.type === 'credit' ? "text-emerald-500" : "text-red-500")}>
-                                  {t.type === 'credit' ? '+' : '-'}${t.amount?.toFixed(2)}
-                                </span>
-                                <span className="text-[8px] uppercase tracking-wider font-bold text-gray-400 mt-0.5">{t.status}</span>
-                              </div>
-                            </div>
-                          ))
-                        ) : (
-                          <p className="text-xs text-[#86868B] italic py-4 text-center">No transaction logs recorded.</p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-xs text-red-500 font-medium py-2">
-                    Failed to load financial records. Please try again.
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          </td>
-        </tr>
-      )}
-    </>
-  );
-}
-
-function ScheduleItem({ title, time, room, status, darkMode }: any) {
-  return (
-    <div className="flex items-center space-x-4 group cursor-pointer">
-      <div className={cn(
-        "w-1 h-10 rounded-full transition-all duration-300",
-        status === 'active' ? "bg-[#0071E3] scale-y-100" : (darkMode ? "bg-white/10 group-hover:bg-white/20" : "bg-black/[0.05] group-hover:bg-black/[0.1]")
-      )} />
-      <div className="flex-1">
-        <h5 className={cn("text-[15px] font-semibold tracking-tight transition-colors", darkMode ? "text-white" : "text-black")}>{title}</h5>
-        <div className="flex items-center space-x-3 text-[12px] text-[#86868B] mt-0.5">
-          <div className="flex items-center space-x-1">
-            <Clock size={12} />
-            <span>{time}</span>
-          </div>
-          <span className="w-1 h-1 bg-[#86868B]/30 rounded-full" />
-          <span className="font-medium">{room}</span>
-        </div>
-      </div>
-      {status === 'active' && (
-        <span className="flex h-2 w-2 rounded-full bg-[#34C759] shadow-[0_0_8px_#34C759]" />
-      )}
     </div>
   );
 }

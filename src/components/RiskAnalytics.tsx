@@ -88,43 +88,43 @@ export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) 
       const trimmed = line.trim();
       if (trimmed.startsWith("### ")) {
         return (
-          <h4 key={idx} className="text-xs font-mono font-bold uppercase text-indigo-600 dark:text-indigo-400 mt-4 mb-1 border-b border-black/[0.04] dark:border-white/5 pb-1">
+          <h4 key={trimmed + idx} className="text-xs font-mono font-bold uppercase text-indigo-600 dark:text-indigo-400 mt-4 mb-1 border-b border-black/[0.04] dark:border-white/5 pb-1">
             {trimmed.replace("### ", "")}
           </h4>
         );
       }
       if (trimmed.startsWith("## ")) {
         return (
-          <h3 key={idx} className="text-sm font-semibold text-gray-900 dark:text-gray-100 mt-5 mb-2">
+          <h3 key={trimmed + idx} className="text-sm font-semibold text-gray-900 dark:text-gray-100 mt-5 mb-2">
             {trimmed.replace("## ", "")}
           </h3>
         );
       }
       if (trimmed.startsWith("# ")) {
         return (
-          <h2 key={idx} className="text-base font-bold text-gray-900 dark:text-gray-50 mt-6 mb-3">
+          <h2 key={trimmed + idx} className="text-base font-bold text-gray-900 dark:text-gray-50 mt-6 mb-3">
             {trimmed.replace("# ", "")}
           </h2>
         );
       }
       if (trimmed.startsWith("1. ") || trimmed.startsWith("2. ") || trimmed.startsWith("3. ") || trimmed.startsWith("4. ")) {
         return (
-          <p key={idx} className="text-xs font-semibold text-gray-900 dark:text-gray-100 mt-3 font-mono tracking-tight">
+          <p key={trimmed + idx} className="text-xs font-semibold text-gray-900 dark:text-gray-100 mt-3 font-mono tracking-tight">
             {trimmed}
           </p>
         );
       }
       if (trimmed.startsWith("- ")) {
         return (
-          <div key={idx} className="flex items-start space-x-2 my-1 pl-3">
+          <div key={trimmed + idx} className="flex items-start space-x-2 my-1 pl-3">
             <span className="text-xs text-indigo-500 mt-0.5">•</span>
             <span className="text-xs text-gray-650 dark:text-gray-300 font-sans">{trimmed.replace("- ", "")}</span>
           </div>
         );
       }
-      if (trimmed === "") return <div key={idx} className="h-1.5" />;
+      if (trimmed === "") return <div key={trimmed + idx} className="h-1.5" />;
       return (
-        <p key={idx} className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed font-sans mt-1">
+        <p key={trimmed + idx} className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed font-sans mt-1">
           {trimmed}
         </p>
       );
@@ -186,6 +186,7 @@ export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) 
         <button
           onClick={fetchRiskData}
           disabled={loading}
+          type="button"
           className="inline-flex items-center space-x-2 px-3 py-2 rounded-xl text-xs font-semibold border border-black/[0.05] bg-white text-black hover:bg-gray-50 dark:border-white/10 dark:bg-neutral-800 dark:text-white dark:hover:bg-neutral-700 transition-all disabled:opacity-50"
         >
           <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
@@ -203,6 +204,7 @@ export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) 
         <div className="space-y-6">
           <button
             onClick={() => setSelectedStudentDetail(null)}
+            type="button"
             className="inline-flex items-center space-x-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white"
           >
             <ArrowLeft size={14} />
@@ -410,7 +412,7 @@ export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) 
                     const totalRisk = d.critical + d.high;
                     const pct = d.total > 0 ? Math.round((totalRisk / d.total) * 100) : 0;
                     return (
-                      <div key={index} className="p-3 rounded-xl border border-black/[0.02] dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.01]">
+                      <div key={d.code + index} className="p-3 rounded-xl border border-black/[0.02] dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.01]">
                         <div className="flex justify-between text-xs mb-1">
                           <div>
                             <span className="font-mono font-bold text-gray-900 dark:text-gray-100">{d.code}</span>
@@ -444,7 +446,7 @@ export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) 
                 </div>
                 <div className="space-y-4 max-h-64 overflow-y-auto pr-1">
                   {getBatchAverages().map((b, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-3 rounded-xl border border-black/[0.02] dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.01]">
+                    <div key={b.batch + idx} className="flex items-center justify-between p-3 rounded-xl border border-black/[0.02] dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.01]">
                       <div>
                         <span className="text-xs font-mono font-bold text-gray-800 dark:text-gray-200">{b.batch}</span>
                         <p className="text-[10px] text-gray-400">Average Risk Index Score</p>
@@ -474,10 +476,10 @@ export const RiskAnalytics: React.FC<RiskAnalyticsProps> = ({ user, darkMode }) 
                     {facultyCourses.length === 0 ? (
                       <p className="text-center py-6">No classes assigned to your faculty identifier in ERP catalog.</p>
                     ) : (
-                      facultyCourses.map((c, index) => {
+                      facultyCourses.map((c) => {
                         // Count students enrolled in this course that have high or critical risk levels
                         return (
-                          <div key={index} className="flex justify-between p-2 rounded border border-black/[0.01] dark:border-white/5">
+                          <div key={c.code} className="flex justify-between p-2 rounded border border-black/[0.01] dark:border-white/5">
                             <span className="font-semibold text-gray-800 dark:text-gray-200">{c.code}</span>
                             <span className="text-xs text-gray-500 truncate max-w-2xs text-right whitespace-nowrap overflow-ellipsis">{c.name}</span>
                           </div>

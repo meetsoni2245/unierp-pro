@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   BookOpen,
   Calendar,
@@ -61,6 +61,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
   const [activeTab, setActiveTab] = useState<string>("dashboard");
   const [loading, setLoading] = useState<boolean>(true);
   const [tabLoading, setTabLoading] = useState<boolean>(false);
+  const currentYear = useMemo(() => new Date().getFullYear(), []);
 
   // Load children linked to this parent account
   useEffect(() => {
@@ -84,18 +85,21 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
     fetchChildren();
   }, [toast]);
 
+  const studentId = selectedChild?.studentId;
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
+    if (!studentId) return;
+
     try {
       setTabLoading(true);
-      const res = await api.get(`/parent/dashboard?studentId=${selectedChild.studentId}`);
+      const res = await api.get(`/parent/dashboard?studentId=${studentId}`);
       setDashboardData(res.data);
     } catch (err: any) {
       toast.error("Failed to fetch dashboard summaries.");
     } finally {
       setTabLoading(false);
     }
-  };
+  }, [studentId, toast]);
 
   const fetchAttendanceData = useCallback(async () => {
     try {
@@ -207,6 +211,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
     activeTab,
     selectedChild,
     fetchAttendanceData,
+    fetchDashboardData,
     fetchResultsData,
     fetchExamsData,
     fetchFinanceData,
@@ -234,6 +239,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
         </p>
         <button
           onClick={onLogout}
+          type="button"
           className="px-6 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition font-medium text-sm inline-flex items-center gap-2"
         >
           <LogOut className="h-4 w-4" /> Sign Out
@@ -309,6 +315,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
             {/* Logout Button */}
             <button
               onClick={onLogout}
+              type="button"
               className="px-4 py-2 rounded-lg bg-red-50 hover:bg-red-100 dark:bg-neutral-900 dark:hover:bg-neutral-850 border border-red-200 dark:border-neutral-800 text-red-600 transition font-semibold text-sm inline-flex items-center gap-1.5"
             >
               <LogOut className="h-4 w-4" /> Sign Out
@@ -378,6 +385,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                 setActiveTab(tab.id);
                 loadTabData();
               }}
+              type="button"
               className={`pb-4 px-1 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${activeTab === tab.id
                 ? "border-slate-900 text-slate-900 dark:border-neutral-100 dark:text-neutral-100"
                 : "border-transparent text-[#86868B] hover:text-slate-600 dark:hover:text-neutral-300"
@@ -604,8 +612,8 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-neutral-900">
-                        {attendanceData.subjects.map((sub: any, i: number) => (
-                          <tr key={i} className="hover:bg-slate-50 dark:hover:bg-neutral-900/30 transition">
+                        {attendanceData.subjects.map((sub: any) => (
+                          <tr key={sub.courseCode} className="hover:bg-slate-50 dark:hover:bg-neutral-900/30 transition">
                             <td className="px-6 py-4.5 font-bold">{sub.courseName}</td>
                             <td className="px-6 py-4.5 font-mono font-semibold text-[#86868B]">{sub.courseCode}</td>
                             <td className="px-6 py-4.5 font-semibold text-center">{sub.total} classes</td>
@@ -705,8 +713,8 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-neutral-900">
-                        {resultsData.declaredGrades.map((grade: any, i: number) => (
-                          <tr key={i} className="hover:bg-slate-50 dark:hover:bg-neutral-900/30">
+                        {resultsData.declaredGrades.map((grade: any) => (
+                          <tr key={grade.courseCode} className="hover:bg-slate-50 dark:hover:bg-neutral-900/30">
                             <td className="px-6 py-4.5 font-bold">{grade.courseName}</td>
                             <td className="px-6 py-4.5 font-mono font-semibold text-[#86868B]">{grade.courseCode}</td>
                             <td className="px-6 py-4.5 font-semibold text-center">{grade.credits} Credits</td>
@@ -733,8 +741,8 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                         The student currently holds failed course marks. Supplementary exam attempts must be registered as soon as the respective core scheduler publishes timings:
                       </p>
                       <ul className="text-xs pl-4 list-disc mt-2 text-slate-700 dark:text-neutral-300 font-semibold space-y-1">
-                        {resultsData.supplementaryRequirements.map((reqStr: string, i: number) => (
-                          <li key={i}>{reqStr}</li>
+                        {resultsData.supplementaryRequirements.map((reqStr: string) => (
+                          <li key={reqStr}>{reqStr}</li>
                         ))}
                       </ul>
                     </div>
@@ -842,8 +850,8 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                     { label: "Payments (Credit)", value: financeData.totalPayments, color: "text-emerald-500" },
                     { label: "Scholarships", value: financeData.totalScholarships, color: "text-indigo-500" },
                     { label: "Treasury Refunds", value: financeData.totalRefunds, color: "text-red-500" }
-                  ].map((it, i) => (
-                    <div key={i} className="p-4 bg-slate-50 dark:bg-neutral-900 rounded-xl space-y-1">
+                  ].map((it) => (
+                    <div key={it.label} className="p-4 bg-slate-50 dark:bg-neutral-900 rounded-xl space-y-1">
                       <p className="text-[10px] font-bold text-[#86868B] uppercase">{it.label}</p>
                       <p className={`text-lg font-bold font-mono ${it.color}`}>₹{it.value.toLocaleString()}</p>
                     </div>
@@ -947,8 +955,8 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
                         desc: "Clean behavioral status without active administrative locks.",
                         isPassed: !graduationData.hasDisciplinaryHold
                       }
-                    ].map((crit, i) => (
-                      <div key={i} className="p-4 border border-slate-105 dark:border-neutral-850 rounded-xl flex items-start gap-4">
+                    ].map((crit) => (
+                      <div key={crit.title} className="p-4 border border-slate-105 dark:border-neutral-850 rounded-xl flex items-start gap-4">
                         <div className={`p-1 rounded-full ${crit.isPassed ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
                           }`}>
                           {crit.isPassed ? <Check className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
@@ -1010,7 +1018,7 @@ export function ParentPortal({ user, onLogout }: ParentPortalProps) {
       </main>
 
       <footer className="max-w-7xl mx-auto px-6 py-12 border-t border-slate-200 dark:border-neutral-900 text-center text-[#86868B] text-xs font-medium space-y-2 transition-colors duration-200">
-        <p>© {new Date().getFullYear()} UniERP Institutional Workspace Academic Registry.</p>
+        <p>© {currentYear} UniERP Institutional Workspace Academic Registry.</p>
         <p className="text-[10px]">Secure multi-lateral portal verification protocols active.</p>
       </footer>
 

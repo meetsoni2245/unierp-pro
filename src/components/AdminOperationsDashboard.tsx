@@ -149,7 +149,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
       const response = await api.get(`/system/logs?category=${logCategory}`);
       setLogs(response.data || []);
     } catch (_) { }
-  }, []);
+  }, [logCategory]);
 
   const loadBackups = useCallback(async () => {
     try {
@@ -185,7 +185,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
 
   useEffect(() => {
     loadLogs();
-  }, [logCategory]);
+  }, [loadLogs]);
 
   useEffect(() => {
     if (terminalEndRef.current) {
@@ -284,6 +284,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                 loadStressHistory();
                 toast.success("Synchronized real-time telemetry registers.");
               }}
+              type="button"
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 active:scale-95 text-xs text-slate-600 dark:text-slate-300 font-medium transition"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -297,6 +298,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
       <div className="flex border-b border-slate-200 dark:border-white/10 gap-6">
         <button
           onClick={() => setActiveSubTab("telemetry")}
+          type="button"
           className={`pb-3 font-medium text-xs tracking-wider uppercase transition relative ${activeSubTab === "telemetry" ? "text-blue-500" : "text-slate-400 dark:text-slate-500 hover:text-slate-600"}`}
         >
           {activeSubTab === "telemetry" && <motion.div layoutId="subtab_ops" className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
@@ -304,6 +306,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
         </button>
         <button
           onClick={() => setActiveSubTab("backups")}
+          type="button"
           className={`pb-3 font-medium text-xs tracking-wider uppercase transition relative ${activeSubTab === "backups" ? "text-blue-500" : "text-slate-400 dark:text-slate-500 hover:text-slate-600"}`}
         >
           {activeSubTab === "backups" && <motion.div layoutId="subtab_ops" className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
@@ -311,6 +314,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
         </button>
         <button
           onClick={() => setActiveSubTab("stresstest")}
+          type="button"
           className={`pb-3 font-medium text-xs tracking-wider uppercase transition relative ${activeSubTab === "stresstest" ? "text-blue-500" : "text-slate-400 dark:text-slate-500 hover:text-slate-600"}`}
         >
           {activeSubTab === "stresstest" && <motion.div layoutId="subtab_ops" className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
@@ -318,6 +322,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
         </button>
         <button
           onClick={() => setActiveSubTab("logs")}
+          type="button"
           className={`pb-3 font-medium text-xs tracking-wider uppercase transition relative ${activeSubTab === "logs" ? "text-blue-500" : "text-slate-400 dark:text-slate-500 hover:text-slate-600"}`}
         >
           {activeSubTab === "logs" && <motion.div layoutId="subtab_ops" className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
@@ -576,6 +581,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
 
                   <button
                     onClick={handleTriggerBackup}
+                    type="button"
                     disabled={creatingBackup}
                     className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold text-white bg-blue-500 hover:bg-blue-600 disabled:opacity-50 active:scale-95 transition"
                   >
@@ -637,6 +643,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                           <td className="py-3.5 px-2 text-right">
                             <button
                               onClick={() => handleVerifyRestore(bk)}
+                              type="button"
                               disabled={verifyingRestoreId !== null}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-blue-100 dark:border-blue-500/20 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium active:scale-95 text-[10px] transition"
                             >
@@ -667,6 +674,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                       </span>
                       <button
                         onClick={() => setSelectedVerificationBackup(null)}
+                        type="button"
                         className="text-slate-400 hover:text-slate-600 text-xs"
                       >
                         Dismiss
@@ -702,6 +710,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                         {[100, 1000, 10000, 50000].map((count) => (
                           <button
                             key={count}
+                            type="button"
                             onClick={() => setSimulatingUsers(count)}
                             className={`p-2.5 rounded-xl border transition ${simulatingUsers === count ? "border-blue-500 bg-blue-500 text-white" : "border-slate-200 dark:border-white/5 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5"}`}
                           >
@@ -713,6 +722,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
 
                     <button
                       onClick={handleTriggerStressTest}
+                      type="button"
                       disabled={runningStressTest}
                       className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 disabled:opacity-50 active:scale-95 transition"
                     >
@@ -815,8 +825,8 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                     <span>Active simulated load: {stressHistory[0].userCount.toLocaleString()} Users</span>
                   </div>
                   <div className="space-y-1.5 text-xs text-slate-300 max-h-[160px] overflow-y-auto leading-relaxed whitespace-pre-wrap select-all">
-                    {stressHistory[0].logs.map((logLine, index) => (
-                      <div key={index}>{logLine}</div>
+                    {stressHistory[0].logs.map((logLine) => (
+                      <div key={logLine}>{logLine}</div>
                     ))}
                   </div>
                 </div>
@@ -840,6 +850,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                     <button
                       key={cat.id}
                       onClick={() => setLogCategory(cat.id)}
+                      type="button"
                       className={`px-3 py-1.5 rounded-xl border transition ${logCategory === cat.id ? "border-blue-500 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400" : "border-slate-200 dark:border-white/5 text-slate-500 hover:text-slate-700"}`}
                     >
                       {cat.label}
@@ -872,7 +883,7 @@ export default function AdminOperationsDashboard({ darkMode }: { darkMode: boole
                       if (log.level === "EVENT") color = "text-purple-400";
 
                       return (
-                        <div key={index} className="hover:bg-white/5 px-2 py-0.5 rounded transition duration-75 relative">
+                        <div key={`${log.timestamp}-${log.message}`} className="hover:bg-white/5 px-2 py-0.5 rounded transition duration-75 relative">
                           <span className="text-slate-500 text-[10px] mr-2.5">
                             {new Date(log.timestamp).toLocaleTimeString()}
                           </span>

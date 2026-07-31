@@ -325,7 +325,8 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
 
                   <div className="space-y-4 max-h-[280px] overflow-y-auto pr-1">
                     {plannerData.courseDifficultyAnalysis?.map((course: any, idx: number) => (
-                      <div key={idx} className="p-3.5 rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700">
+                      <div
+                        key={`${course.courseName}-${course.bottleneckDescription}`} className="p-3.5 rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700">
                         <div className="flex justify-between items-center mb-1">
                           <p className="text-xs font-bold">{course.courseName}</p>
                           <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${course.difficultyLevel === "High" ? "bg-red-500/10 text-red-500" : "bg-blue-500/10 text-blue-500"
@@ -355,7 +356,7 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                   <div className="space-y-2">
                     <p className="text-xs font-bold uppercase tracking-wider text-[#86868B]">Suggested Intervention Outlines</p>
                     {plannerData.attendanceCorrelations?.suggestedAttendanceInterventions?.map((iv: string, idx: number) => (
-                      <div key={idx} className="flex gap-2 items-start text-xs text-neutral-600 dark:text-neutral-300">
+                      <div key={`${iv}-${idx}`} className="flex gap-2 items-start text-xs text-neutral-600 dark:text-neutral-300">
                         <span className="p-1 h-1.5 w-1.5 rounded-full bg-[#AF52DE] shrink-0 mt-1.5" />
                         <span>{iv}</span>
                       </div>
@@ -367,8 +368,8 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                 <div className={`p-6 rounded-3xl border ${darkMode ? "bg-[#1C1C1E] border-white/10" : "bg-white border-[#E5E5EA]"}`}>
                   <h3 className="text-[#86868B] text-xs font-bold uppercase tracking-wider mb-4">Cohort Recovery Risk Matrix</h3>
                   <div className="space-y-4">
-                    {plannerData.atRiskCohortGuidance?.map((cohort: any, idx: number) => (
-                      <div key={idx} className={`p-4 rounded-2xl ${darkMode ? "bg-white/5" : "bg-[#F5F5F7]"}`}>
+                    {plannerData.atRiskCohortGuidance?.map((cohort: any) => (
+                      <div key={cohort.category} className={`p-4 rounded-2xl ${darkMode ? "bg-white/5" : "bg-[#F5F5F7]"}`}>
                         <div className="flex justify-between items-center mb-1">
                           <p className="text-xs font-bold text-[#AF52DE] uppercase tracking-wider">{cohort.category}</p>
                           <p className="text-xs font-bold">{cohort.estimatedStudents} Students</p>
@@ -460,8 +461,8 @@ export const AcademicPlanner: React.FC<AcademicPlannerProps> = ({ user, darkMode
                     Cohort Level Graduation Probabilities
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {plannerData.graduationProbabilityModels?.map((cohort: any, idx: number) => (
-                      <div key={idx} className={`p-4 rounded-2xl border ${darkMode ? "bg-white/5 border-white/10" : "bg-[#F5F5F7] border-[#E5E5EA]"}`}>
+                    {plannerData.graduationProbabilityModels?.map((cohort: any) => (
+                      <div key={`${cohort.cohortName}-${cohort.primaryBottleneck}`} className={`p-4 rounded-2xl border ${darkMode ? "bg-white/5 border-white/10" : "bg-[#F5F5F7] border-[#E5E5EA]"}`}>
                         <div className="flex justify-between items-center mb-1">
                           <p className="font-bold text-xs">{cohort.cohortName}</p>
                           <span className={`text-xs font-bold ${cohort.graduationChancePercentage >= 80 ? "text-[#34C759]" : cohort.graduationChancePercentage >= 50 ? "text-[#FF9500]" : "text-[#FF3B30]"

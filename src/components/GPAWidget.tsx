@@ -44,13 +44,12 @@ export const GPAWidget: React.FC<GPAWidgetProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* 1. CGPA Ring Indicator */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5 }}
-        className={`p-6 rounded-[32px] border flex items-center justify-between gap-4 transition-colors duration-500 ${
-          darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
-        }`}
+        className={`p-6 rounded-[32px] border flex items-center justify-between gap-4 transition-colors duration-500 ${darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
+          }`}
       >
         <div className="space-y-3 flex-1 min-w-0">
           <p className="text-[10px] font-bold text-[#86868B] uppercase tracking-widest flex items-center gap-1.5">
@@ -64,15 +63,14 @@ export const GPAWidget: React.FC<GPAWidgetProps> = ({
             </span>
           </div>
           <div className="pt-2">
-            <span className={`inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-              safeCgpa >= 3.5
-                ? "bg-emerald-500/10 text-emerald-500"
-                : safeCgpa >= 3.0
+            <span className={`inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${safeCgpa >= 3.5
+              ? "bg-emerald-500/10 text-emerald-500"
+              : safeCgpa >= 3.0
                 ? "bg-blue-500/10 text-blue-500"
                 : safeCgpa >= 2.0
-                ? "bg-amber-500/10 text-amber-500"
-                : "bg-red-500/10 text-red-500 animate-pulse"
-            }`}>
+                  ? "bg-amber-500/10 text-amber-500"
+                  : "bg-red-500/10 text-red-500 animate-pulse"
+              }`}>
               {safeCgpa >= 2.0 ? "Satisfied Standing" : "Ineligible / Critical"}
             </span>
           </div>
@@ -95,9 +93,8 @@ export const GPAWidget: React.FC<GPAWidgetProps> = ({
               cx="56"
               cy="56"
               r={radius}
-              className={`${
-                safeCgpa >= 3.5 ? "stroke-emerald-500" : safeCgpa >= 3.0 ? "stroke-[#0071E3]" : "stroke-amber-500"
-              }`}
+              className={`${safeCgpa >= 3.5 ? "stroke-emerald-500" : safeCgpa >= 3.0 ? "stroke-[#0071E3]" : "stroke-amber-500"
+                }`}
               strokeWidth={strokeWidth}
               fill="transparent"
               strokeDasharray={circumference}
@@ -115,13 +112,12 @@ export const GPAWidget: React.FC<GPAWidgetProps> = ({
       </motion.div>
 
       {/* 2. Semester GPA Standing Card */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, delay: 0.1 }}
-        className={`p-6 rounded-[32px] border flex flex-col justify-between transition-colors duration-500 ${
-          darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
-        }`}
+        className={`p-6 rounded-[32px] border flex flex-col justify-between transition-colors duration-500 ${darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
+          }`}
       >
         <div className="space-y-3">
           <p className="text-[10px] font-bold text-[#86868B] uppercase tracking-widest flex items-center gap-1.5">
@@ -143,13 +139,12 @@ export const GPAWidget: React.FC<GPAWidgetProps> = ({
       </motion.div>
 
       {/* 3. Earned Credits Ratio Widget */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, delay: 0.2 }}
-        className={`p-6 rounded-[32px] border flex flex-col justify-between transition-colors duration-500 ${
-          darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
-        }`}
+        className={`p-6 rounded-[32px] border flex flex-col justify-between transition-colors duration-500 ${darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
+          }`}
       >
         <div>
           <p className="text-[10px] font-bold text-[#86868B] uppercase tracking-widest flex items-center gap-1.5">
@@ -163,11 +158,11 @@ export const GPAWidget: React.FC<GPAWidgetProps> = ({
 
         <div className="space-y-2 mt-4">
           <div className="w-full bg-black/[0.05] dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
-            <motion.div 
-              initial={{ width: 0 }}
-              animate={{ width: `${safeTotalCredits > 0 ? (safeEarnedCredits / safeTotalCredits) * 100 : 0}%` }}
+            <motion.div
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: safeTotalCredits > 0 ? (safeEarnedCredits / safeTotalCredits) : 0 }}
               transition={{ duration: 1, ease: "easeOut" }}
-              className="h-full rounded-full bg-[#0071E3]"
+              className="h-full w-full origin-left rounded-full bg-[#0071E3]"
             />
           </div>
           <div className="flex justify-between items-center text-[9px] font-bold text-[#86868B] uppercase tracking-wider">

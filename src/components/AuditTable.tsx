@@ -102,18 +102,18 @@ export const AuditTable: React.FC<AuditTableProps> = ({ logs }) => {
 
   return (
     <div className="overflow-x-auto rounded-xl border border-black/[0.05] dark:border-white/10">
-      <table className="w-full text-left border-collapse text-xs">
+      <table className="w-full text-left border-collapse text-xs" aria-label="System Audit Logs">
         <thead>
           <tr className="bg-gray-50 dark:bg-neutral-900 border-b border-black/[0.05] dark:border-white/10 text-gray-600 dark:text-gray-400 font-sans font-bold">
-            <th className="py-3 px-4">Operator</th>
-            <th className="py-3 px-4">Action Event</th>
-            <th className="py-3 px-4">Details</th>
-            <th className="py-3 px-4">Entity Track</th>
-            <th className="py-3 px-4">Timestamp</th>
-            <th className="py-3 px-4 text-right">Expansion</th>
+            <th scope="col" className="py-3 px-4">Operator</th>
+            <th scope="col" className="py-3 px-4">Action Event</th>
+            <th scope="col" className="py-3 px-4">Details</th>
+            <th scope="col" className="py-3 px-4">Entity Track</th>
+            <th scope="col" className="py-3 px-4">Timestamp</th>
+            <th scope="col" className="py-3 px-4 text-right">Expansion</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-black/[0.04] dark:divide-white/5 bg-white dark:bg-neutral-850 font-sans">
+        <tbody className="divide-y divide-black/[0.04] dark:divide-white/5 bg-white dark:bg-[#12141C] font-sans">
           {logs.map((log) => {
             const theme = getActionTheme(log.action);
             const isExpanded = expandedId === log.id;
@@ -195,7 +195,7 @@ export const AuditTable: React.FC<AuditTableProps> = ({ logs }) => {
 
                   {/* Expansion Arrow */}
                   <td className="py-3.5 px-4 text-right">
-                    <button
+                    <button type="button"
                       onClick={() => toggleExpand(log.id)}
                       className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors cursor-pointer"
                     >

@@ -29,14 +29,49 @@ function getCacheKey(config: any): string {
 
 
 
-// Custom response interceptor with caching, deduplication, and auto-invalidation
+// Targeted cache invalidation helper
+export function invalidateCache(url?: string): void {
+  if (!url) {
+    apiCache.clear();
+    return;
+  }
+
+  // Clean path to extract primary resource entity (e.g. "/students/123/finance" -> "students")
+  const cleanUrl = url.split("?")[0].replace(/^\/api\/v1/, "");
+  const segments = cleanUrl.split("/").filter(Boolean);
+
+  if (segments.length === 0) {
+    apiCache.clear();
+    return;
+  }
+
+  const primaryResource = segments[0].toLowerCase();
+
+  for (const key of apiCache.keys()) {
+    const lowerKey = key.toLowerCase();
+    if (lowerKey.includes(`/${primaryResource}`)) {
+      apiCache.delete(key);
+    }
+  }
+}
+
+export function clearApiCache(): void {
+  apiCache.clear();
+}
+
+// Custom response interceptor with caching, deduplication, and targeted invalidation
 api.interceptors.request.use(async (config) => {
+  const token = safeLocalStorage.getItem<string>(STORAGE_KEYS.AUTH_TOKEN, "") || localStorage.getItem("token");
+  if (token && config.headers) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
   const isGet = config.method?.toLowerCase() === "get";
   const bypassCache = config.headers?.["Cache-Control"] === "no-cache" || config.headers?.["pragma"] === "no-cache";
 
-  // 1. Invalidation on Write Operations (Mutations)
+  // 1. Targeted Invalidation on Write Operations (Mutations)
   if (!isGet) {
-    apiCache.clear(); // Safe full purge on state mutations to maintain strict integrity
+    invalidateCache(config.url);
     return config;
   }
 
@@ -64,19 +99,29 @@ api.interceptors.request.use(async (config) => {
 
   // 3. Deduplicate active, in-flight promises
   let inFlightPromise = inFlightRequests.get(cacheKey);
-  if (!inFlightPromise) {
-    // No active promise, let it proceed naturally but track it
+  if (inFlightPromise) {
+    // If there is an active in-flight request, resolve through it
+    config.adapter = async () => {
+      const res = await inFlightPromise;
+      return {
+        ...res,
+        config,
+      };
+    };
     return config;
   }
 
-  // If there is an active in-flight request, resolve through it
-  config.adapter = async () => {
-    const res = await inFlightPromise;
-    return {
-      ...res,
-      config,
-    };
-  };
+  // Register new in-flight promise for concurrent request deduplication
+  let resolveInFlight!: (value: any) => void;
+  let rejectInFlight!: (reason?: any) => void;
+  const newInFlightPromise = new Promise<any>((resolve, reject) => {
+    resolveInFlight = resolve;
+    rejectInFlight = reject;
+  });
+  (newInFlightPromise as any)._resolve = resolveInFlight;
+  (newInFlightPromise as any)._reject = rejectInFlight;
+
+  inFlightRequests.set(cacheKey, newInFlightPromise);
 
   return config;
 });
@@ -86,6 +131,10 @@ api.interceptors.response.use(
   (response) => {
     const isGet = response.config.method?.toLowerCase() === "get";
     const bypassCache = response.config.headers?.["Cache-Control"] === "no-cache" || response.config.headers?.["pragma"] === "no-cache";
+
+    if (!isGet && response.status >= 200 && response.status < 300) {
+      invalidateCache(response.config.url);
+    }
 
     if (isGet && !bypassCache && response.status >= 200 && response.status < 300) {
       const cacheKey = getCacheKey(response.config);
@@ -100,7 +149,11 @@ api.interceptors.response.use(
         expiry: Date.now() + ttl,
       });
 
-      // Clear the in-flight reference since the query completed
+      // Resolve and clear the in-flight reference since the query completed
+      const inFlightPromise = inFlightRequests.get(cacheKey);
+      if (inFlightPromise && (inFlightPromise as any)._resolve) {
+        (inFlightPromise as any)._resolve(response);
+      }
       inFlightRequests.delete(cacheKey);
     }
 
@@ -109,19 +162,56 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // 4. Token & Authentication Expiry Interception
+    // 4. Token & Authentication Expiry Interception with Automatic Refresh Rotation
     if (error.response && error.response.status === 401) {
+      if (
+        originalRequest &&
+        !originalRequest._retryAuth &&
+        !originalRequest.url?.includes("/auth/refresh") &&
+        !originalRequest.url?.includes("/auth/login")
+      ) {
+        originalRequest._retryAuth = true;
+        try {
+          const storedRefreshToken = safeLocalStorage.getItem<string>("unierp_refresh_token", "") || localStorage.getItem("refreshToken");
+          const refreshRes = await axios.post(
+            "/api/auth/refresh",
+            { refreshToken: storedRefreshToken },
+            { withCredentials: true }
+          );
+
+          if (refreshRes.data?.token) {
+            const newToken = refreshRes.data.token;
+            safeLocalStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, newToken);
+            localStorage.setItem("token", newToken);
+            if (refreshRes.data.refreshToken) {
+              safeLocalStorage.setItem("unierp_refresh_token", refreshRes.data.refreshToken);
+              localStorage.setItem("refreshToken", refreshRes.data.refreshToken);
+            }
+            if (originalRequest.headers) {
+              originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            }
+            return api(originalRequest);
+          }
+        } catch (refreshErr) {
+          console.warn("[API] Token refresh attempt failed:", refreshErr);
+        }
+      }
+
       console.warn("[API] Session expired or unauthorized (401). Purging authoritative storage states.");
       safeLocalStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+      safeLocalStorage.removeItem("unierp_refresh_token");
       safeLocalStorage.removeItem(STORAGE_KEYS.USER_CACHE);
       safeLocalStorage.removeItem(STORAGE_KEYS.USER_ROLE);
 
       // Backward compatibility removal
       localStorage.removeItem("token");
+      localStorage.removeItem("refreshToken");
       localStorage.removeItem("user");
 
       apiCache.clear();
-      if (window.location.pathname !== "/login") {
+      const currentPath = window.location.pathname;
+      const isPublicRoute = currentPath === "/" || currentPath === "/login" || currentPath.startsWith("/verify");
+      if (!isPublicRoute) {
         window.location.href = "/login";
       }
     }
@@ -144,9 +234,13 @@ api.interceptors.response.use(
       }
     }
 
-    // Clean up in-flight requests on failures so future queries can run immediately
+    // Clean up and reject in-flight requests on failures so future queries can run immediately
     if (originalRequest) {
       const cacheKey = getCacheKey(originalRequest);
+      const inFlightPromise = inFlightRequests.get(cacheKey);
+      if (inFlightPromise && (inFlightPromise as any)._reject) {
+        (inFlightPromise as any)._reject(error);
+      }
       inFlightRequests.delete(cacheKey);
     }
 

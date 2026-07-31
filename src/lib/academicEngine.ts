@@ -532,7 +532,6 @@ export async function generateTranscriptPDF(studentId: number, resResponseStream
 
   let vHash = userRow?.verificationHash;
   if (!vHash) {
-    const crypto = await import("crypto");
     vHash = crypto.randomUUID();
     await db.update(users).set({ verificationHash: vHash }).where(eq(users.id, userRow.id)).run();
   }

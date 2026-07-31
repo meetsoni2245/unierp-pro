@@ -52,7 +52,7 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
           <div className="space-y-4">
             {weakSubjects.map((subject, idx) => (
               <motion.div
-                key={idx}
+                key={subject.courseCode}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: idx * 0.1 }}
@@ -117,14 +117,14 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
           </div>
         ) : (
           <div className="space-y-4">
-            {studyStrategies.map((strategy, idx) => (
-              <div key={idx} className="space-y-2">
+            {studyStrategies.map((strategy) => (
+              <div key={strategy.objective} className="space-y-2">
                 <h4 className="text-xs font-bold text-[#86868B] uppercase tracking-wider">
                   Target: {strategy.objective}
                 </h4>
                 <ul className="space-y-1.5 list-none pl-0">
-                  {strategy.actionSteps.map((step, sIdx) => (
-                    <li key={sIdx} className="text-xs flex items-start gap-2 text-neutral-600 dark:text-neutral-300">
+                  {strategy.actionSteps.map((step) => (
+                    <li key={step} className="text-xs flex items-start gap-2 text-neutral-600 dark:text-neutral-300">
                       <CheckCircle2 size={14} className="text-[#34C759] mt-0.5 shrink-0" />
                       <span>{step}</span>
                     </li>

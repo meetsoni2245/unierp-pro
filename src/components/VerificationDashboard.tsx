@@ -40,13 +40,12 @@ import {
 } from "recharts";
 import { motion, AnimatePresence } from "motion/react";
 import { useToast } from "../context/ToastContext.tsx";
+import api from "../lib/api.ts";
 
 interface VerificationDashboardProps {
   darkMode: boolean;
   user: any;
 }
-
-const COLORS = ["#0EA5E9", "#3B82F6", "#F59E0B", "#EF4444", "#10B981"];
 
 export function VerificationDashboard({ darkMode, user }: VerificationDashboardProps) {
   const toast = useToast();
@@ -94,26 +93,17 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
     setLoading(true);
     try {
       // 1. Fetch registry lists
-      const regRes = await fetch("/api/registrar/verifications");
-      const regData = await regRes.json();
-      if (regRes.ok) {
-        setDegrees(regData.degrees || []);
-        setTranscripts(regData.transcripts || []);
-      }
+      const regRes = await api.get("/registrar/verifications");
+      setDegrees(regRes.data?.degrees || []);
+      setTranscripts(regRes.data?.transcripts || []);
 
       // 2. Fetch logs
-      const logRes = await fetch("/api/registrar/verifications/logs");
-      const logData = await logRes.json();
-      if (logRes.ok) {
-        setLogs(logData.logs || []);
-      }
+      const logRes = await api.get("/registrar/verifications/logs");
+      setLogs(logRes.data?.logs || []);
 
       // 3. Fetch statistics
-      const statsRes = await fetch("/api/registrar/verifications/stats");
-      const statsData = await statsRes.json();
-      if (statsRes.ok) {
-        setStats(statsData.stats || null);
-      }
+      const statsRes = await api.get("/registrar/verifications/stats");
+      setStats(statsRes.data?.stats || null);
     } catch (err: any) {
       console.error("Failed to load verification registrar board:", err);
       toast.error("Failed to fetch official registries from core node.");
@@ -134,58 +124,42 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
     }
 
     try {
-      const response = await fetch("/api/registrar/verifications/revoke", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: revocationModal.type,
-          verificationId: revocationModal.verificationId,
-          reason: revocationModal.reason.trim()
-        })
+      await api.post("/registrar/verifications/revoke", {
+        type: revocationModal.type,
+        verificationId: revocationModal.verificationId,
+        reason: revocationModal.reason.trim()
       });
-
-      const resData = await response.json();
-      if (!response.ok) {
-        throw new Error(resData.message || "Failed to commit revocation hashes.");
-      }
 
       toast.success(`Revocation committed. Status updated to revoked in digital registers.`);
       setRevocationModal({ show: false, verificationId: "", type: "degree", reason: "" });
       loadDashboardData();
     } catch (err: any) {
-      toast.error(err.message || "Error revoking credential record.");
+      toast.error(err.response?.data?.message || err.message || "Error revoking credential record.");
     }
   };
 
   // Handle Regenerate ID & QR
   const handleRegenerateAction = async () => {
     try {
-      const response = await fetch("/api/registrar/verifications/regenerate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: regenerateModal.type,
-          verificationId: regenerateModal.verificationId
-        })
+      await api.post("/registrar/verifications/regenerate", {
+        type: regenerateModal.type,
+        verificationId: regenerateModal.verificationId
       });
-
-      const resData = await response.json();
-      if (!response.ok) {
-        throw new Error(resData.message || "Could not re-sequence registries.");
-      }
 
       toast.success(`Successfully re-sequenced security tokens and generated fresh vectors.`);
       setRegenerateModal({ show: false, verificationId: "", type: "degree" });
       loadDashboardData();
     } catch (err: any) {
-      toast.error(err.message || "Error during regeneration action.");
+      toast.error(err.response?.data?.message || err.message || "Error during regeneration action.");
     }
   };
 
   // Compile combined Registry List for easy listing / searching
+  const degreesList = Array.isArray(degrees) ? degrees : [];
+  const transcriptsList = Array.isArray(transcripts) ? transcripts : [];
   const combinedRegistry = [
-    ...degrees.map(d => ({ ...d, itemType: "degree" })),
-    ...transcripts.map(t => ({ ...t, itemType: "transcript" }))
+    ...degreesList.map(d => ({ ...d, itemType: "degree" })),
+    ...transcriptsList.map(t => ({ ...t, itemType: "transcript" }))
   ];
 
   // Filter & Search Logic
@@ -207,7 +181,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
   });
 
   // Recharts Pie Colors
-
+  const COLORS = ["#0EA5E9", "#3B82F6", "#F59E0B", "#EF4444", "#10B981"];
 
   // Activity logs by result compiler for pie charts
   const logAuditSummaryData = stats ? [
@@ -230,7 +204,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
         </div>
 
         <div className="flex items-center gap-3">
-          <button
+          <button type="button"
             onClick={loadDashboardData}
             disabled={loading}
             className="flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-full text-xs font-bold shadow-sm transition-all border border-slate-200/50 dark:border-white/[0.04]"
@@ -315,21 +289,21 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
 
           {/* INNER TAB BUTTONS */}
           <div className="flex border-b border-black/[0.05] dark:border-white/10 shrink-0">
-            <button
+            <button type="button"
               onClick={() => setSubTab("registry")}
               className={`pb-4 px-6 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all border-b-2 ${subTab === "registry" ? "border-slate-800 dark:border-white text-slate-900 dark:text-white font-extrabold" : "border-transparent text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"}`}
             >
               <ShieldCheck className="w-4 h-4" />
               Verifications Registry
             </button>
-            <button
+            <button type="button"
               onClick={() => setSubTab("logs")}
               className={`pb-4 px-6 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all border-b-2 ${subTab === "logs" ? "border-slate-800 dark:border-white text-slate-900 dark:text-white font-extrabold" : "border-transparent text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"}`}
             >
               <History className="w-4 h-4" />
               Access Logs ({logs.length})
             </button>
-            <button
+            <button type="button"
               onClick={() => setSubTab("analytics")}
               className={`pb-4 px-6 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all border-b-2 ${subTab === "analytics" ? "border-slate-800 dark:border-white text-slate-900 dark:text-white font-extrabold" : "border-transparent text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"}`}
             >
@@ -475,7 +449,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
 
                                   {/* Regenerate Action */}
                                   {item.status === "active" && (
-                                    <button
+                                    <button type="button"
                                       onClick={() => setRegenerateModal({ show: true, verificationId: item.verificationId, type: item.itemType })}
                                       className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-950/20 rounded-lg text-slate-400 hover:text-blue-500 transition-colors"
                                       title="Regenerate Security Tokens / QR Code"
@@ -486,7 +460,7 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
 
                                   {/* Revoke Action */}
                                   {item.status === "active" && (
-                                    <button
+                                    <button type="button"
                                       onClick={() => setRevocationModal({ show: true, verificationId: item.verificationId, type: item.itemType, reason: "" })}
                                       className="p-1.5 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg text-slate-400 hover:text-red-500 transition-colors"
                                       title="Revoke Credential Authenticity"
@@ -716,13 +690,13 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
               </div>
 
               <div className="flex gap-3">
-                <button
+                <button type="button"
                   onClick={() => setRevocationModal({ show: false, verificationId: "", type: "degree", reason: "" })}
                   className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-colors"
                 >
                   Cancel Hold
                 </button>
-                <button
+                <button type="button"
                   onClick={handleRevokeAction}
                   className="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-colors"
                 >
@@ -764,13 +738,13 @@ export function VerificationDashboard({ darkMode, user }: VerificationDashboardP
               </p>
 
               <div className="flex gap-3">
-                <button
+                <button type="button"
                   onClick={() => setRegenerateModal({ show: false, verificationId: "", type: "degree" })}
                   className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-colors"
                 >
                   Close
                 </button>
-                <button
+                <button type="button"
                   onClick={handleRegenerateAction}
                   className="flex-1 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-colors"
                 >

@@ -1,12 +1,12 @@
 import React, { ErrorInfo, ReactNode } from "react";
-import { 
-  AlertTriangle, 
-  RefreshCw, 
-  Trash2, 
-  ArrowLeft, 
-  ChevronDown, 
-  ChevronUp, 
-  FileCode2, 
+import {
+  AlertTriangle,
+  RefreshCw,
+  Trash2,
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  FileCode2,
   Bug,
   Globe,
   CornerDownRight,
@@ -78,9 +78,9 @@ export class ErrorBoundary extends React.Component<Props, State> {
               </div>
               <span className="font-semibold text-sm tracking-tight">UniERP Engine</span>
             </div>
-            
-            <a 
-              href="mailto:support@unierp.com" 
+
+            <a
+              href="mailto:support@unierp.com"
               className="text-xs text-[#86868B] hover:underline"
             >
               Contact University System Admin
@@ -89,14 +89,14 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
           {/* Focal recovery center */}
           <div className="max-w-4xl mx-auto w-full py-12 md:py-20 space-y-10">
-            
+
             {/* Soft tinted error statement */}
             <div className="space-y-4">
               <div className="inline-flex items-center space-x-2 p-1 px-3 bg-red-500/10 text-red-500 rounded-full font-bold text-[10px] uppercase tracking-wider">
                 <ShieldAlert size={12} />
                 <span>Runtime Boundary Intervention</span>
               </div>
-              
+
               <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-none">
                 Something went wrong.
               </h1>
@@ -107,13 +107,14 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
             {/* Recovery actions center in modern Apple list styles */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
-              
+
               <button
                 onClick={this.handleReload}
+                type="button"
                 className={cn(
                   "p-5 rounded-3xl border text-left transition-all duration-300 hover:scale-[1.01] hover:shadow-sm cursor-pointer flex gap-4 items-center",
-                  isDarkMode 
-                    ? "bg-[#1C1C1E] border-white/10 hover:bg-white/10" 
+                  isDarkMode
+                    ? "bg-[#1C1C1E] border-white/10 hover:bg-white/10"
                     : "bg-white border-black/[0.05] hover:bg-gray-50 text-black shadow-sm"
                 )}
               >
@@ -129,10 +130,11 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
               <button
                 onClick={this.handleClearAndReset}
+                type="button"
                 className={cn(
                   "p-5 rounded-3xl border text-left transition-all duration-300 hover:scale-[1.01] hover:shadow-sm cursor-pointer flex gap-4 items-center",
-                  isDarkMode 
-                    ? "bg-[#1C1C1E] border-white/10 hover:bg-white/10" 
+                  isDarkMode
+                    ? "bg-[#1C1C1E] border-white/10 hover:bg-white/10"
                     : "bg-white border-black/[0.05] hover:bg-gray-50 text-black shadow-sm"
                 )}
               >
@@ -155,6 +157,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             )}>
               <button
                 onClick={() => this.setState(prev => ({ showDiagnostics: !prev.showDiagnostics }))}
+                type="button"
                 className="w-full p-5 flex items-center justify-between text-xs font-bold leading-normal text-[#86868B] tracking-tight hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors"
               >
                 <div className="flex items-center space-x-2">

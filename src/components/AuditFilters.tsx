@@ -101,6 +101,7 @@ export const AuditFilters: React.FC<AuditFiltersProps> = ({
           </p>
           <button
             onClick={onClearFilters}
+            type="button"
             className="text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 font-bold font-mono transition-colors text-[10px] uppercase cursor-pointer"
           >
             Clear Active Tokens

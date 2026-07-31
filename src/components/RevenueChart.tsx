@@ -45,9 +45,8 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
   return (
     <div
       id="revenue-analytical-chart"
-      className={`p-6 rounded-2xl border ${
-        darkMode ? "border-white/10 bg-neutral-900" : "border-black/[0.05] bg-white"
-      }`}
+      className={`p-6 rounded-2xl border ${darkMode ? "border-white/10 bg-neutral-900" : "border-black/[0.05] bg-white"
+        }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-black/[0.04] dark:border-white/5">
         <div>
@@ -58,21 +57,22 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
         <div className="flex bg-gray-100 dark:bg-white/5 p-1 rounded-xl">
           <button
             onClick={() => setActiveTab("collections")}
-            className={`px-3 py-1.5 text-xs font-mono font-bold rounded-lg transition-all ${
-              activeTab === "collections"
-                ? "bg-white text-black shadow-sm dark:bg-neutral-800 dark:text-white"
-                : "text-gray-500 hover:text-black dark:hover:text-white"
-            }`}
+            type="button"
+            className={`px-3 py-1.5 text-xs font-mono font-bold rounded-lg transition-all ${activeTab === "collections"
+              ? "bg-white text-black shadow-sm dark:bg-neutral-800 dark:text-white"
+              : "text-gray-500 hover:text-black dark:hover:text-white"
+              }`}
           >
             Monthly Collections
           </button>
+
           <button
             onClick={() => setActiveTab("departments")}
-            className={`px-3 py-1.5 text-xs font-mono font-bold rounded-lg transition-all ${
-              activeTab === "departments"
-                ? "bg-white text-black shadow-sm dark:bg-neutral-800 dark:text-white"
-                : "text-gray-500 hover:text-black dark:hover:text-white"
-            }`}
+            type="button"
+            className={`px-3 py-1.5 text-xs font-mono font-bold rounded-lg transition-all ${activeTab === "departments"
+              ? "bg-white text-black shadow-sm dark:bg-neutral-800 dark:text-white"
+              : "text-gray-500 hover:text-black dark:hover:text-white"
+              }`}
           >
             Departmental Shares
           </button>
@@ -115,7 +115,7 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
                 />
                 <Bar dataKey="value" fill="#4F46E5" radius={[6, 6, 0, 0]}>
                   {monthlyData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Bar>
               </BarChart>
@@ -140,7 +140,7 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
                     dataKey="value"
                   >
                     {departmentData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
                   <Tooltip

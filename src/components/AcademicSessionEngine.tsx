@@ -109,7 +109,7 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
     engineReducer,
     initialEngineState
   );
-  const { loading } = engineState;
+
 
   // States
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
@@ -446,9 +446,9 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
             <AnimatePresence>
               {promotionResult && (
                 <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   className="mt-6 border-t border-neutral-100 dark:border-white/5 pt-6 space-y-4"
                 >
                   <div className="bg-emerald-500/10 border border-emerald-500/20 text-[#30B651] p-4 rounded-xl text-xs font-bold leading-normal flex gap-3">
@@ -535,9 +535,9 @@ export default function AcademicSessionEngine({ darkMode = false }: AcademicSess
             <AnimatePresence>
               {showCreateForm && (
                 <motion.form
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   onSubmit={handleCreateSession}
                   className="bg-[#F5F5F7] dark:bg-white/5 p-4 rounded-2xl space-y-3 text-xs overflow-hidden"
                 >

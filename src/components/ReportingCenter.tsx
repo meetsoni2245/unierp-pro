@@ -344,6 +344,7 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                 <button
                   key={report.id}
                   onClick={() => setSelectedReportId(report.id)}
+                  type="button"
                   className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-start gap-3.5 group relative overflow-hidden ${selectedReportId === report.id
                     ? darkMode
                       ? "bg-white/10 border-[#007AFF] text-white shadow-lg"
@@ -404,6 +405,7 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                     <button
                       key={x.id}
                       onClick={() => setTimeframe(x.id)}
+                      type="button"
                       className={`py-2 px-3 text-xs font-bold rounded-xl border text-center transition-all ${timeframe === x.id
                         ? darkMode ? "bg-white text-black border-white" : "bg-black text-white border-black"
                         : darkMode ? "bg-transparent border-white/10 text-[#86868B]" : "bg-transparent border-neutral-200 text-neutral-600"
@@ -414,35 +416,38 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                   ))}
                 </div>
               </div>
-
-              {timeframe === "custom" && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  className="grid grid-cols-2 gap-2 pt-2 border-t border-dashed border-neutral-200 dark:border-neutral-800"
-                >
-                  <div>
-                    <label className="text-[10px] text-[#86868B] block mb-1 font-semibold">Start Date</label>
-                    <input
-                      type="date"
-                      value={customStartDate}
-                      onChange={(e) => setCustomStartDate(e.target.value)}
-                      className={`w-full px-3 py-1.5 text-xs rounded-xl border ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
-                        }`}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] text-[#86868B] block mb-1 font-semibold">End Date</label>
-                    <input
-                      type="date"
-                      value={customEndDate}
-                      onChange={(e) => setCustomEndDate(e.target.value)}
-                      className={`w-full px-3 py-1.5 text-xs rounded-xl border ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
-                        }`}
-                    />
-                  </div>
-                </motion.div>
-              )}
+              <AnimatePresence>
+                {timeframe === "custom" && (
+                  <motion.div
+                    layout
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="grid grid-cols-2 gap-2 pt-2 border-t border-dashed border-neutral-200 dark:border-neutral-800"
+                  >
+                    <div>
+                      <label className="text-[10px] text-[#86868B] block mb-1 font-semibold">Start Date</label>
+                      <input
+                        type="date"
+                        value={customStartDate}
+                        onChange={(e) => setCustomStartDate(e.target.value)}
+                        className={`w-full px-3 py-1.5 text-xs rounded-xl border ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
+                          }`}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-[#86868B] block mb-1 font-semibold">End Date</label>
+                      <input
+                        type="date"
+                        value={customEndDate}
+                        onChange={(e) => setCustomEndDate(e.target.value)}
+                        className={`w-full px-3 py-1.5 text-xs rounded-xl border ${darkMode ? "bg-white/5 border-white/10 text-white" : "bg-white border-neutral-300 text-black"
+                          }`}
+                      />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 
@@ -466,6 +471,7 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                     <button
                       key={x.id}
                       onClick={() => setExportFormat(x.id as any)}
+                      type="button"
                       className={`py-2 px-3 text-xs font-bold rounded-xl border text-center transition-all ${exportFormat === x.id
                         ? darkMode ? "bg-[#AF52DE] text-white border-transparent" : "bg-neutral-800 text-white border-transparent"
                         : darkMode ? "bg-transparent border-white/10 text-[#86868B]" : "bg-transparent border-neutral-200 text-neutral-600"
@@ -583,8 +589,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                             </tr>
                           </thead>
                           <tbody>
-                            {reportData.topPerformingCourses?.map((course: any, idx: number) => (
-                              <tr key={idx} className="border-b border-neutral-100 dark:border-white/5">
+                            {reportData.topPerformingCourses?.map((course: any) => (
+                              <tr key={course.code} className="border-b border-neutral-100 dark:border-white/5">
                                 <td className="py-2.5 font-mono text-xs">{course.code}</td>
                                 <td className="py-2.5 font-semibold">{course.name}</td>
                                 <td className="py-2.5 text-right text-neutral-500 font-mono">{course.enrolledCount}</td>
@@ -637,8 +643,11 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                               </tr>
                             </thead>
                             <tbody>
-                              {reportData.studentsBelowThreshold?.map((student: any, idx: number) => (
-                                <tr key={idx} className="border-b border-neutral-100 dark:border-white/5">
+                              {reportData.studentsBelowThreshold?.map((student: any) => (
+                                <tr
+                                  key={student.rollNumber ?? student.name}
+                                  className="border-b border-neutral-100 dark:border-white/5"
+                                >
                                   <td className="py-2.5 font-bold">{student.name}</td>
                                   <td className="py-2.5 font-mono text-[#86868B]">{student.rollNumber || "ST-192"}</td>
                                   <td className="py-2.5 text-right font-black text-[#FF3B30] font-mono">{student.rate}%</td>
@@ -657,9 +666,12 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                   <div className="space-y-6">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-[#86868B]">Department-Level Student Demographics</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {reportData.map((dept: any, idx: number) => (
-                        <div key={idx} className={`p-4 rounded-2xl border ${darkMode ? "bg-white/5 border-white/5" : "bg-[#F5F5F7] border-[#E5E5EA]"
-                          }`}>
+                      {reportData.map((dept: any) => (
+                        <div
+                          key={dept.departmentName}
+                          className={`p-4 rounded-2xl border ${darkMode ? "bg-white/5 border-white/5" : "bg-[#F5F5F7] border-[#E5E5EA]"
+                            }`}
+                        >
                           <div className="flex justify-between items-start mb-2">
                             <h4 className="font-extrabold text-sm text-[#AF52DE]">{dept.departmentName}</h4>
                             <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#AF52DE]/10 text-[#AF52DE] font-bold">
@@ -762,8 +774,11 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
 
                     <div className="space-y-3">
                       <h4 className="text-xs font-bold uppercase tracking-wider text-[#86868B]">Cohort clearance metrics</h4>
-                      {reportData.models?.map((item: any, idx: number) => (
-                        <div key={idx} className="flex justify-between items-center text-xs p-2 border-b border-neutral-100 dark:border-white/5 font-mono">
+                      {reportData.models?.map((item: any) => (
+                        <div
+                          key={`${item.cohortName}-${item.graduationChancePercentage}`}
+                          className="flex justify-between items-center text-xs p-2 border-b border-neutral-100 dark:border-white/5 font-mono"
+                        >
                           <span className="font-semibold text-neutral-600 dark:text-neutral-300">{item.cohortName}</span>
                           <span className="text-[#5AC8FA] font-bold">{item.graduationChancePercentage}% Chance</span>
                         </div>
@@ -807,8 +822,8 @@ export const ReportingCenter: React.FC<ReportingCenterProps> = ({ user, darkMode
                             </tr>
                           </thead>
                           <tbody>
-                            {reportData.recentEntries?.map((log: any, idx: number) => (
-                              <tr key={idx} className="border-b border-neutral-100 dark:border-white/5 text-[11px]">
+                            {reportData.recentEntries?.map((log: any) => (
+                              <tr key={`${log.timestamp}-${log.operatorName}-${log.actionName}`} className="border-b border-neutral-100 dark:border-white/5 text-[11px]">
                                 <td className="py-2 font-bold">{log.operatorName || "System Admin"}</td>
                                 <td className="py-2 text-neutral-600 dark:text-neutral-300 font-mono truncate max-w-[150px]">{log.actionName}</td>
                                 <td className="py-2">

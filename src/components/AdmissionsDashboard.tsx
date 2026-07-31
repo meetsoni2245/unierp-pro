@@ -49,14 +49,16 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
   const fetchApplications = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await api.get("/api/admin/applications");
-      setApplicationsList(res.data);
+      const res = await api.get("/admin/applications");
+      const list = Array.isArray(res.data) ? res.data : (res.data?.applications || res.data?.data || []);
+      setApplicationsList(list);
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Failed to load applications list");
+      setApplicationsList([]);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     fetchApplications();
@@ -66,7 +68,7 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
     if (!selectedApp) return;
     setIsSubmitting(true);
     try {
-      const res = await api.post(`/api/admin/applications/${selectedApp.id}/review`, {
+      const res = await api.post(`/admin/applications/${selectedApp.id}/review`, {
         action,
         reviewNotes
       });
@@ -113,15 +115,16 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
   };
 
   // Stats Counters
-  const totalApps = applicationsList.length;
-  const pendingReview = applicationsList.filter(a => a.status === "reviewing" && a.paymentStatus === "paid").length;
-  const admittedCount = applicationsList.filter(a => a.status === "enrolled").length;
-  const totalRevenue = applicationsList
+  const safeApplicationsList = Array.isArray(applicationsList) ? applicationsList : [];
+  const totalApps = safeApplicationsList.length;
+  const pendingReview = safeApplicationsList.filter(a => a.status === "reviewing" && a.paymentStatus === "paid").length;
+  const admittedCount = safeApplicationsList.filter(a => a.status === "enrolled").length;
+  const totalRevenue = safeApplicationsList
     .filter(a => a.paymentStatus === "paid")
     .reduce((sum, a) => sum + (a.amountPaid || a.admissionFee), 0);
 
   // Filters
-  const filteredApps = applicationsList.filter(app => {
+  const filteredApps = safeApplicationsList.filter(app => {
     const matchesSearch =
       app.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       app.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -218,7 +221,7 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
               { id: "enrolled", label: "Admitted Students" },
               { id: "rejected", label: "Rejected" },
             ].map(tab => (
-              <button
+              <button type="button"
                 key={tab.id}
                 onClick={() => setStatusFilter(tab.id)}
                 className={`text-xs px-3 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap font-semibold ${statusFilter === tab.id
@@ -319,7 +322,7 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
                       </div>
                     </td>
                     <td className="py-4 px-6 text-right">
-                      <button
+                      <button type="button"
                         onClick={() => {
                           setSelectedApp(app);
                           setReviewNotes(app.reviewNotes || "");
@@ -360,7 +363,7 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
                     <p className="text-[10px] text-[#86868B]">Application ID #{selectedApp.id}</p>
                   </div>
                 </div>
-                <button
+                <button type="button"
                   onClick={() => setSelectedApp(null)}
                   className="p-1 px-2.5 rounded-full bg-[#F5F5F7] dark:bg-white/5 hover:bg-neutral-200 dark:hover:bg-white/10 text-neutral-500 font-bold text-xs"
                 >
@@ -459,11 +462,7 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
                         <span className="text-neutral-400 font-medium">Student Roll Number</span>
                         <div className="flex items-center gap-1.5 font-bold font-mono text-[#0071E3]">
                           <span>{credentialsGenerated.rollNumber}</span>
-                          <button
-                            type="button"
-                            onClick={() => copyToClipboard(credentialsGenerated.rollNumber, "School roll ID")}
-                            className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer"
-                          >
+                          <button type="button" onClick={() => copyToClipboard(credentialsGenerated.rollNumber, "School roll ID")} className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer">
                             <Copy size={12} />
                           </button>
                         </div>
@@ -472,11 +471,7 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
                         <span className="text-neutral-400 font-medium">Core Enrollment Email</span>
                         <div className="flex items-center gap-1.5 font-bold font-mono">
                           <span>{credentialsGenerated.email}</span>
-                          <button
-                            type="button"
-                            onClick={() => copyToClipboard(credentialsGenerated.email, "Student email")}
-                            className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer"
-                          >
+                          <button type="button" onClick={() => copyToClipboard(credentialsGenerated.email, "Student email")} className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer">
                             <Copy size={12} />
                           </button>
                         </div>
@@ -485,11 +480,7 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
                         <span className="text-neutral-400 font-medium">Temporary Activation Password</span>
                         <div className="flex items-center gap-1.5 font-bold font-mono text-pink-600">
                           <span>{credentialsGenerated.pass}</span>
-                          <button
-                            type="button"
-                            onClick={() => copyToClipboard(credentialsGenerated.pass, "Temporaries Password")}
-                            className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer"
-                          >
+                          <button type="button" onClick={() => copyToClipboard(credentialsGenerated.pass, "Temporaries Password")} className="text-neutral-400 hover:text-black py-0.5 px-1 rounded hover:bg-neutral-100 cursor-pointer">
                             <Copy size={12} />
                           </button>
                         </div>
@@ -533,14 +524,14 @@ export default function AdmissionsDashboard({ user, darkMode }: { user: any; dar
                     </div>
 
                     <div className="flex gap-3 justify-end">
-                      <button
+                      <button type="button"
                         onClick={() => handleReview("reject")}
                         disabled={isSubmitting}
                         className="bg-transparent hover:bg-rose-500/10 text-rose-500 py-3 px-5 rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer border border-rose-500/20"
                       >
                         {isSubmitting ? "Processing..." : "Reject Candidate"}
                       </button>
-                      <button
+                      <button type="button"
                         onClick={() => handleReview("approve")}
                         disabled={isSubmitting}
                         className="bg-[#0071E3] hover:bg-[#0077ED] text-white py-3 px-6 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"

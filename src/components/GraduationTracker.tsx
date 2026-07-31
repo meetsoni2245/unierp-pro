@@ -20,11 +20,10 @@ export const GraduationTracker: React.FC<GraduationTrackerProps> = ({
   const percent = Math.min(100, Math.max(0, parseFloat(((creditsCompleted / creditsRequired) * 100).toFixed(1))));
 
   return (
-    <div className={`p-6 rounded-3xl border transition-all ${
-      darkMode 
-        ? "bg-[#1C1C1E] border-white/10 text-white" 
-        : "bg-white border-[#E5E5EA] text-black"
-    }`}>
+    <div className={`p-6 rounded-3xl border transition-all ${darkMode
+      ? "bg-[#1C1C1E] border-white/10 text-white"
+      : "bg-white border-[#E5E5EA] text-black"
+      }`}>
       <div className="flex items-center justify-between mb-6">
         <div>
           <h3 className="text-sm font-semibold text-[#86868B] uppercase tracking-wider">Predictive Tracker</h3>
@@ -33,13 +32,12 @@ export const GraduationTracker: React.FC<GraduationTrackerProps> = ({
             Graduation Progress Matrix
           </h2>
         </div>
-        <span className={`px-3 py-1 rounded-full text-xs font-bold leading-none ${
-          percent >= 75 
-            ? "bg-[#34C759]/20 text-[#34C759]" 
-            : percent >= 40 
-              ? "bg-[#FF9500]/20 text-[#FF9500]" 
-              : "bg-[#FF3B30]/20 text-[#FF3B30]"
-        }`}>
+        <span className={`px-3 py-1 rounded-full text-xs font-bold leading-none ${percent >= 75
+          ? "bg-[#34C759]/20 text-[#34C759]"
+          : percent >= 40
+            ? "bg-[#FF9500]/20 text-[#FF9500]"
+            : "bg-[#FF3B30]/20 text-[#FF3B30]"
+          }`}>
           {percent}% Achieved
         </span>
       </div>
@@ -93,11 +91,11 @@ export const GraduationTracker: React.FC<GraduationTrackerProps> = ({
           <span className="text-[#86868B]">Senior Clearance</span>
         </div>
         <div className="w-full h-4 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden relative">
-          <motion.div 
-            initial={{ width: 0 }}
-            animate={{ width: `${percent}%` }}
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: `${percent}%` }}
             transition={{ duration: 1.2, ease: "easeOut" }}
-            className="h-full bg-gradient-to-r from-[#007AFF] via-[#AF52DE] to-[#34C759] rounded-full"
+            className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#007AFF] via-[#AF52DE] to-[#34C759]"
           />
         </div>
         <p className="text-xs text-[#86868B] text-center italic mt-1">

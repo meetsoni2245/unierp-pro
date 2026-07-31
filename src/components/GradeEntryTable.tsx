@@ -371,9 +371,9 @@ export const GradeEntryTable: React.FC<GradeEntryTableProps> = ({
       <AnimatePresence>
         {csvPreview && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             className={`p-5 rounded-[24px] border bg-[#0071E3]/5 border-[#0071E3]/20 flex flex-col sm:flex-row justify-between items-center gap-4 ${darkMode ? "text-white" : "text-black"
               }`}
           >

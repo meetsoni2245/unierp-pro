@@ -271,8 +271,8 @@ export default function Verify() {
                 className="absolute inset-0 z-40 bg-white/70 dark:bg-black/80 backdrop-blur-md flex flex-col items-center justify-center pointer-events-none"
               >
                 <motion.div
-                  initial={{ top: "0%" }}
-                  animate={{ top: "100%" }}
+                  initial={{ y: "0%" }}
+                  animate={{ y: "100%" }}
                   transition={{ duration: 1.8, repeat: Infinity, ease: "linear" }}
                   className="absolute left-0 right-0 h-[3px] bg-sky-500 shadow-[0_0_20px_#0EA5E9] z-50"
                 />

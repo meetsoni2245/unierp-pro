@@ -321,6 +321,7 @@ export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: 
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setFilterType("all")}
+            type="button"
             className={cn(
               "px-3 py-1.5 rounded-full text-xs font-bold transition-all border",
               filterType === "all"
@@ -332,6 +333,7 @@ export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: 
           </button>
           <button
             onClick={() => setFilterType("lecture")}
+            type="button"
             className={cn(
               "px-3 py-1.5 rounded-full text-xs font-bold transition-all border flex items-center space-x-1.5",
               filterType === "lecture"
@@ -344,6 +346,7 @@ export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: 
           </button>
           <button
             onClick={() => setFilterType("assignment")}
+            type="button"
             className={cn(
               "px-3 py-1.5 rounded-full text-xs font-bold transition-all border flex items-center space-x-1.5",
               filterType === "assignment"
@@ -356,6 +359,7 @@ export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: 
           </button>
           <button
             onClick={() => setFilterType("lab")}
+            type="button"
             className={cn(
               "px-3 py-1.5 rounded-full text-xs font-bold transition-all border flex items-center space-x-1.5",
               filterType === "lab"
@@ -386,6 +390,7 @@ export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: 
             <div className="flex items-center space-x-1">
               <button
                 onClick={handlePrevMonth}
+                type="button"
                 className={cn(
                   "p-2 rounded-xl border transition-all cursor-pointer",
                   darkMode ? "bg-white/5 border-white/5 hover:bg-white/10 text-white" : "bg-white border-black/[0.05] hover:bg-gray-50 text-gray-700"
@@ -395,6 +400,7 @@ export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: 
               </button>
               <button
                 onClick={handleNextMonth}
+                type="button"
                 className={cn(
                   "p-2 rounded-xl border transition-all cursor-pointer",
                   darkMode ? "bg-white/5 border-white/5 hover:bg-white/10 text-white" : "bg-white border-black/[0.05] hover:bg-gray-50 text-gray-700"
@@ -450,6 +456,7 @@ export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: 
                     setSelectedDate(date);
                     setSelectedEvent(null);
                   }}
+                  type="button"
                   className={cn(
                     "aspect-square rounded-2xl flex flex-col items-center justify-between p-2 relative group border transition-all duration-300 cursor-pointer",
                     isSelected
@@ -501,6 +508,7 @@ export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: 
 
                   <button
                     onClick={() => setIsAddingEvent(true)}
+                    type="button"
                     className="p-1.5 px-3 bg-blue-500 hover:bg-blue-600 text-white text-[11px] font-bold rounded-xl flex items-center space-x-1 cursor-pointer transition-colors"
                   >
                     <Plus size={12} />
@@ -581,6 +589,7 @@ export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: 
                     </span>
                     <button
                       onClick={() => setSelectedEvent(null)}
+                      type="button"
                       className={cn("text-[10px] font-bold py-1 px-2.5 rounded-lg border cursor-pointer transition-colors", darkMode ? "hover:bg-white/5 text-[#86868B] border-white/5" : "hover:bg-black/5 text-gray-500 border-black/[0.04]")}
                     >
                       Back
@@ -620,6 +629,7 @@ export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: 
                       toast.success(`Alarm successfully scheduled for: "${selectedEvent.title}"!`);
                       setSelectedEvent(null);
                     }}
+                    type="button"
                     className="flex-1 p-2 rounded-xl text-xs font-bold bg-blue-500 hover:bg-blue-600 text-white transition-colors flex items-center justify-center space-x-1 cursor-pointer"
                   >
                     <Bell size={12} />
@@ -631,6 +641,7 @@ export function StudentCalendar({ darkMode, coursesData = EMPTY_COURSES_DATA }: 
                         toast.success("Successfully marked homework progress as verified.");
                         setSelectedEvent(null);
                       }}
+                      type="button"
                       className={cn(
                         "p-2 px-3 rounded-xl text-xs font-bold transition-colors border cursor-pointer",
                         darkMode ? "bg-white/5 hover:bg-white/10 text-white border-white/5" : "bg-white hover:bg-gray-100 text-[#1D1D1F] border-black/[0.08]"

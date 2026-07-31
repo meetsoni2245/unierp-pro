@@ -87,7 +87,7 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
 
   const loadDepts = async () => {
     try {
-      const res = await api.get("/api/public/departments");
+      const res = await api.get("/public/departments");
       setDepts(res.data);
       if (res.data.length > 0) {
         setSelectedDept(res.data[0].id.toString());
@@ -124,6 +124,15 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
           withCredentials: true,
         }
       );
+
+      if (res.data?.token) {
+        safeLocalStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, res.data.token);
+        localStorage.setItem("token", res.data.token);
+      }
+      if (res.data?.refreshToken) {
+        safeLocalStorage.setItem("unierp_refresh_token", res.data.refreshToken);
+        localStorage.setItem("refreshToken", res.data.refreshToken);
+      }
 
       if (res.data.user.mustChangePassword) {
         setNewPassword("");
@@ -197,7 +206,7 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
     setLoading(true);
     setError("");
     try {
-      const res = await api.post("/api/public/applications", {
+      const res = await api.post("/public/applications", {
         fullName: applicantName,
         email: applicantEmail,
         phone: applicantPhone,
@@ -221,7 +230,10 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
     setLoading(true);
     setError("");
     try {
-      const res = await api.post(`/api/public/applications/${appId}/pay`);
+      const email = activeApplication?.id === appId ? activeApplication.email : (trackingApplication?.id === appId ? trackingApplication.email : (applicantEmail || trackEmail));
+      const phone = activeApplication?.id === appId ? activeApplication.phone : (trackingApplication?.id === appId ? trackingApplication.phone : (applicantPhone || trackPhone));
+
+      const res = await api.post(`/public/applications/${appId}/pay`, { email, phone });
       toast.success("Admissions registration fee transaction cleared!");
 
       if (activeApplication && activeApplication.id === appId) {
@@ -255,7 +267,7 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
     setError("");
     setTrackingApplication(null);
     try {
-      const res = await api.get("/api/public/applications/status", {
+      const res = await api.get("/public/applications/status", {
         params: { email: trackEmail, phone: trackPhone }
       });
       setTrackingApplication(res.data[0]);
@@ -400,6 +412,34 @@ export default function Login({ onLogin }: { onLogin: (user: any) => void }) {
                     <span className="w-1.5 h-1.5 rounded-full bg-[#FF9500]" />
                     <span>Faculty & Admin Services</span>
                   </div>
+                </div>
+              </div>
+
+              {/* Quick Demo Credentials */}
+              <div className="mb-4">
+                <p className="text-[10px] font-bold text-[#86868B] uppercase tracking-wider mb-1.5 ml-1">Quick Demo Accounts</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => { setEmail("admin@unierp.com"); setPassword("admin123"); setError(""); }}
+                    className="px-2.5 py-1 text-[11px] font-semibold bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#0071E3]/20 dark:text-blue-400 rounded-lg hover:bg-[#0071E3]/20 transition-colors cursor-pointer"
+                  >
+                    Admin
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setEmail("faculty@unierp.com"); setPassword("faculty123"); setError(""); }}
+                    className="px-2.5 py-1 text-[11px] font-semibold bg-[#34C759]/10 text-[#34C759] dark:bg-[#34C759]/20 dark:text-green-400 rounded-lg hover:bg-[#34C759]/20 transition-colors cursor-pointer"
+                  >
+                    Faculty
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setEmail("student@unierp.com"); setPassword("student123"); setError(""); }}
+                    className="px-2.5 py-1 text-[11px] font-semibold bg-[#FF9500]/10 text-[#FF9500] dark:bg-[#FF9500]/20 dark:text-amber-400 rounded-lg hover:bg-[#FF9500]/20 transition-colors cursor-pointer"
+                  >
+                    Student
+                  </button>
                 </div>
               </div>
 

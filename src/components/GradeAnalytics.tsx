@@ -80,9 +80,8 @@ export const GradeAnalytics: React.FC<GradeAnalyticsProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* 1. Bar Chart: Grade Distribution */}
-      <div className={`p-6 rounded-[32px] border flex flex-col justify-between transition-colors duration-500 lg:col-span-2 ${
-        darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
-      }`}>
+      <div className={`p-6 rounded-[32px] border flex flex-col justify-between transition-colors duration-500 lg:col-span-2 ${darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
+        }`}>
         <div className="mb-4">
           <h3 className="font-bold text-lg tracking-tight flex items-center gap-2">
             <BarChart3 className="text-[#0071E3]" size={18} />
@@ -96,32 +95,32 @@ export const GradeAnalytics: React.FC<GradeAnalyticsProps> = ({
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" opacity={darkMode ? 0.04 : 0.08} vertical={false} />
-                <XAxis 
-                  dataKey="name" 
-                  tickLine={false} 
-                  axisLine={false} 
-                  style={{ fontSize: 10, fill: '#86868B', fontWeight: 'bold' }} 
+                <XAxis
+                  dataKey="name"
+                  tickLine={false}
+                  axisLine={false}
+                  style={{ fontSize: 10, fill: '#86868B', fontWeight: 'bold' }}
                 />
-                <YAxis 
-                  tickLine={false} 
-                  axisLine={false} 
-                  allowDecimals={false} 
-                  style={{ fontSize: 10, fill: '#86868B', fontWeight: 'bold' }} 
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  allowDecimals={false}
+                  style={{ fontSize: 10, fill: '#86868B', fontWeight: 'bold' }}
                 />
-                <Tooltip 
+                <Tooltip
                   cursor={{ fill: "rgba(0,0,0,0.02)" }}
-                  contentStyle={{ 
-                    borderRadius: 16, 
-                    backgroundColor: darkMode ? '#2C2C2E' : '#FFF', 
+                  contentStyle={{
+                    borderRadius: 16,
+                    backgroundColor: darkMode ? '#2C2C2E' : '#FFF',
                     borderColor: darkMode ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
-                    fontSize: 11, 
+                    fontSize: 11,
                     fontWeight: "bold",
                     boxShadow: "0 4px 12px rgba(0,0,0,0.08)"
-                  }} 
+                  }}
                 />
                 <Bar dataKey="value" radius={[8, 8, 0, 0]}>
-                  {chartData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  {chartData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
                   ))}
                 </Bar>
               </BarChart>
@@ -138,9 +137,8 @@ export const GradeAnalytics: React.FC<GradeAnalyticsProps> = ({
       {/* 2. Side Panel Cards: Statistics Overview */}
       <div className="flex flex-col gap-6">
         {/* Pass Rate Indicator */}
-        <div className={`p-5 rounded-[24px] border flex items-center justify-between transition-colors duration-500 ${
-          darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
-        }`}>
+        <div className={`p-5 rounded-[24px] border flex items-center justify-between transition-colors duration-500 ${darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
+          }`}>
           <div>
             <span className="text-[9px] font-black text-[#86868B] uppercase tracking-widest flex items-center gap-1.5">
               <Percent size={12} className="text-[#0071E3]" />
@@ -159,15 +157,14 @@ export const GradeAnalytics: React.FC<GradeAnalyticsProps> = ({
         </div>
 
         {/* Top Performers Lists */}
-        <div className={`p-5 rounded-[24px] border flex-1 flex flex-col justify-between transition-colors duration-500 ${
-          darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
-        }`}>
+        <div className={`p-5 rounded-[24px] border flex-1 flex flex-col justify-between transition-colors duration-500 ${darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
+          }`}>
           <div>
             <span className="text-[10px] font-black text-[#86868B] uppercase tracking-widest flex items-center gap-1.5 border-b pb-2 mb-3 border-black/[0.04] dark:border-white/5">
               <Award size={14} className="text-emerald-500" />
               Top Sessional Performers
             </span>
-            
+
             {topPerformersList.length > 0 ? (
               <div className="space-y-2.5 max-h-[120px] overflow-y-auto pr-1">
                 {topPerformersList.slice(0, 3).map(top => (
@@ -186,9 +183,8 @@ export const GradeAnalytics: React.FC<GradeAnalyticsProps> = ({
         </div>
 
         {/* At-Risk Alert Widgets */}
-        <div className={`p-5 rounded-[24px] border transition-colors duration-500 ${
-          darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
-        }`}>
+        <div className={`p-5 rounded-[24px] border transition-colors duration-500 ${darkMode ? "bg-[#1D1D1F] border-white/10 text-white" : "bg-white border-black/[0.05] shadow-sm text-black"
+          }`}>
           <span className="text-[10px] font-black text-[#86868B] uppercase tracking-widest flex items-center gap-1.5 border-b pb-2 mb-3 border-black/[0.04] dark:border-white/5">
             <AlertCircle size={14} className="text-red-500" />
             Academic Warning Standing (At Risk)

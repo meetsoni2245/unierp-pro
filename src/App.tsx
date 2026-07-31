@@ -126,7 +126,12 @@ export default function App() {
       document.documentElement.classList.remove("dark");
     }
 
-    {
+    const residentToken = safeLocalStorage.getItem<string>(STORAGE_KEYS.AUTH_TOKEN, "") || localStorage.getItem("token");
+    if (!residentToken) {
+      console.log("[Auth] No resident token stored. Defaulting to guest state.");
+      setUser(null);
+      setLoading(false);
+    } else {
       console.log("[Auth] Validating resident token on app startup...");
       api.get("/auth/profile")
         .then((res) => {
@@ -142,19 +147,29 @@ export default function App() {
           safeLocalStorage.removeItem(STORAGE_KEYS.USER_CACHE);
           safeLocalStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
           safeLocalStorage.removeItem(STORAGE_KEYS.USER_ROLE);
+          localStorage.removeItem("token");
           setLoading(false);
         });
     }
   }, []);
 
-  const handleLogin = (userData: any) => {
+  const handleLogin = (userData: any, tokenData?: string) => {
     if (!userData) return;
     setUser(userData);
     safeLocalStorage.setItem(STORAGE_KEYS.USER_CACHE, userData);
     safeLocalStorage.setItem(STORAGE_KEYS.USER_ROLE, userData.role || "");
+    if (tokenData) {
+      safeLocalStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, tokenData);
+      localStorage.setItem("token", tokenData);
+    }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await api.post("/auth/logout");
+    } catch (err) {
+      console.warn("Logout request failed:", err);
+    }
     setUser(null);
     safeLocalStorage.removeItem(STORAGE_KEYS.USER_CACHE);
     safeLocalStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);

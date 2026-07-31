@@ -339,6 +339,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             <>
               <button
                 onClick={() => setActiveTab3("graduation")}
+                type="button"
                 className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${activeTab === "graduation"
                   ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
                   : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
@@ -348,6 +349,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
               </button>
               <button
                 onClick={() => setActiveTab3("transcripts")}
+                type="button"
                 className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${activeTab === "transcripts"
                   ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
                   : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
@@ -360,6 +362,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             <>
               <button
                 onClick={() => setActiveTab3("analytics")}
+                type="button"
                 className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${activeTab === "analytics"
                   ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
                   : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
@@ -369,6 +372,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
               </button>
               <button
                 onClick={() => setActiveTab3("graduation")}
+                type="button"
                 className={`px-5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${activeTab === "graduation"
                   ? "bg-white dark:bg-neutral-800 text-black dark:text-white shadow-sm"
                   : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"
@@ -590,6 +594,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                 <button
                   disabled={downloading}
                   onClick={() => handleDownloadPDF()}
+                  type="button"
                   className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#007AFF] text-white text-xs font-bold shadow-md hover:bg-[#007AFF]/90 transition-all cursor-pointer disabled:opacity-50"
                 >
                   <Download size={16} />
@@ -648,6 +653,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                       </div>
                       <button
                         onClick={() => handleDownloadPDF()}
+                        type="button"
                         className="p-1.5 rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors"
                       >
                         <Download size={14} />
@@ -685,8 +691,8 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
 
                       <div className="space-y-2">
                         {semester.courses && semester.courses.length > 0 ? (
-                          semester.courses.map((course: any, idx: number) => (
-                            <div key={idx} className="flex justify-between items-center text-xs">
+                          semester.courses.map((course: any) => (
+                            <div key={`${course.courseName}-${course.courseCode}`} className="flex justify-between items-center text-xs">
                               <div className="flex flex-col">
                                 <span className="font-semibold">{course.courseName}</span>
                                 <span className="text-[10px] text-[#86868B]">{course.courseCode}</span>
@@ -1006,6 +1012,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                       <button
                         disabled={actionLoading}
                         onClick={() => handleEvaluate(selectedStudent.id)}
+                        type="button"
                         className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#F5F5F7] hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/15 text-xs font-bold leading-none cursor-pointer transition-colors"
                       >
                         <RefreshCw size={14} className={actionLoading ? "animate-spin" : ""} />
@@ -1015,6 +1022,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                       <button
                         disabled={actionLoading}
                         onClick={() => handleIssueTranscript(selectedStudent.id, "official")}
+                        type="button"
                         className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#007AFF] text-white text-xs font-bold leading-none cursor-pointer hover:bg-[#007AFF]/90 transition-colors"
                       >
                         <FileCheck size={14} />
@@ -1026,6 +1034,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                           <button
                             disabled={actionLoading || selectedStudentGrad?.status === "graduated"}
                             onClick={() => handleConferDegree(selectedStudent.id)}
+                            type="button"
                             className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-500 text-white text-xs font-bold leading-none cursor-pointer hover:bg-emerald-600 transition-colors disabled:opacity-40"
                           >
                             <UserCheck size={14} />
@@ -1035,6 +1044,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                           <button
                             disabled={actionLoading || selectedStudentGrad?.status !== "graduated"}
                             onClick={() => setShowRevokeModal(true)}
+                            type="button"
                             className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-red-500 text-white text-xs font-bold leading-none cursor-pointer hover:bg-red-600 transition-colors disabled:opacity-40"
                           >
                             <FileMinus size={14} />
@@ -1072,6 +1082,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                             <div className="flex gap-2">
                               <button
                                 onClick={() => handleDownloadPDF(selectedStudent.id)}
+                                type="button"
                                 className="p-1 rounded bg-[#007AFF]/10 text-[#007AFF] hover:bg-[#007AFF]/20 transition-colors"
                                 title="Download PDF"
                               >
@@ -1080,6 +1091,7 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
                               {t.status !== "archived" && user.role === "admin" && (
                                 <button
                                   onClick={() => handleArchiveTranscript(t.id)}
+                                  type="button"
                                   className="p-1 rounded bg-red-500/15 text-red-500 hover:bg-red-500/20 transition-colors"
                                   title="Archive / Seal"
                                 >
@@ -1135,12 +1147,14 @@ export const CompletionModule: React.FC<CompletionModuleProps> = ({
             <div className="flex gap-3 justify-end pt-2">
               <button
                 onClick={() => setShowRevokeModal(false)}
+                type="button"
                 className="px-4 py-2 rounded-xl bg-neutral-200 dark:bg-neutral-800 text-xs font-bold leading-none cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleRevokeDegree}
+                type="button"
                 className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold leading-none cursor-pointer"
               >
                 Revoke Permanently

@@ -48,7 +48,6 @@ interface AttendanceAnalyticsV1Props {
 export default function AttendanceAnalyticsV1({ user, darkMode = false, showNotify }: AttendanceAnalyticsV1Props) {
   // Global View States
   const [activeSubTab, setActiveSubTab] = useState<"student" | "faculty" | "hod" | "admin">("student");
-  const [prevRole, setPrevRole] = useState(user.role);
   const [loading, setLoading] = useState(true);
   const [analyticsData, setAnalyticsData] = useState<any>(null);
 
@@ -65,9 +64,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
   const [sessionsList, setSessionsList] = useState<any[]>([]);
 
   // Auto route the initial tab based on role permissions
-  if (user.role !== prevRole) {
-    setPrevRole(user.role);
-
+  useEffect(() => {
     if (user.role === "student") {
       setActiveSubTab("student");
     } else if (user.role === "faculty") {
@@ -75,7 +72,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
     } else {
       setActiveSubTab("admin");
     }
-  }
+  }, [user.role]);
 
   // Fetch available academic sessions to toggle history
   useEffect(() => {
@@ -124,13 +121,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
         setLoading(false);
       });
   }, [selectedSessionId, selectedCourseId, selectedDepartmentId, showNotify]);
-  /**
-   * Intentional cascading initialization:
-   * Department selection determines available courses,
-   * and course selection determines analytics scope.
-   * Auto-selection is required for Attendance Analytics UX.
-   */
-  // Re-run whenever filters change
+
   useEffect(() => {
     if (
       selectedSessionId ||
@@ -139,7 +130,12 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
     ) {
       fetchAnalytics();
     }
-  }, [fetchAnalytics]);
+  }, [
+    selectedSessionId,
+    selectedCourseId,
+    selectedDepartmentId,
+    fetchAnalytics
+  ]);
 
   // Handle Event Bus Trigger Simulation (Refreshes metrics)
   const handleSimulateRefresh = () => {
@@ -180,6 +176,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
           {/* Simulation Event trigger representing event bus */}
           <button
             onClick={handleSimulateRefresh}
+            type="button"
             className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0071E3] hover:bg-blue-600 text-white transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
           >
             <TrendingUp size={13} /> Synchronize Live
@@ -212,18 +209,21 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
         <div className={`p-1.5 rounded-full border flex flex-wrap gap-1 w-fit max-w-full overflow-x-auto ${darkMode ? "bg-[#1D1D1F] border-white/10" : "bg-neutral-100 border-black/[0.05]"}`}>
           <button
             onClick={() => setActiveSubTab("student")}
+            type="button"
             className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${activeSubTab === "student" ? "bg-black text-white dark:bg-white dark:text-black shadow-sm" : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"}`}
           >
             My Analytics
           </button>
           <button
             onClick={() => setActiveSubTab("faculty")}
+            type="button"
             className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${activeSubTab === "faculty" ? "bg-black text-white dark:bg-white dark:text-black shadow-sm" : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"}`}
           >
             Faculty Dashboard
           </button>
           <button
             onClick={() => setActiveSubTab("hod")}
+            type="button"
             className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${activeSubTab === "hod" ? "bg-black text-white dark:bg-white dark:text-black shadow-sm" : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"}`}
           >
             HOD Department diagnostics
@@ -231,6 +231,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
           {user.role === "admin" && (
             <button
               onClick={() => setActiveSubTab("admin")}
+              type="button"
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${activeSubTab === "admin" ? "bg-black text-white dark:bg-white dark:text-black shadow-sm" : "text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white"}`}
             >
               Institutional Overview
@@ -561,8 +562,8 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                             paddingAngle={5}
                             dataKey="value"
                           >
-                            {analyticsData.faculty.distribution?.map((entry: any, index: number) => (
-                              <Cell key={`cell-${index}`} fill={entry.color} />
+                            {analyticsData.faculty.distribution?.map((entry: any) => (
+                              <Cell key={`${entry.name}-${entry.value}`} fill={entry.color} />
                             ))}
                           </Pie>
                           <Tooltip contentStyle={{ borderRadius: 12, backgroundColor: darkMode ? '#1D1D1F' : '#FFF', borderColor: 'rgba(0,0,0,0.1)', fontSize: 10 }} />
@@ -595,8 +596,8 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                         <YAxis tickLine={false} style={{ fontSize: 9, fill: '#86868B', fontWeight: 'bold' }} domain={[0, 100]} />
                         <Tooltip contentStyle={{ borderRadius: 12, backgroundColor: darkMode ? '#1D1D1F' : '#FFF', borderColor: 'rgba(0,0,0,0.1)', fontSize: 10 }} />
                         <Bar dataKey="percentage" fill="#0071E3" radius={[6, 6, 0, 0]} name="Marked %">
-                          {analyticsData.faculty.weeklyTrends?.map((entry: any, idx: number) => (
-                            <Cell key={`cell-fac-${idx}`} fill={entry.percentage >= 75 ? "#0071E3" : "#EF4444"} />
+                          {analyticsData.faculty.weeklyTrends?.map((entry: any) => (
+                            <Cell key={entry.label} fill={entry.percentage >= 75 ? "#0071E3" : "#EF4444"} />
                           ))}
                         </Bar>
                       </BarChart>
@@ -687,8 +688,8 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                             <YAxis tickLine={false} style={{ fontSize: 10, fill: '#86868B', fontWeight: 'bold' }} domain={[0, 100]} />
                             <Tooltip contentStyle={{ borderRadius: 12, backgroundColor: darkMode ? '#1D1D1F' : '#FFF', borderColor: 'rgba(0,0,0,0.1)', fontSize: 10 }} />
                             <Bar dataKey="percentage" fill="#ff7300" radius={[6, 6, 0, 0]} name="Averages rate %">
-                              {analyticsData.hod.batchComparisons.map((b: any, idx: number) => (
-                                <Cell key={`cell-hod-${idx}`} fill={b.percentage >= 75 ? "#0071E3" : "#EF4444"} />
+                              {analyticsData.hod.batchComparisons.map((b: any) => (
+                                <Cell key={`${b.batchName}-${b.percentage}`} fill={b.percentage >= 75 ? "#0071E3" : "#EF4444"} />
                               ))}
                             </Bar>
                           </BarChart>
@@ -757,6 +758,7 @@ export default function AttendanceAnalyticsV1({ user, darkMode = false, showNoti
                                 onClick={() => {
                                   showNotify(`Departmental academic risk letter dispatched to ${df.fullName}!`, "success");
                                 }}
+                                type="button"
                                 className="text-[10px] uppercase font-black bg-[#FF3B30]/10 text-red-500 hover:bg-[#FF3B30] hover:text-white px-3 py-1.5 rounded-xl transition-all"
                               >
                                 Dispatch Alert

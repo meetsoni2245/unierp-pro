@@ -134,6 +134,7 @@ export const AuditDashboard: React.FC = () => {
         </div>
         <button
           onClick={fetchLogs}
+          type="button"
           disabled={loading}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold bg-gray-50 dark:bg-neutral-850 hover:bg-gray-100 dark:hover:bg-neutral-850 rounded-xl border border-black/[0.06] dark:border-white/10 text-gray-700 dark:text-gray-300 disabled:opacity-50 transition-all cursor-pointer shadow-sm"
         >

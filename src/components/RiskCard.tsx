@@ -86,8 +86,8 @@ export const RiskCard: React.FC<RiskCardProps> = ({
           </p>
         ) : (
           <ul className="space-y-1.5">
-            {factors.map((f, i) => (
-              <li key={i} className="flex items-center space-x-2 text-xs text-red-600 dark:text-red-400">
+            {factors.map((f) => (
+              <li key={f} className="flex items-center space-x-2 text-xs text-red-600 dark:text-red-400">
                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
                 <span className="font-mono">{f}</span>
               </li>

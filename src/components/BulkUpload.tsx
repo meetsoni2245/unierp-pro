@@ -71,11 +71,11 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onSuccess, role }) => {
       const interval = setInterval(() => {
         const elapsed = Date.now() - startTime;
         const rawProgress = Math.min((elapsed / duration) * 100, 99);
-        
+
         // Add some "jitter" to make it feel real
         const jitter = Math.sin(elapsed / 100) * 2;
         setProgress(Math.max(0, Math.min(99, rawProgress + jitter)));
-        
+
         if (elapsed >= duration) clearInterval(interval);
       }, 50);
 
@@ -85,7 +85,7 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onSuccess, role }) => {
 
       clearInterval(interval);
       setProgress(100);
-      
+
       // Delay success state for a beat to let 100% sink in
       setTimeout(() => {
         setUploadStatus("success");
@@ -99,7 +99,7 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onSuccess, role }) => {
 
   return (
     <div className="w-full max-w-2xl mx-auto p-6">
-      <div 
+      <div
         className={`relative group transition-all duration-700 rounded-[40px] p-px overflow-hidden
           ${isDragging ? "scale-[1.02] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.2)]" : "shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)]"}
         `}
@@ -109,13 +109,13 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onSuccess, role }) => {
       >
         {/* Apple-style Gradient Border */}
         <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 animate-gradient-xy`} />
-        
+
         {/* Glassmorphic Background */}
         <div className="absolute inset-[1px] bg-white/60 backdrop-blur-3xl rounded-[39px] z-0" />
-        
+
         <div className="relative z-10 bg-white/30 backdrop-blur-md rounded-[39px] p-12 flex flex-col items-center justify-center min-h-[400px] border border-white/40">
-          <input 
-            type="file" 
+          <input
+            type="file"
             ref={fileInputRef}
             onChange={handleFileSelect}
             accept=".csv"
@@ -138,16 +138,17 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onSuccess, role }) => {
                     <Upload className="w-10 h-10 text-slate-800" strokeWidth={1.5} />
                   </div>
                 </div>
-                
+
                 <h3 className="text-3xl font-bold text-slate-900 tracking-tight mb-3">
                   Deploy {role.charAt(0).toUpperCase() + role.slice(1)} Data.
                 </h3>
                 <p className="text-slate-500 mb-10 max-w-sm mx-auto text-lg leading-relaxed">
                   Drop your CSV here to instantly generate credentials and academic records.
                 </p>
-                
-                <button 
+
+                <button
                   onClick={() => fileInputRef.current?.click()}
+                  type="button"
                   className="px-8 py-3 bg-slate-900 text-white rounded-full font-semibold hover:bg-slate-800 transition-all shadow-lg hover:shadow-slate-200 active:scale-95 mb-8"
                 >
                   Choose File
@@ -184,8 +185,9 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onSuccess, role }) => {
                       <p className="text-sm font-medium text-slate-500">{(file.size / 1024).toFixed(1)} KB • Ready to deploy</p>
                     </div>
                     {uploadStatus === "idle" && (
-                      <button 
+                      <button
                         onClick={clearFile}
+                        type="button"
                         className="p-3 bg-white/50 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-2xl transition-all border border-white/80"
                       >
                         <X className="w-5 h-5" />
@@ -206,22 +208,23 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onSuccess, role }) => {
                       </div>
                       <span className="text-3xl font-black text-slate-900 tabular-nums">{Math.round(progress)}%</span>
                     </div>
-                    
+
                     <div className="relative h-4 w-full bg-slate-200/50 rounded-full overflow-hidden border border-white/20 backdrop-blur-sm">
-                      <motion.div 
-                        className="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 shadow-[0_0_20px_rgba(59,130,246,0.5)]"
-                        initial={{ width: 0 }}
-                        animate={{ width: `${progress}%` }}
+                      <motion.div
+                        className="absolute inset-y-0 left-0 w-full origin-left bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 shadow-[0_0_20px_rgba(59,130,246,0.5)]"
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: progress / 100 }}
                         transition={{ type: "spring", bounce: 0, duration: 0.1 }}
                       />
                       {/* Pulse effect */}
-                      <motion.div 
+                      <motion.div
                         className="absolute inset-y-0 h-full w-24 bg-white/40 skew-x-[20deg]"
-                        animate={{ left: ["-20%", "120%"] }}
+                        initial={{ x: "-20%" }}
+                        animate={{ x: ["-20%", "120%"] }}
                         transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
                       />
                     </div>
-                    
+
                     <div className="flex justify-between text-[11px] font-bold text-slate-400 uppercase tracking-widest px-1">
                       <span>Encrypting Packets</span>
                       <span>Nodes Verified</span>
@@ -250,7 +253,7 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onSuccess, role }) => {
                 className="text-center"
               >
                 <div className="relative mb-10 inline-block">
-                  <motion.div 
+                  <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1.5, opacity: 0 }}
                     transition={{ duration: 1, repeat: Infinity }}
@@ -260,14 +263,15 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onSuccess, role }) => {
                     <CheckCircle2 className="w-14 h-14 text-white" strokeWidth={2.5} />
                   </div>
                 </div>
-                
+
                 <h3 className="text-4xl font-bold text-slate-900 tracking-tight mb-4">Done.</h3>
                 <p className="text-slate-500 mb-10 text-xl font-medium max-w-sm mx-auto">
                   University records synchronized across all database nodes.
                 </p>
-                
+
                 <button
                   onClick={clearFile}
+                  type="button"
                   className="px-10 py-4 bg-white border border-slate-200 rounded-2xl font-bold text-slate-900 hover:bg-slate-50 transition-all shadow-sm active:scale-95"
                 >
                   Import More

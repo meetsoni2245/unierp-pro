@@ -34,9 +34,7 @@ interface GradesConsoleProps {
 }
 
 export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, onNotify }) => {
-  const [activeSubTab, setActiveSubTab] = useState<string>(
-    user.role === "student" ? "transcripts" : "worksheet"
-  ); // transcripts, worksheet, analytics, audits
+  const [activeSubTab, setActiveSubTab] = useState<string>("transcripts"); // transcripts, worksheet, analytics, audits
   const [loading, setLoading] = useState(false);
 
   // Student Specific states
@@ -53,8 +51,6 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
   const [analyticRoster, setAnalyticRoster] = useState<any[]>([]);
   const [analyticCourseInfo, setAnalyticCourseInfo] = useState<any>(null);
 
-
-
   const fetchStudentTranscripts = useCallback(async () => {
     setLoading(true);
     try {
@@ -69,7 +65,7 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
         console.warn("Could not fetch /me/student, trying userId as studentId.", meError);
       }
 
-      const res = await api.get(`/api/grades/student/${sId}`);
+      const res = await api.get(`/grades/student/${sId}`);
       setStudentGrades(res.data);
     } catch (err: any) {
       onNotify("Unable to retrieve grades transcripts.", "error");
@@ -101,6 +97,7 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
       fetchStudentTranscripts();
     } else {
       fetchCoursesAndAudits();
+      setActiveSubTab("worksheet");
     }
   }, [user.role, fetchStudentTranscripts, fetchCoursesAndAudits]);
 
@@ -120,13 +117,20 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
       return;
     }
     try {
-      const res = await api.get(`/api/grades/course/${courseId}`);
+      const res = await api.get(`/grades/course/${courseId}`);
       setAnalyticRoster(res.data.students || []);
       setAnalyticCourseInfo(res.data);
     } catch (err) {
       onNotify("Failed to fetch analytics roster.", "error");
     }
   };
+
+  useEffect(() => {
+    if (activeSubTab === "analytics" && courses.length > 0 && !analyticCourseId) {
+      setAnalyticCourseId(courses[0].id.toString());
+      handleFetchAnalyticRoster(courses[0].id.toString());
+    }
+  }, [activeSubTab, courses]);
 
   // Filters transcripts
   const filteredGrades = studentGrades?.grades?.filter((g: any) => {
@@ -164,7 +168,7 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
       <div className="flex border-b border-black/[0.05] dark:border-white/10 select-none overflow-x-auto gap-4 pt-1">
         {user.role === "student" ? (
           <>
-            <button
+            <button type="button"
               onClick={() => setActiveSubTab("transcripts")}
               className={`pb-4 px-2 text-xs font-black uppercase tracking-wider border-b-2 transition-all ${activeSubTab === "transcripts"
                 ? "border-[#0071E3] text-[#0071E3]"
@@ -176,7 +180,7 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
           </>
         ) : (
           <>
-            <button
+            <button type="button"
               onClick={() => setActiveSubTab("worksheet")}
               className={`pb-4 px-2 text-xs font-black uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5 ${activeSubTab === "worksheet"
                 ? "border-[#0071E3] text-[#0071E3]"
@@ -186,16 +190,8 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
               <FileText size={14} />
               Grading Worksheets
             </button>
-            <button
-              onClick={() => {
-                setActiveSubTab("analytics");
-
-                if (courses.length > 0 && !analyticCourseId) {
-                  const firstCourseId = courses[0].id.toString();
-                  setAnalyticCourseId(firstCourseId);
-                  handleFetchAnalyticRoster(firstCourseId);
-                }
-              }}
+            <button type="button"
+              onClick={() => setActiveSubTab("analytics")}
               className={`pb-4 px-2 text-xs font-black uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5 ${activeSubTab === "analytics"
                 ? "border-[#0071E3] text-[#0071E3]"
                 : "border-transparent text-[#86868B] hover:text-black dark:hover:text-white"
@@ -280,7 +276,7 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
 
                     {/* Semester filtering */}
                     <div className="flex gap-2.5 overflow-x-auto select-none">
-                      <button
+                      <button type="button"
                         onClick={() => setSemesterFilter("all")}
                         className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-wider transition-all ${semesterFilter === "all"
                           ? "bg-[#0071E3] text-white"
@@ -290,7 +286,7 @@ export const GradesConsole: React.FC<GradesConsoleProps> = ({ user, darkMode, on
                         All Sems
                       </button>
                       {studentGrades.semesters?.map((sm: any) => (
-                        <button
+                        <button type="button"
                           key={sm.semester}
                           onClick={() => setSemesterFilter(sm.semester)}
                           className={`px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all whitespace-nowrap ${semesterFilter === sm.semester

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useEffectEvent } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useToast } from "../context/ToastContext.tsx";
 import {
   Bell,
@@ -57,7 +57,6 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
   const [severityFilter, setSeverityFilter] = useState<"ALL" | "CRITICAL" | "WARNING" | "INFORMATIONAL">("ALL");
   const [notifications, setNotifications] = useState<DatabaseNotification[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const handleClose = useEffectEvent(() => { onClose(); });
 
   // Broadcast fields
   const [bcTitle, setBcTitle] = useState("");
@@ -70,7 +69,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
   // Settings preferences (stored in localStorage)
   const [silencedCategories, setSilencedCategories] = useState<Record<string, boolean>>(() => {
     try {
-      const saved = localStorage.getItem("uni_notification_settings_silenced:v1");
+      const saved = localStorage.getItem("uni_notification_settings_silenced");
       return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
@@ -79,17 +78,20 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
 
   // Save settings preferences
   useEffect(() => {
-    localStorage.setItem(
-      "uni_notification_settings_silenced:v1",
-      JSON.stringify(silencedCategories)
-    );
+    localStorage.setItem("uni_notification_settings_silenced", JSON.stringify(silencedCategories));
   }, [silencedCategories]);
+
+  // Track onClose callback with a ref to prevent effect re-subscription
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   // Click outside detection to close dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        handleClose();
+        onCloseRef.current();
       }
     };
     if (isOpen) {
@@ -98,7 +100,6 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-
   }, [isOpen]);
 
   // Load notifications from SQLite DB via API
@@ -120,7 +121,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
   // Re-fetch on opening or active tab switches
   useEffect(() => {
     fetchNotifications();
-  }, [fetchNotifications]);
+  }, [isOpen, fetchNotifications]);
 
   // Read action for single item
   const handleMarkAsRead = async (id: number) => {
@@ -310,8 +311,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                 </div>
                 <p className="text-[10px] text-[#86868B] mt-0.5">Real-time persistence terminal</p>
               </div>
-              <button
-                type="button"
+              <button type="button"
                 onClick={onClose}
                 className={cn("p-1.5 rounded-full transition-colors", darkMode ? "hover:bg-white/5 text-gray-400 hover:text-white" : "hover:bg-black/5 text-[#86868B] hover:text-black")}
               >
@@ -321,8 +321,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
 
             {/* Navigation Tabs */}
             <div className="flex bg-black/[0.02] dark:bg-white/[0.02] p-1 rounded-xl gap-1 border border-black/[0.03] dark:border-white/[0.03]">
-              <button
-                type="button"
+              <button type="button"
                 onClick={() => setActiveTab("alerts")}
                 className={cn(
                   "flex-1 text-center py-1.5 text-xs font-semibold rounded-lg transition-all",
@@ -334,8 +333,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                 Feeds
               </button>
               {(userRole === "admin" || userRole === "faculty") && (
-                <button
-                  type="button"
+                <button type="button"
                   onClick={() => setActiveTab("broadcast")}
                   className={cn(
                     "flex-1 text-center py-1.5 text-xs font-semibold rounded-lg transition-all",
@@ -347,8 +345,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                   Broadcast
                 </button>
               )}
-              <button
-                type="button"
+              <button type="button"
                 onClick={() => setActiveTab("settings")}
                 className={cn(
                   "flex-1 text-center py-1.5 text-xs font-semibold rounded-lg transition-all",
@@ -383,9 +380,8 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                     { id: "WARNING", label: "🟡 Warnings", count: severityStats.WARNING, activeBg: "bg-amber-500 text-white font-semibold shadow-sm border-amber-500", defaultBg: "bg-amber-500/10 text-amber-500 hover:bg-amber-500/15" },
                     { id: "INFORMATIONAL", label: "🟢 Routine", count: severityStats.INFORMATIONAL, activeBg: "bg-emerald-600 text-white font-semibold shadow-sm border-emerald-500", defaultBg: "bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/15" }
                   ].map((tier) => (
-                    <button
+                    <button type="button"
                       key={tier.id}
-                      type="button"
                       onClick={() => setSeverityFilter(tier.id as any)}
                       className={cn(
                         "p-1 rounded-lg flex flex-col items-center justify-center transition-all cursor-pointer border border-transparent",
@@ -404,9 +400,8 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
               {/* Category Slider filters */}
               <div className="p-3 px-5 flex flex-wrap gap-1.5 border-b border-black/[0.04] dark:border-white/5 bg-black/[0.01] dark:bg-white/[0.01]">
                 {["ALL", "ACADEMIC", "ATTENDANCE", "GRADE", "FINANCE", "SECURITY", "SYSTEM"].map((opt) => (
-                  <button
+                  <button type="button"
                     key={opt}
-                    type="button"
                     onClick={() => setFilterType(opt)}
                     className={cn(
                       "text-[9px] font-bold p-1 px-2.5 rounded-full transition-all tracking-tight",
@@ -424,8 +419,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
 
               {/* Bulk operations row */}
               <div className="p-2.5 px-5 flex items-center justify-between border-b text-[10px] text-[#86868B] font-bold tracking-tight bg-black/[0.01] dark:bg-white/[0.01]">
-                <button
-                  type="button"
+                <button type="button"
                   onClick={fetchNotifications}
                   className="hover:text-blue-500 flex items-center gap-1 cursor-pointer"
                 >
@@ -433,8 +427,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                   <span>Synchronize</span>
                 </button>
                 {unreadCount > 0 && (
-                  <button
-                    type="button"
+                  <button type="button"
                     onClick={handleMarkAllRead}
                     className="text-blue-500 hover:text-blue-600 flex items-center gap-1 cursor-pointer"
                   >
@@ -563,8 +556,7 @@ export function NotificationCenter({ darkMode, isOpen, onClose, userRole }: Noti
                         </div>
 
                         {/* Flush and delete icon */}
-                        <button
-                          type="button"
+                        <button type="button"
                           onClick={(e) => handleDelete(notif.id, e)}
                           className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg shrink-0 text-[#86868B] hover:text-red-500 hover:bg-red-500/10 self-center"
                           title="Erase notification log"
@@ -876,8 +868,7 @@ export function DeadlinesWidget({ darkMode }: { darkMode: boolean }) {
 
             {/* Quick interactive actions */}
             <div className="mt-4 pt-3 border-t border-black/[0.04] dark:border-white/5 flex justify-end gap-2 text-[10px] font-bold uppercase tracking-wider">
-              <button
-                type="button"
+              <button type="button"
                 onClick={() => handleSnooze(dl.id, dl.title)}
                 className={cn(
                   "px-2.5 py-1.5 rounded-lg border cursor-pointer",
@@ -889,8 +880,7 @@ export function DeadlinesWidget({ darkMode }: { darkMode: boolean }) {
                 Snooze 12h
               </button>
 
-              <button
-                type="button"
+              <button type="button"
                 onClick={() => handleSimulateReminder(dl.id, dl.title)}
                 className="px-2.5 py-1.5 bg-[#0071E3] hover:bg-[#0071E3]/90 text-white rounded-lg cursor-pointer"
               >

@@ -1,9 +1,9 @@
 import { drizzle as drizzleSqlite } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import Database from "better-sqlite3";
+import * as schema from "./schema.ts";
 import * as schemaPostgres from "./schema.ts";
-import * as schemaSqlite from "./schema-sqlite.ts";
-import { execSync } from "child_process";
+import * as schemaSqlite from "./schema.ts";
 import fs from "fs";
 import path from "path";
 
@@ -99,7 +99,7 @@ if (USE_POSTGRES) {
 
     let success = false;
 
-    // First try running the migrations using drizzle-orm migrator
+    // Apply migrations using drizzle-orm migrator
     if (fs.existsSync(migrationsFolder)) {
       try {
         console.log("[Database] Applying migrations from folder...");
@@ -113,23 +113,8 @@ if (USE_POSTGRES) {
       console.warn(`[Database] Migration folder not found at ${migrationsFolder}.`);
     }
 
-    // If migrations didn't succeed or didn't create all tables, do a fallback schema push
     if (!success) {
-      try {
-        console.log("[Database] Executing fallback schema push with drizzle-kit...");
-        const schemaPath = path.resolve(process.cwd(), "src/db/schema-sqlite.ts");
-        const command = `npx drizzle-kit push --dialect=sqlite --schema="${schemaPath}" --url="${pathStr}"`;
-        console.log(`[Database] Executing: ${command}`);
-        const output = execSync(command, { encoding: "utf-8" });
-        console.log(`[Database] Fallback schema push completed successfully:\n`, output);
-        success = checkRequiredTablesExist(dbConn);
-      } catch (pushErr: any) {
-        console.error("[DatabaseError] Fallback schema push failed:", pushErr.message);
-      }
-    }
-
-    if (!success) {
-      throw new Error("Failed to initialize database schema: some required tables are still missing.");
+      throw new Error("Failed to initialize database schema: required migrations could not be applied or tables are missing.");
     }
   }
 
@@ -148,7 +133,7 @@ if (USE_POSTGRES) {
     // Auto-upgrade schema to make sure new audit_logs columns exist
     try {
       const columns = sqliteConnection.prepare("PRAGMA table_info(audit_logs)").all() as any[];
-      const columnNames = new Set(columns.map(c => c.name));
+      const columnNames = columns.map(c => c.name);
       const missingColumns = [
         { name: "user_role", type: "TEXT" },
         { name: "entity_type", type: "TEXT" },
@@ -158,7 +143,7 @@ if (USE_POSTGRES) {
         { name: "ip_address", type: "TEXT" }
       ];
       for (const col of missingColumns) {
-        if (!columnNames.has(col.name)) {
+        if (!columnNames.includes(col.name)) {
           console.log(`[Database] Adding missing column ${col.name} to audit_logs table.`);
           sqliteConnection.exec(`ALTER TABLE audit_logs ADD COLUMN ${col.name} ${col.type}`);
         }
@@ -187,8 +172,8 @@ if (USE_POSTGRES) {
     for (const table of tablesForCampusId) {
       try {
         const cols = sqliteConnection.prepare(`PRAGMA table_info(${table})`).all() as any[];
-        const colNames = new Set(cols.map(c => c.name));
-        if (!colNames.has("campus_id")) {
+        const colNames = cols.map(c => c.name);
+        if (!colNames.includes("campus_id")) {
           console.log(`[Database] Adding missing column campus_id to table: ${table}`);
           // Default to MAIN campus (ID=1)
           sqliteConnection.exec(`ALTER TABLE ${table} ADD COLUMN campus_id INTEGER DEFAULT 1`);
@@ -211,6 +196,14 @@ if (USE_POSTGRES) {
     }
   } catch (error: any) {
     console.error(`[Database] Connection failed, schema check failed, or database is corrupt (${dbPath}):`, error.message);
+
+    const isDev = process.env.NODE_ENV !== "production";
+    if (!isDev) {
+      console.error(`[CRITICAL OPS ALERT] Database error or corruption detected on '${dbPath}' in production environment!`);
+      console.error(`[CRITICAL OPS ALERT] Automatic database replacement/recreation is disabled outside development to prevent catastrophic data loss.`);
+      console.error(`[CRITICAL OPS ALERT] ACTION REQUIRED: Inspect disk integrity and restore database from backup.`);
+      throw new Error(`[Database Startup Error] Database connection or integrity check failed for '${dbPath}' in production: ${error.message}. Auto-recreation disabled outside dev environment. Please restore from backup.`);
+    }
 
     let recovered = false;
     try {

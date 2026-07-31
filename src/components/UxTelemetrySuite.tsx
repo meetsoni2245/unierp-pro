@@ -181,7 +181,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
 
   // Usability Session Records Database Saved in LocalStorage
   const [sessionLogs, setSessionLogs] = useState<UsabilitySessionRecord[]>(() => {
-    const saved = localStorage.getItem("uni-erp-ux-observation-sessions");
+    const saved = localStorage.getItem("uni-erp-ux-observation-sessions:v1");
     if (saved) return JSON.parse(saved);
 
     // Seed standard base human-observation reports to prove full functional diagnostic index on fresh boot
@@ -256,7 +256,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
   // Sync to local storage
   const saveSessionLogs = (logs: UsabilitySessionRecord[]) => {
     setSessionLogs(logs);
-    localStorage.setItem("uni-erp-ux-observation-sessions", JSON.stringify(logs));
+    localStorage.setItem("uni-erp-ux-observation-sessions:v1", JSON.stringify(logs));
   };
 
   // Live countdown intervals
@@ -274,7 +274,7 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
   // Sync previous telemetry counts on initial load
   useEffect(() => {
     previousCountsRef.current = { ...telemetryCounts };
-  }, []);
+  }, [telemetryCounts]);
 
 
   // Start Usability Observation session
@@ -316,14 +316,6 @@ export const UxTelemetrySuite: React.FC<UxTelemetrySuiteProps> = ({
     setElapsedTime(0);
   }, [activeSession, elapsedTime]);
 
-  /**
-   * Intentional reactive effect.
-   * Monitors telemetry counter deltas and automatically completes
-   * active tasks when the required action count increases.
-   * This behavior depends on comparing current counts with previous
-   * counts and cannot be safely moved into a single event handler.
-   */
-  // Monitor live telemetry count increments to trigger automated task completion checks!
   useEffect(() => {
     if (!activeSession) return;
 

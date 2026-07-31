@@ -154,8 +154,8 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
                     }}
                   />
                   <Bar dataKey="riskScore" name="Predictive Risk Level (%)" barSize={12} radius={[0, 6, 6, 0]}>
-                    {departmentRisks.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.riskScore > 35 ? "#FF3B30" : entry.riskScore > 15 ? "#FF9500" : "#34C759"} />
+                    {departmentRisks.map((entry) => (
+                      <Cell key={`${entry.departmentName}-${entry.riskScore}`} fill={entry.riskScore > 35 ? "#FF3B30" : entry.riskScore > 15 ? "#FF9500" : "#34C759"} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -206,7 +206,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
                   />
                   <Bar dataKey="passRatePercentage" name="Predicted Pass %" barSize={16} radius={[6, 6, 0, 0]}>
                     {passRatePredictions.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      <Cell key={`${entry.courseCode}-${entry.courseName}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Bar>
                 </BarChart>

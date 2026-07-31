@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import {
@@ -33,6 +33,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [aiSelectedOutcome, setAiSelectedOutcome] = useState<"advisor" | "intervention" | "retention">("advisor");
+  const currentYear = useMemo(() => new Date().getFullYear(), []);
 
   return (
     <div className="min-h-screen bg-[#FBFBFD] text-[#1D1D1F] overflow-x-hidden selection:bg-blue-500/10 selection:text-blue-600 font-sans antialiased">
@@ -78,6 +79,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
                 </Link>
                 <button
                   onClick={onLogout}
+                  type="button"
                   id="nav-signout-btn"
                   className="text-slate-500 hover:text-black text-xs font-medium cursor-pointer"
                 >
@@ -108,6 +110,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
           <button
             className="md:hidden p-2 text-slate-600 hover:text-black cursor-pointer"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            type="button"
             id="mobile-menu-toggle"
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -507,6 +510,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
             <div className="md:col-span-5 space-y-3">
               <button
                 onClick={() => setAiSelectedOutcome("advisor")}
+                type="button"
                 className={`w-full text-left p-5 rounded-2xl transition-all cursor-pointer ${aiSelectedOutcome === "advisor" ? "bg-[#1D1D1F] text-white" : "hover:bg-slate-50 bg-[#FBFBFD] border border-slate-100"
                   }`}
                 id="ai-tab-advisor"
@@ -522,6 +526,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
 
               <button
                 onClick={() => setAiSelectedOutcome("intervention")}
+                type="button"
                 className={`w-full text-left p-5 rounded-2xl transition-all cursor-pointer ${aiSelectedOutcome === "intervention" ? "bg-[#1D1D1F] text-white" : "hover:bg-slate-50 bg-[#FBFBFD] border border-slate-100"
                   }`}
                 id="ai-tab-atrisk"
@@ -537,6 +542,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
 
               <button
                 onClick={() => setAiSelectedOutcome("retention")}
+                type="button"
                 className={`w-full text-left p-5 rounded-2xl transition-all cursor-pointer ${aiSelectedOutcome === "retention" ? "bg-[#1D1D1F] text-white" : "hover:bg-slate-50 bg-[#FBFBFD] border border-slate-100"
                   }`}
                 id="ai-tab-retention"
@@ -847,7 +853,7 @@ export default function LandingPage({ user, onLogout }: LandingPageProps) {
 
           <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-6 text-[#86868B]">
             <p className="font-mono text-center sm:text-left">
-              © {new Date().getFullYear()} UniERP Pro Systems, Inc. Operating System For Modern Universities.
+              © {currentYear} UniERP Pro Systems, Inc. Operating System For Modern Universities.
             </p>
 
             <div className="flex space-x-4 font-semibold">
